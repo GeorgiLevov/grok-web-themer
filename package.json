@@ -2,23 +2,27 @@
   "name": "grok-wet-glass",
   "version": "0.1.0",
   "private": true,
-  "description": "Chrome/Edge MV3 wet-glass theme for grok.com",
+  "description": "Zen/Firefox/Chromium MV3 wet-glass theme for grok.com",
   "scripts": {
     "test:manifest": "node test/manifest.test.js",
     "test:selectors": "node test/selectors.test.js",
     "test:fixture": "node scripts/fixture-screenshot.mjs",
+    "test:fixture-browsers": "node scripts/fixture-screenshots-browsers.mjs",
+    "lint:firefox": "web-ext lint --ignore-files node_modules test scripts docs package.json package-lock.json eslint.config.js README.md src/theme-math.mjs",
     "test:css-urls": "node test/css-urls.test.js",
     "test:panel-alpha": "node test/panel-alpha.test.js",
     "test:contrast": "node scripts/contrast.mjs",
     "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
-    "checks": "npm run lint && npm run test"
+    "checks": "npm run lint && npm run lint:firefox && npm run test"
   },
   "devDependencies": {
     "eslint": "^9.17.0",
     "@eslint/js": "^9.17.0",
     "globals": "^15.14.0",
-    "puppeteer": "^23.11.0"
+    "puppeteer": "^23.11.0",
+    "playwright": "^1.49.0",
+    "web-ext": "^8.3.0"
   }
 }

@@ -12,6 +12,8 @@ export default [
         ...globals.browser,
         ...globals.node,
         chrome: "readonly",
+        browser: "readonly",
+        wgExt: "readonly",
       },
     },
     rules: {
@@ -19,7 +21,7 @@ export default [
     },
   },
   {
-    files: ["src/content.js", "src/content-start.js"],
+    files: ["src/content.js", "src/content-start.js", "src/ext.js"],
     languageOptions: {
       sourceType: "script",
     },

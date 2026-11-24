@@ -3,13 +3,14 @@
  * Applies optimistic defaults; storage values are applied later in content.js.
  */
 (function () {
+  const ext = wgExt;
   const ROOT = document.documentElement;
   const DEFAULT_DARKNESS = 0.72;
 
-  if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
+  if (ext && ext.runtime && ext.runtime.getURL) {
     ROOT.style.setProperty(
       "--wg-texture",
-      `url("${chrome.runtime.getURL("assets/wet-glass-texture.svg")}")`
+      `url("${ext.runtime.getURL("assets/wet-glass-texture.svg")}")`
     );
   }
 
