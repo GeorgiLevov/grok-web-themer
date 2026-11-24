@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Grok Wet Glass",
+  "version": "0.1.0",
+  "description": "A dark wet-glass visual theme for grok.com with static droplets and frosted panels.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://grok.com/*"],
+      "js": ["src/content-start.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://grok.com/*"],
+      "js": ["src/content.js"],
+      "css": ["src/wet-glass.css", "src/selectors.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/wet-glass-texture.svg"],
+      "matches": ["https://grok.com/*"]
+    }
+  ]
+}
