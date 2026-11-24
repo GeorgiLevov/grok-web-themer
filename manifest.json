@@ -13,16 +13,20 @@
     }
   },
   "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Grok Wet Glass settings"
+  },
   "content_scripts": [
     {
       "matches": ["https://grok.com/*"],
-      "js": ["src/ext.js", "src/content-start.js"],
+      "js": ["src/ext.js", "src/settings.js", "src/content-start.js"],
       "css": ["src/wet-glass.css", "src/selectors.css"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://grok.com/*"],
-      "js": ["src/ext.js", "src/content.js"],
+      "js": ["src/ext.js", "src/settings.js", "src/content.js"],
       "run_at": "document_idle"
     }
   ],

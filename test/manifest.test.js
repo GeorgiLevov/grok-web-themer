@@ -30,7 +30,8 @@ function testPermissions() {
 
 function testNoRemoteCode() {
   assert.equal(manifest.background, undefined, "no background service worker");
-  assert.equal(manifest.action, undefined, "no action popup in PR1");
+  assert.ok(manifest.action?.default_popup, "action.default_popup required");
+  assert.equal(manifest.action.default_popup, "popup/popup.html");
   for (const key of ["content_scripts", "web_accessible_resources"]) {
     const block = JSON.stringify(manifest[key]);
     assert.ok(
@@ -45,8 +46,10 @@ function testContentScriptAssets() {
   const start = manifest.content_scripts.find((e) => e.run_at === "document_start");
   const idle = manifest.content_scripts.find((e) => e.run_at === "document_idle");
   assert.ok(start.js.includes("src/ext.js"), "ext.js at document_start");
+  assert.ok(start.js.includes("src/settings.js"), "settings.js at document_start");
   assert.ok(start.js.includes("src/content-start.js"), "content-start.js at document_start");
   assert.ok(idle.js.includes("src/ext.js"), "ext.js at document_idle");
+  assert.ok(idle.js.includes("src/settings.js"), "settings.js at document_idle");
   assert.ok(idle.js.includes("src/content.js"), "content.js at document_idle");
   assert.ok(
     start.css.some((p) => p.includes("selectors.css")),
