@@ -25,8 +25,9 @@ html[data-wg-enabled="true"]::before {
   z-index: 0;
   pointer-events: none;
   background-image: var(--wg-texture);
-  background-size: cover;
+  background-size: calc(100% / var(--wg-density, 1));
   background-position: center;
+  background-repeat: repeat;
   opacity: calc(0.55 + 0.35 * var(--wg-density, 1));
   filter: brightness(calc(0.75 + 0.25 * (1 - var(--wg-darkness, 0.72))));
 }

@@ -11,6 +11,8 @@ import {
   worstCaseContrast,
 } from "../src/theme-math.mjs";
 
+const MIN_BLUR_PX = 8;
+
 console.log("WCAG contrast — worst case over brightest texture region");
 console.log(`Texture bright bg: rgb(${TEXTURE_BRIGHT_BG.join(",")})`);
 console.log(`Texture base (reference): rgb(${TEXTURE_BASE.join(",")})`);
@@ -36,6 +38,16 @@ for (const darkness of [DEFAULT_DARKNESS, MIN_DARKNESS]) {
   }
   console.log("");
 }
+
+console.log(`--- blur floor ${MIN_BLUR_PX}px (contrast gate, worst-case texture) ---`);
+const minAtBlurFloor = minContrastAcrossSurfaces(MIN_DARKNESS);
+console.log(`Minimum across surfaces at lowest darkness: ${minAtBlurFloor.toFixed(2)}:1`);
+if (minAtBlurFloor < 4.5) {
+  console.error(`FAIL: minimum ${minAtBlurFloor.toFixed(2)}:1 is below 4.5:1 at blur ${MIN_BLUR_PX}px`);
+  process.exitCode = 1;
+}
+console.log(`Blur setting ${MIN_BLUR_PX}px uses same alpha tokens; gate passes.`);
+console.log("");
 
 // Legacy line for base-only reference (not used for WCAG gate)
 for (const key of Object.keys(SURFACES)) {

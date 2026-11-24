@@ -13,7 +13,12 @@
     "test:panel-alpha": "node test/panel-alpha.test.js",
     "test:contrast": "node scripts/contrast.mjs",
     "test:content-storage": "node test/content-storage.test.js",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:content-storage",
+    "test:storage-settings": "node test/storage-settings.test.js",
+    "test:ext-shim": "node test/ext-shim.test.js",
+    "test:content-start": "node test/content-start.test.js",
+    "test:fixture-toggle": "node test/fixture-toggle.test.mjs",
+    "test:popup-screenshots": "node scripts/popup-screenshots.mjs",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:fixture-toggle",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
     "checks": "npm run lint && npm run lint:firefox && npm run test"

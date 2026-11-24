@@ -14,6 +14,7 @@ export default [
         chrome: "readonly",
         browser: "readonly",
         wgExt: "readonly",
+        wgSettings: "readonly",
       },
     },
     rules: {
@@ -21,7 +22,13 @@ export default [
     },
   },
   {
-    files: ["src/content.js", "src/content-start.js", "src/ext.js"],
+    files: [
+      "src/content.js",
+      "src/content-start.js",
+      "src/ext.js",
+      "src/settings.js",
+      "popup/popup.js",
+    ],
     languageOptions: {
       sourceType: "script",
     },
