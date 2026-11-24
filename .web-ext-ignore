@@ -1,0 +1,11 @@
+node_modules/
+test/
+scripts/
+docs/
+.git/
+.github/
+package.json
+package-lock.json
+eslint.config.js
+src/theme-math.mjs
+README.md

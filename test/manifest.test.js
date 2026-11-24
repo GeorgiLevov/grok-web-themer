@@ -44,16 +44,33 @@ function testContentScriptAssets() {
   assert.equal(manifest.content_scripts.length, 2, "two content_script entries");
   const start = manifest.content_scripts.find((e) => e.run_at === "document_start");
   const idle = manifest.content_scripts.find((e) => e.run_at === "document_idle");
+  assert.ok(start.js.includes("src/ext.js"), "ext.js at document_start");
   assert.ok(start.js.includes("src/content-start.js"), "content-start.js at document_start");
+  assert.ok(idle.js.includes("src/ext.js"), "ext.js at document_idle");
   assert.ok(idle.js.includes("src/content.js"), "content.js at document_idle");
   assert.ok(
-    idle.css.some((p) => p.includes("selectors.css")),
-    "selectors.css is injected"
+    start.css.some((p) => p.includes("selectors.css")),
+    "selectors.css at document_start"
   );
   assert.ok(
-    idle.css.some((p) => p.includes("wet-glass.css")),
-    "wet-glass.css is injected"
+    start.css.some((p) => p.includes("wet-glass.css")),
+    "wet-glass.css at document_start"
   );
+  assert.equal(idle.css, undefined, "CSS must not stay on document_idle entry");
+}
+
+function testGeckoBlock() {
+  const gecko = manifest.browser_specific_settings?.gecko;
+  assert.ok(gecko, "gecko browser_specific_settings required");
+  assert.equal(gecko.id, "grok-wet-glass@gl-games");
+  assert.equal(gecko.strict_min_version, "115.0");
+  assert.deepEqual(gecko.data_collection_permissions?.required, ["none"]);
+}
+
+function testChromiumIgnoresGeckoKeys() {
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(manifest.content_scripts?.length >= 1);
+  assert.deepEqual(manifest.permissions, ["storage"]);
 }
 
 function testWebAccessibleResources() {
@@ -72,6 +89,8 @@ function testWebAccessibleResources() {
   testPermissions,
   testNoRemoteCode,
   testContentScriptAssets,
+  testGeckoBlock,
+  testChromiumIgnoresGeckoKeys,
   testWebAccessibleResources,
 ].forEach((fn) => fn());
 
