@@ -23,7 +23,10 @@ async function extensionIdFromPreferences(userDataDir) {
       const settings = prefs.extensions?.settings || {};
       for (const [id, meta] of Object.entries(settings)) {
         const extensionPath = meta.path || "";
-        if (extensionPath.includes("grok-wet-glass") || extensionPath.includes("edge-unpacked")) {
+        if (
+          extensionPath.includes("grok-rainy-glass") ||
+          extensionPath.includes("edge-unpacked")
+        ) {
           return id;
         }
       }

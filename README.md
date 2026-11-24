@@ -1,6 +1,6 @@
-# grok-wet-glass
+# grok-rainy-glass-web-theme
 
-Zen Browser, Firefox, Chrome, and Edge Manifest V3 extension that skins [grok.com](https://grok.com) with a dark wet-glass look: static droplet texture, frosted panels, and high-contrast type.
+Zen Browser, Firefox, Chrome, and Edge Manifest V3 extension that skins [grok.com](https://grok.com) with a dark rainy-glass look: static droplet texture, frosted panels, and high-contrast type.
 
 Zen and Firefox are the primary targets. Chromium browsers use the same codebase.
 
@@ -37,7 +37,7 @@ Chrome may log a warning about unknown `browser_specific_settings.gecko` keys. L
 
 ## Visual reference
 
-See [docs/reference-wet-glass-ui.jpg](docs/reference-wet-glass-ui.jpg) for the target mood board.
+See [docs/reference-rainy-glass-ui.jpg](docs/reference-rainy-glass-ui.jpg) for the target mood board.
 
 Fixture screenshots: [docs/fixture-chrome.png](docs/fixture-chrome.png), [docs/fixture-firefox.png](docs/fixture-firefox.png). These pages do not load the real extension; the owner checks the live `moz-extension://` texture in Zen.
 
@@ -52,7 +52,7 @@ Click the extension toolbar icon to open the popup. Controls persist in `storage
 | `wgBlur` | 8–32 px | 16 | Panel backdrop blur (8 px floor for contrast) |
 | `wgDarkness` | 0–1 | 0.72 | Panel tint strength |
 
-Turning the theme off clears all six `--wg-*` inline variables on `<html>` and sets `data-wg-enabled="false"`. The last enabled state is cached in grok.com `localStorage` as `grok-wet-glass:enabled` so `document_start` can skip the theme flash when off.
+Turning the theme off clears all six `--wg-*` inline variables on `<html>` and sets `data-wg-enabled="false"`. The last enabled state is cached in grok.com `localStorage` as `grok-rainy-glass:enabled` so `document_start` can skip the theme flash when off.
 
 CSS custom properties on the page:
 
@@ -70,8 +70,8 @@ npm install
 npm run checks
 npm run test:fixture-browsers   # writes docs/fixture-chrome.png and docs/fixture-firefox.png
 npm run test:popup-screenshots  # popup, density, and art-default screenshots
-npm run measure:texture-bright  # refresh src/texture-bright.json from assets/wet-glass.webp
-npm run generate:icons          # PNG icons from assets/icons/icon.svg
+npm run measure:texture-bright  # refresh src/texture-bright.json from assets/rainy-glass.webp
+npm run generate:icons          # optional regen from icon.svg (final PNGs are designer-provided)
 ```
 
 ## Desktop app feasibility

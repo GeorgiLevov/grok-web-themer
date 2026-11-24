@@ -17,6 +17,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 
 const PACKAGE_DENY = ["src/theme-math.mjs", "src/texture-bright.json"];
+const WET_GLASS_RE = /wet[- ]?glass/i;
+const GECKO_ID = "grok-rainy-glass-web-theme@gl-games";
+const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
+const EXPECTED_ICON_BYTES = {
+  "assets/icons/icon-16.png": 426,
+  "assets/icons/icon-32.png": 986,
+  "assets/icons/icon-48.png": 2488,
+  "assets/icons/icon-128.png": 8187,
+};
 
 /** @returns {string[]} zip entry paths (no trailing slash on dirs) */
 function listZipEntries(zipPath) {
@@ -97,15 +106,33 @@ function testAllowlistedZips() {
   }
 }
 
+function isBinaryZipEntry(entry) {
+  return /\.(webp|png)$/i.test(entry);
+}
+
+function assertZipNoWetGlass(zipPath, label) {
+  for (const entry of listZipEntries(zipPath)) {
+    assert.ok(!WET_GLASS_RE.test(entry), `${label}: path matches wet-glass: ${entry}`);
+    if (!isBinaryZipEntry(entry)) {
+      const text = execFileSync("unzip", ["-p", zipPath, entry], { encoding: "utf8" });
+      assert.ok(!WET_GLASS_RE.test(text), `${label}: text in ${entry} matches wet-glass`);
+    }
+  }
+}
+
 function testFirefoxManifestKeepsGecko() {
   const manifest = readManifestFromZip(firefoxZip);
-  assert.ok(manifest.browser_specific_settings?.gecko?.id, "Firefox zip must keep gecko block");
+  assert.equal(
+    manifest.browser_specific_settings?.gecko?.id,
+    GECKO_ID,
+    "Firefox zip gecko id"
+  );
 }
 
 function testEdgeManifestMv3() {
   const manifest = readManifestFromZip(edgeZip);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.name, "Grok Wet Glass");
+  assert.equal(manifest.name, "Grok Rainy Glass Web Theme");
   assert.equal(manifest.version, "0.2.0");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
@@ -168,10 +195,47 @@ function testDotfilesNotPackaged() {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
+function testCacheKeyInZips() {
+  for (const [label, zipPath] of [
+    ["Firefox", firefoxZip],
+    ["Edge", edgeZip],
+  ]) {
+    const settings = execFileSync("unzip", ["-p", zipPath, "src/settings.js"], {
+      encoding: "utf8",
+    });
+    assert.ok(
+      settings.includes(`"${ENABLED_CACHE_KEY}"`),
+      `${label}: settings.js must define ${ENABLED_CACHE_KEY}`
+    );
+  }
+}
+
+function testNoWetGlassInZips() {
+  assertZipNoWetGlass(firefoxZip, "Firefox");
+  assertZipNoWetGlass(edgeZip, "Edge");
+}
+
+function testIconBytesInZips() {
+  for (const [label, zipPath] of [
+    ["Firefox", firefoxZip],
+    ["Edge", edgeZip],
+  ]) {
+  for (const [rel, bytes] of Object.entries(EXPECTED_ICON_BYTES)) {
+      const listing = execFileSync("unzip", ["-l", zipPath, rel], { encoding: "utf8" });
+      const m = listing.match(/^\s*(\d+)\s+/m);
+      assert.ok(m, `${label}: ${rel} missing from zip`);
+      assert.equal(Number(m[1]), bytes, `${label}: ${rel} byte size in zip`);
+    }
+  }
+}
+
 testAllowlistedZips();
 testFirefoxManifestKeepsGecko();
 testEdgeManifestMv3();
 testWalkDirSkipsDotfiles();
 testDotfilesNotPackaged();
+testCacheKeyInZips();
+testNoWetGlassInZips();
+testIconBytesInZips();
 
 console.log("package.test.mjs: all checks passed");
