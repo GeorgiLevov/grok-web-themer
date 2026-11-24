@@ -22,10 +22,14 @@
     "test:popup-screenshots": "node scripts/popup-screenshots.mjs",
     "measure:texture-bright": "node scripts/measure-texture-bright.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle",
+    "package": "node scripts/package.mjs",
+    "lint:zip": "node scripts/lint-zip.mjs",
+    "test:package": "node test/package.test.mjs",
+    "test:edge-load": "xvfb-run -a node scripts/edge-load-screenshot.mjs",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle && npm run test:package",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
-    "checks": "npm run lint && npm run lint:firefox && npm run test"
+    "checks": "npm run lint && npm run lint:firefox && npm run package && npm run test && npm run lint:zip && npm run test:edge-load"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
