@@ -24,7 +24,7 @@ html[data-wg-enabled="true"]::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: url("../assets/wet-glass-texture.svg");
+  background-image: var(--wg-texture);
   background-size: cover;
   background-position: center;
   opacity: calc(0.55 + 0.35 * var(--wg-density, 1));
@@ -46,7 +46,7 @@ html[data-wg-enabled="true"] body > div:first-child {
 html[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] aside[role="complementary"],
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
-  background: rgba(22, 24, 30, calc(0.62 * var(--wg-darkness, 0.72))) !important;
+  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.969)) !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -88,7 +88,7 @@ html[data-wg-enabled="true"] [data-wg-hook="message-list"] {
 html[data-wg-enabled="true"] [data-message-author="user"],
 html[data-wg-enabled="true"] article[aria-label*="You" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
-  background: rgba(28, 30, 38, calc(0.68 * var(--wg-darkness, 0.72))) !important;
+  background: rgba(28, 30, 38, calc(var(--wg-alpha-scale) * 1.031)) !important;
   backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85));
   -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85));
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
@@ -104,7 +104,7 @@ html[data-wg-enabled="true"] [data-message-author="assistant"],
 html[data-wg-enabled="true"] article[aria-label*="Grok" i],
 html[data-wg-enabled="true"] article[aria-label*="Assistant" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
-  background: rgba(24, 26, 34, calc(0.66 * var(--wg-darkness, 0.72))) !important;
+  background: rgba(24, 26, 34, calc(var(--wg-alpha-scale) * 1)) !important;
   backdrop-filter: blur(var(--wg-blur, 16px));
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px));
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -119,7 +119,7 @@ html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
 html[data-wg-enabled="true"] footer form,
 html[data-wg-enabled="true"] form[role="search"],
 html[data-wg-enabled="true"] [data-wg-hook="composer"] {
-  background: rgba(20, 22, 28, calc(0.7 * var(--wg-darkness, 0.72))) !important;
+  background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * 1.075)) !important;
   backdrop-filter: blur(var(--wg-blur, 16px));
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px));
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
@@ -145,7 +145,7 @@ html[data-wg-enabled="true"] [role="textbox"]::placeholder {
    STABLE: banner role marks page-level header chrome. */
 html[data-wg-enabled="true"] header[role="banner"],
 html[data-wg-enabled="true"] [data-wg-hook="top-bar"] {
-  background: rgba(18, 20, 26, calc(0.55 * var(--wg-darkness, 0.72))) !important;
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.846)) !important;
   backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7));
   -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7));
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;

@@ -1,6 +1,5 @@
 /**
- * Enables the wet-glass theme on grok.com and applies CSS variable defaults from storage.
- * Theme is off until data-wg-enabled="true" is set on the document element.
+ * Reads chrome.storage and updates theme state after document_start bootstrap.
  */
 (function () {
   const ROOT = document.documentElement;
@@ -12,16 +11,44 @@
     wgDarkness: 0.72,
   };
 
+  function clearThemeInlineStyles() {
+    for (const name of [
+      "--wg-texture",
+      "--wg-enabled",
+      "--wg-density",
+      "--wg-blur",
+      "--wg-darkness",
+      "--wg-panel-alpha",
+    ]) {
+      ROOT.style.removeProperty(name);
+    }
+  }
+
   function applyVars(vars) {
     const enabled = vars.wgEnabled !== false;
-    ROOT.setAttribute("data-wg-enabled", enabled ? "true" : "false");
-    ROOT.style.setProperty("--wg-enabled", enabled ? "1" : "0");
+
+    if (!enabled) {
+      ROOT.setAttribute("data-wg-enabled", "false");
+      clearThemeInlineStyles();
+      return;
+    }
+
+    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
+      ROOT.style.setProperty(
+        "--wg-texture",
+        `url("${chrome.runtime.getURL("assets/wet-glass-texture.svg")}")`
+      );
+    }
+
+    ROOT.setAttribute("data-wg-enabled", "true");
+    ROOT.style.setProperty("--wg-enabled", "1");
     ROOT.style.setProperty("--wg-density", String(vars.wgDensity ?? DEFAULTS.wgDensity));
     ROOT.style.setProperty("--wg-blur", `${vars.wgBlur ?? DEFAULTS.wgBlur}px`);
     ROOT.style.setProperty(
       "--wg-darkness",
       String(vars.wgDarkness ?? DEFAULTS.wgDarkness)
     );
+    ROOT.style.setProperty("--wg-panel-alpha", "0.65");
   }
 
   function mapStorage(items) {
