@@ -88,7 +88,7 @@ async function main() {
       html.style.setProperty("--wg-panel-alpha", "0.65");
       html.style.setProperty(
         "--wg-texture",
-        'url("../assets/wet-glass.webp")'
+        'url("../assets/rainy-glass.webp")'
       );
     });
 

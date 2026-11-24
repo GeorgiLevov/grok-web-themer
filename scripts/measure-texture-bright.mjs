@@ -1,5 +1,5 @@
 /**
- * Finds the 99.9th-percentile brightest RGB after an 8px blur on assets/wet-glass.webp.
+ * Finds the 99.9th-percentile brightest RGB after an 8px blur on assets/rainy-glass.webp.
  * Writes src/texture-bright.json for the contrast gate.
  */
 import fs from "node:fs";
@@ -9,7 +9,7 @@ import sharp from "sharp";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
-const texturePath = path.join(root, "assets", "wet-glass.webp");
+const texturePath = path.join(root, "assets", "rainy-glass.webp");
 const outPath = path.join(root, "src", "texture-bright.json");
 const BLUR_SIGMA = 8;
 
@@ -43,7 +43,7 @@ async function main() {
     rgb,
     percentile: 99.9,
     blurSigma: BLUR_SIGMA,
-    source: "assets/wet-glass.webp",
+    source: "assets/rainy-glass.webp",
     measuredAt: new Date().toISOString().slice(0, 10),
   };
   fs.writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`);

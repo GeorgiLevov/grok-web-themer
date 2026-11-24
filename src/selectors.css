@@ -1,5 +1,5 @@
 /**
- * Grok Wet Glass — DOM hooks for grok.com
+ * Grok Rainy Glass — DOM hooks for grok.com
  *
  * Class names on grok.com are hashed and unstable. This file lists every
  * selector the theme uses. Each rule has a comment that explains the target
@@ -15,7 +15,7 @@ html[data-wg-enabled="true"] body {
   background-color: transparent !important;
 }
 
-/* --- Wet-glass background layer --- */
+/* --- Rainy-glass background layer --- */
 /* TARGET: Fixed full-viewport texture behind the app.
    STABLE: ::before on html is extension-owned, not grok markup. */
 html[data-wg-enabled="true"]::before {
