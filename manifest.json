@@ -1,8 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Grok Wet Glass",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A dark wet-glass visual theme for grok.com with static droplets and frosted panels.",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "grok-wet-glass@gl-games",
@@ -13,22 +19,32 @@
     }
   },
   "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Grok Wet Glass",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
   "content_scripts": [
     {
       "matches": ["https://grok.com/*"],
-      "js": ["src/ext.js", "src/content-start.js"],
+      "js": ["src/ext.js", "src/settings.js", "src/content-start.js"],
       "css": ["src/wet-glass.css", "src/selectors.css"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://grok.com/*"],
-      "js": ["src/ext.js", "src/content.js"],
+      "js": ["src/ext.js", "src/settings.js", "src/content.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/wet-glass-texture.svg"],
+      "resources": ["assets/wet-glass.webp"],
       "matches": ["https://grok.com/*"]
     }
   ]
