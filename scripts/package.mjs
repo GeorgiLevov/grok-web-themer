@@ -1,5 +1,5 @@
 /**
- * Build Firefox (AMO) and Edge store zip packages from an allowlisted file set.
+ * Build Firefox (AMO) and Edge store zip packages from runtime-referenced files only.
  * Local only — no network calls.
  */
 import fs from "node:fs";
@@ -11,60 +11,23 @@ import { execFileSync } from "node:child_process";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 
-/** @returns {string[]} paths relative to repo root, POSIX slashes */
-export function collectAllowlistedRelativePaths(repoRoot = root) {
-  const files = ["manifest.json"];
+const PACKAGE_DENY = new Set(["src/theme-math.mjs", "src/texture-bright.json"]);
 
-  for (const dir of ["src", "popup"]) {
-    const abs = path.join(repoRoot, dir);
-    if (!fs.existsSync(abs)) {
-      throw new Error(`Missing allowlisted directory: ${dir}/`);
-    }
-    walkDir(abs, dir, files);
-  }
-
-  const webp = "assets/wet-glass.webp";
-  if (!fs.existsSync(path.join(repoRoot, webp))) {
-    throw new Error(`Missing allowlisted file: ${webp}`);
-  }
-  files.push(webp);
-
-  const iconsDir = path.join(repoRoot, "assets/icons");
-  for (const name of fs.readdirSync(iconsDir).sort()) {
-    if (name.endsWith(".png")) {
-      files.push(`assets/icons/${name}`);
-    }
-  }
-
-  return files.sort();
+/** @param {string} name */
+function isDotPathSegment(name) {
+  return name.startsWith(".");
 }
 
 /**
- * @param {string} rel POSIX relative path
+ * @param {string} dirAbs
+ * @param {string} relPrefix
+ * @param {string[]} out
  */
-export function isPathAllowlisted(rel) {
-  const norm = rel.replace(/\\/g, "/").replace(/^\.\//, "");
-  if (norm === "manifest.json") {
-    return true;
-  }
-  if (norm.startsWith("src/")) {
-    return true;
-  }
-  if (norm.startsWith("popup/")) {
-    return true;
-  }
-  if (norm === "assets/wet-glass.webp") {
-    return true;
-  }
-  if (/^assets\/icons\/[^/]+\.png$/.test(norm)) {
-    return true;
-  }
-  return false;
-}
-
-/** @param {string} dirAbs @param {string} relPrefix @param {string[]} out */
-function walkDir(dirAbs, relPrefix, out) {
+export function walkDir(dirAbs, relPrefix, out) {
   for (const name of fs.readdirSync(dirAbs).sort()) {
+    if (isDotPathSegment(name)) {
+      continue;
+    }
     const abs = path.join(dirAbs, name);
     const rel = `${relPrefix}/${name}`;
     const st = fs.statSync(abs);
@@ -76,6 +39,119 @@ function walkDir(dirAbs, relPrefix, out) {
   }
 }
 
+/**
+ * @param {string} manifestPath absolute
+ * @param {string} repoRoot
+ * @returns {Set<string>} POSIX relative paths
+ */
+function pathsFromManifest(manifestPath, repoRoot) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const paths = new Set(["manifest.json"]);
+
+  for (const p of Object.values(manifest.icons || {})) {
+    paths.add(p);
+  }
+  for (const p of Object.values(manifest.action?.default_icon || {})) {
+    paths.add(p);
+  }
+  if (manifest.action?.default_popup) {
+    paths.add(manifest.action.default_popup);
+  }
+  for (const entry of manifest.content_scripts || []) {
+    for (const p of entry.js || []) {
+      paths.add(p);
+    }
+    for (const p of entry.css || []) {
+      paths.add(p);
+    }
+  }
+  for (const block of manifest.web_accessible_resources || []) {
+    for (const p of block.resources || []) {
+      paths.add(p);
+    }
+  }
+
+  const queue = [...paths];
+  while (queue.length) {
+    const rel = queue.pop();
+    const abs = path.join(repoRoot, rel);
+    if (!fs.existsSync(abs)) {
+      throw new Error(`Manifest references missing file: ${rel}`);
+    }
+    if (rel.endsWith(".html")) {
+      for (const linked of pathsFromHtml(abs, repoRoot)) {
+        if (!paths.has(linked)) {
+          paths.add(linked);
+          queue.push(linked);
+        }
+      }
+    }
+  }
+
+  return paths;
+}
+
+/**
+ * @param {string} htmlAbs
+ * @param {string} repoRoot
+ * @returns {string[]}
+ */
+function pathsFromHtml(htmlAbs, repoRoot) {
+  const html = fs.readFileSync(htmlAbs, "utf8");
+  const htmlDir = path.dirname(htmlAbs);
+  const found = [];
+  for (const m of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
+    const ref = m[1];
+    if (/^(?:https?:|\/\/|#)/.test(ref)) {
+      continue;
+    }
+    const abs = path.resolve(htmlDir, ref);
+    const rel = path.relative(repoRoot, abs).replace(/\\/g, "/");
+    if (rel.startsWith("..")) {
+      throw new Error(`Popup link escapes package root: ${ref} in ${htmlAbs}`);
+    }
+    found.push(rel);
+  }
+  return found;
+}
+
+/** @returns {string[]} paths relative to repo root, POSIX slashes */
+export function collectRuntimeRelativePaths(repoRoot = root) {
+  const manifestPath = path.join(repoRoot, "manifest.json");
+  const paths = pathsFromManifest(manifestPath, repoRoot);
+  const list = [...paths].filter((p) => !PACKAGE_DENY.has(p)).sort();
+  for (const denied of PACKAGE_DENY) {
+    if (paths.has(denied)) {
+      throw new Error(`Runtime collector must exclude package deny-list: ${denied}`);
+    }
+  }
+  for (const rel of list) {
+    if (!fs.existsSync(path.join(repoRoot, rel))) {
+      throw new Error(`Missing runtime file: ${rel}`);
+    }
+  }
+  return list;
+}
+
+/** @deprecated alias for tests */
+export const collectAllowlistedRelativePaths = collectRuntimeRelativePaths;
+
+/**
+ * @param {string} rel POSIX relative path
+ * @param {string} [repoRoot]
+ */
+export function isPathAllowlisted(rel, repoRoot = root) {
+  const norm = rel.replace(/\\/g, "/").replace(/^\.\//, "");
+  if (PACKAGE_DENY.has(norm)) {
+    return false;
+  }
+  if (norm.split("/").some(isDotPathSegment)) {
+    return false;
+  }
+  const allowed = new Set(collectRuntimeRelativePaths(repoRoot));
+  return allowed.has(norm);
+}
+
 function copyTree(repoRoot, relPaths, destRoot) {
   for (const rel of relPaths) {
     const from = path.join(repoRoot, rel);
@@ -83,15 +159,6 @@ function copyTree(repoRoot, relPaths, destRoot) {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(from, to);
   }
-}
-
-function zipDirectory(sourceDir, zipPath) {
-  const parent = path.dirname(zipPath);
-  fs.mkdirSync(parent, { recursive: true });
-  if (fs.existsSync(zipPath)) {
-    fs.unlinkSync(zipPath);
-  }
-  execFileSync("zip", ["-r", "-q", zipPath, "."], { cwd: sourceDir, stdio: "pipe" });
 }
 
 function webExtBuild(stagingDir, artifactsDir, zipName) {
@@ -121,7 +188,7 @@ export function packageExtension(repoRoot = root) {
     fs.readFileSync(path.join(repoRoot, "manifest.json"), "utf8")
   );
   const version = manifest.version;
-  const relPaths = collectAllowlistedRelativePaths(repoRoot);
+  const relPaths = collectRuntimeRelativePaths(repoRoot);
   const distDir = path.join(repoRoot, "dist");
   fs.mkdirSync(distDir, { recursive: true });
 
@@ -142,8 +209,7 @@ export function packageExtension(repoRoot = root) {
     const edgeManifest = JSON.parse(fs.readFileSync(edgeManifestPath, "utf8"));
     delete edgeManifest.browser_specific_settings;
     fs.writeFileSync(edgeManifestPath, `${JSON.stringify(edgeManifest, null, 2)}\n`);
-
-    zipDirectory(edgeStaging, edgeZip);
+    webExtBuild(edgeStaging, distDir, edgeName);
   } finally {
     fs.rmSync(firefoxStaging, { recursive: true, force: true });
     fs.rmSync(edgeStaging, { recursive: true, force: true });
@@ -166,5 +232,5 @@ if (isMain) {
   const result = packageExtension();
   console.log(`Packaged Firefox: ${result.firefoxZip}`);
   console.log(`Packaged Edge: ${result.edgeZip}`);
-  console.log(`${result.files.length} allowlisted files`);
+  console.log(`${result.files.length} runtime files`);
 }
