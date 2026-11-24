@@ -12,11 +12,13 @@
     <p class="wg-sub">Theme for grok.com</p>
   </header>
 
-  <label class="wg-row wg-toggle-row">
+  <div class="wg-row wg-toggle-row">
     <span class="wg-label">Theme on</span>
-    <input type="checkbox" id="wg-enabled" checked />
-    <span class="wg-value" id="wg-enabled-val">on</span>
-  </label>
+    <div class="wg-toggle-controls">
+      <input type="checkbox" id="wg-enabled" checked aria-describedby="wg-enabled-val" />
+      <span class="wg-value" id="wg-enabled-val">on</span>
+    </div>
+  </div>
 
   <label class="wg-row" for="wg-density">
     <span class="wg-label">Density</span>

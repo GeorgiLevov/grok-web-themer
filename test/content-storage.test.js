@@ -331,7 +331,7 @@ async function testEnabledCacheWritten() {
     },
   });
   await drainPromises();
-  assert.equal(localStorage.getItem("wgEnabled"), "false");
+  assert.equal(localStorage.getItem("grok-wet-glass:enabled"), "false");
 }
 
 (async () => {

@@ -1,0 +1,11 @@
+{
+  "rgb": [
+    51,
+    62,
+    72
+  ],
+  "percentile": 99.9,
+  "blurSigma": 8,
+  "source": "assets/wet-glass.webp",
+  "measuredAt": "2026-11-24"
+}

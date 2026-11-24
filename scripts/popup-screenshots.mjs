@@ -8,13 +8,27 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const popupHtml = path.join(root, "popup", "popup.html");
 const popupUrl = `file://${popupHtml}`;
+const fixtureUrl = `file://${path.join(root, "test", "fixture.html")}`;
 const agentStore = "/cursor/stores/self";
 
-const outChrome = path.join(root, "docs", "pr2-popup.png");
-const outFirefox = path.join(root, "docs", "pr2-popup-firefox.png");
-const outDensityLow = path.join(root, "docs", "pr2-density-0.5.png");
-const outDensityHigh = path.join(root, "docs", "pr2-density-2.png");
-const fixtureUrl = `file://${path.join(root, "test", "fixture.html")}`;
+const shots = {
+  popupChrome: path.join(root, "docs", "pr2-popup.png"),
+  popupFirefox: path.join(root, "docs", "pr2-popup-firefox.png"),
+  densityLow: path.join(root, "docs", "pr2-density-0.5.png"),
+  densityHigh: path.join(root, "docs", "pr2-density-2.png"),
+  artChrome: path.join(root, "docs", "pr2-art-default-chrome.png"),
+  artFirefox: path.join(root, "docs", "pr2-art-default-firefox.png"),
+};
+
+async function assertFixtureTexture(page) {
+  const textureOn = await page.evaluate(() => {
+    const before = getComputedStyle(document.documentElement, "::before");
+    return before.backgroundImage && before.backgroundImage !== "none";
+  });
+  if (!textureOn) {
+    throw new Error("texture ::before background did not render");
+  }
+}
 
 async function captureChromePopup() {
   const browser = await puppeteer.launch({
@@ -26,9 +40,9 @@ async function captureChromePopup() {
     await page.setViewport({ width: 320, height: 420 });
     await page.goto(popupUrl, { waitUntil: "networkidle0" });
     await page.waitForSelector("#wg-density");
-    fs.mkdirSync(path.dirname(outChrome), { recursive: true });
-    await page.screenshot({ path: outChrome });
-    console.log(`Wrote ${outChrome}`);
+    fs.mkdirSync(path.dirname(shots.popupChrome), { recursive: true });
+    await page.screenshot({ path: shots.popupChrome });
+    console.log(`Wrote ${shots.popupChrome}`);
   } finally {
     await browser.close();
   }
@@ -41,9 +55,9 @@ async function captureFirefoxPopup() {
     await page.setViewportSize({ width: 320, height: 420 });
     await page.goto(popupUrl, { waitUntil: "networkidle" });
     await page.waitForSelector("#wg-density");
-    fs.mkdirSync(path.dirname(outFirefox), { recursive: true });
-    await page.screenshot({ path: outFirefox });
-    console.log(`Wrote ${outFirefox}`);
+    fs.mkdirSync(path.dirname(shots.popupFirefox), { recursive: true });
+    await page.screenshot({ path: shots.popupFirefox });
+    console.log(`Wrote ${shots.popupFirefox}`);
   } finally {
     await browser.close();
   }
@@ -62,6 +76,7 @@ async function captureDensityFixture(density, outPath) {
       document.documentElement.style.setProperty("--wg-density", String(d));
     }, density);
     await page.waitForSelector('[data-wg-hook="message-assistant"]');
+    await assertFixtureTexture(page);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     await page.screenshot({ path: outPath, fullPage: false });
     console.log(`Wrote ${outPath}`);
@@ -70,16 +85,55 @@ async function captureDensityFixture(density, outPath) {
   }
 }
 
+async function captureArtChrome() {
+  const browser = await puppeteer.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+    await page.goto(fixtureUrl, { waitUntil: "networkidle0" });
+    await page.waitForSelector('[data-wg-hook="message-assistant"]');
+    await assertFixtureTexture(page);
+    fs.mkdirSync(path.dirname(shots.artChrome), { recursive: true });
+    await page.screenshot({ path: shots.artChrome, fullPage: false });
+    console.log(`Wrote ${shots.artChrome}`);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function captureArtFirefox() {
+  const browser = await firefox.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(fixtureUrl, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-wg-hook="message-assistant"]');
+    await assertFixtureTexture(page);
+    fs.mkdirSync(path.dirname(shots.artFirefox), { recursive: true });
+    await page.screenshot({ path: shots.artFirefox, fullPage: false });
+    console.log(`Wrote ${shots.artFirefox}`);
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   await captureChromePopup();
   await captureFirefoxPopup();
-  await captureDensityFixture(0.5, outDensityLow);
-  await captureDensityFixture(2, outDensityHigh);
+  await captureArtChrome();
+  await captureArtFirefox();
+  await captureDensityFixture(0.5, shots.densityLow);
+  await captureDensityFixture(2, shots.densityHigh);
 
   fs.mkdirSync(agentStore, { recursive: true });
   for (const name of [
     "pr2-popup.png",
     "pr2-popup-firefox.png",
+    "pr2-art-default-chrome.png",
+    "pr2-art-default-firefox.png",
     "pr2-density-0.5.png",
     "pr2-density-2.png",
   ]) {

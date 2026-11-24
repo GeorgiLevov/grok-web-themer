@@ -4,6 +4,16 @@
 (function () {
   const ext = wgExt;
   const { STORAGE_KEYS, mapFromStorage, mapForStorage } = wgSettings;
+  const WRITE_THROTTLE_MS = 600;
+
+  const clock = globalThis.wgPopupClock ?? {
+    setTimeout(fn, ms) {
+      return setTimeout(fn, ms);
+    },
+    clearTimeout(id) {
+      clearTimeout(id);
+    },
+  };
 
   const els = {
     enabled: document.getElementById("wg-enabled"),
@@ -15,6 +25,8 @@
     blurVal: document.getElementById("wg-blur-val"),
     darknessVal: document.getElementById("wg-darkness-val"),
   };
+
+  let pendingWriteTimer = null;
 
   function formatDensity(v) {
     return Number(v).toFixed(2);
@@ -44,32 +56,81 @@
     });
   }
 
-  function persist(vars) {
+  function loadFromStorage() {
+    if (!ext || !ext.storage || !ext.storage.sync) {
+      syncUi(mapFromStorage({}));
+      return;
+    }
+    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+      .then((items) => syncUi(mapFromStorage(items)))
+      .catch(() => syncUi(mapFromStorage({})));
+  }
+
+  function persistAfterWriteFailure() {
+    if (!ext || !ext.storage || !ext.storage.sync) {
+      return;
+    }
+    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+      .then((items) => syncUi(mapFromStorage(items)))
+      .catch(() => syncUi(mapFromStorage({})));
+  }
+
+  function writeToSync(vars) {
     if (!ext || !ext.storage || !ext.storage.sync) {
       syncUi(vars);
       return;
     }
     Promise.resolve(ext.storage.sync.set(vars))
       .then(() => syncUi(vars))
-      .catch(() => syncUi(mapFromStorage({})));
+      .catch(() => persistAfterWriteFailure());
+  }
+
+  function cancelPendingWrite() {
+    if (pendingWriteTimer !== null) {
+      clock.clearTimeout(pendingWriteTimer);
+      pendingWriteTimer = null;
+    }
+  }
+
+  function schedulePersist() {
+    cancelPendingWrite();
+    pendingWriteTimer = clock.setTimeout(() => {
+      pendingWriteTimer = null;
+      writeToSync(readUi());
+    }, WRITE_THROTTLE_MS);
+  }
+
+  function persistNow() {
+    cancelPendingWrite();
+    writeToSync(readUi());
+  }
+
+  function onControlInput() {
+    updateLabels(readUi());
+    schedulePersist();
   }
 
   function onControlChange() {
-    const vars = readUi();
-    updateLabels(vars);
-    persist(vars);
+    updateLabels(readUi());
+    persistNow();
   }
 
   for (const el of [els.enabled, els.density, els.blur, els.darkness]) {
-    el.addEventListener("input", onControlChange);
+    el.addEventListener("input", onControlInput);
     el.addEventListener("change", onControlChange);
   }
 
-  if (ext && ext.storage && ext.storage.sync) {
-    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => syncUi(mapFromStorage(items)))
-      .catch(() => syncUi(mapFromStorage({})));
-  } else {
-    syncUi(mapFromStorage({}));
+  const hooks = globalThis.wgPopupTestHooks;
+  if (hooks && typeof hooks === "object") {
+    Object.assign(hooks, {
+      schedulePersist,
+      persistNow,
+      writeToSync,
+      readUi,
+      cancelPendingWrite,
+      getPendingTimer: () => pendingWriteTimer,
+    });
   }
+
+  loadFromStorage();
 })();

@@ -56,7 +56,7 @@ function runStart(localStorageData, runtime) {
 }
 
 function testCachedFalseSkipsTheme() {
-  const { root, props } = runStart({ wgEnabled: "false" }, {
+  const { root, props } = runStart({ "grok-wet-glass:enabled": "false" }, {
     runtime: { getURL: (p) => `moz-extension://x/${p}` },
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "false");

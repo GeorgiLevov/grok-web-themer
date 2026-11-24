@@ -43,9 +43,20 @@ body {
 }
 
 .wg-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 14px;
+}
+
+.wg-toggle-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .wg-label {
@@ -61,6 +72,11 @@ body {
   text-align: right;
 }
 
+.wg-toggle-controls .wg-value {
+  grid-column: unset;
+  min-width: 1.6rem;
+}
+
 input[type="range"] {
   grid-column: 1 / span 2;
   width: 100%;
@@ -68,14 +84,9 @@ input[type="range"] {
 }
 
 input[type="checkbox"] {
-  grid-column: 2;
-  grid-row: 1;
   width: 18px;
   height: 18px;
+  margin: 0;
   accent-color: #6ea8ff;
-  justify-self: end;
-}
-
-.wg-toggle-row .wg-value {
-  grid-row: 1;
+  flex-shrink: 0;
 }
