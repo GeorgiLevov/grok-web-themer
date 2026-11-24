@@ -62,13 +62,12 @@
     };
   }
 
+  const STORAGE_KEYS = ["wgEnabled", "wgDensity", "wgBlur", "wgDarkness"];
+
   if (ext && ext.storage && ext.storage.sync) {
-    ext.storage.sync.get(
-      ["wgEnabled", "wgDensity", "wgBlur", "wgDarkness"],
-      (items) => {
-        applyVars(mapStorage(items));
-      }
-    );
+    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+      .then((items) => applyVars(mapStorage(items)))
+      .catch(() => applyVars(DEFAULTS));
   } else {
     applyVars(DEFAULTS);
   }

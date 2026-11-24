@@ -12,7 +12,8 @@
     "test:css-urls": "node test/css-urls.test.js",
     "test:panel-alpha": "node test/panel-alpha.test.js",
     "test:contrast": "node scripts/contrast.mjs",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast",
+    "test:content-storage": "node test/content-storage.test.js",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:content-storage",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
     "checks": "npm run lint && npm run lint:firefox && npm run test"

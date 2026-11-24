@@ -39,7 +39,7 @@ Chrome may log a warning about unknown `browser_specific_settings.gecko` keys. L
 
 See [docs/reference-wet-glass-ui.jpg](docs/reference-wet-glass-ui.jpg) for the target mood board.
 
-Fixture screenshots: [docs/fixture-chrome.png](docs/fixture-chrome.png), [docs/fixture-firefox.png](docs/fixture-firefox.png).
+Fixture screenshots: [docs/fixture-chrome.png](docs/fixture-chrome.png), [docs/fixture-firefox.png](docs/fixture-firefox.png). These pages do not load the real extension; the owner checks the live `moz-extension://` texture in Zen.
 
 ## Theme toggle (until popup lands in PR 2)
 
