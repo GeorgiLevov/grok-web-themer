@@ -48,11 +48,11 @@ Click the extension toolbar icon to open the popup. Controls persist in `storage
 | Key | Range | Default | Meaning |
 |-----|-------|---------|---------|
 | `wgEnabled` | on/off | on | Master theme toggle |
-| `wgDensity` | 0.5–2 | 1 | Droplet texture scale (smaller tiles at higher values) |
+| `wgDensity` | 0.5–2 | 1 | Base cover opacity below 1; mirrored cover layer above 1 |
 | `wgBlur` | 8–32 px | 16 | Panel backdrop blur (8 px floor for contrast) |
 | `wgDarkness` | 0–1 | 0.72 | Panel tint strength |
 
-Turning the theme off clears all six `--wg-*` inline variables on `<html>` and sets `data-wg-enabled="false"`. The last enabled state is cached in grok.com `localStorage` so `document_start` can skip the theme flash when off.
+Turning the theme off clears all six `--wg-*` inline variables on `<html>` and sets `data-wg-enabled="false"`. The last enabled state is cached in grok.com `localStorage` as `grok-wet-glass:enabled` so `document_start` can skip the theme flash when off.
 
 CSS custom properties on the page:
 
@@ -69,7 +69,9 @@ CSS custom properties on the page:
 npm install
 npm run checks
 npm run test:fixture-browsers   # writes docs/fixture-chrome.png and docs/fixture-firefox.png
-npm run test:popup-screenshots  # writes docs/pr2-popup*.png and density samples
+npm run test:popup-screenshots  # popup, density, and art-default screenshots
+npm run measure:texture-bright  # refresh src/texture-bright.json from assets/wet-glass.webp
+npm run generate:icons          # PNG icons from assets/icons/icon.svg
 ```
 
 ## Desktop app feasibility

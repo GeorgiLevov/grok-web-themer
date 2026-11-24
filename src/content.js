@@ -34,7 +34,7 @@
     if (ext && ext.runtime && ext.runtime.getURL) {
       ROOT.style.setProperty(
         "--wg-texture",
-        `url("${ext.runtime.getURL("assets/wet-glass-texture.svg")}")`
+        `url("${ext.runtime.getURL("assets/wet-glass.webp")}")`
       );
     }
 

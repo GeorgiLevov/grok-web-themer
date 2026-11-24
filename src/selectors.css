@@ -25,10 +25,26 @@ html[data-wg-enabled="true"]::before {
   z-index: 0;
   pointer-events: none;
   background-image: var(--wg-texture);
-  background-size: calc(100% / var(--wg-density, 1));
+  background-size: cover;
   background-position: center;
-  background-repeat: repeat;
-  opacity: calc(0.55 + 0.35 * var(--wg-density, 1));
+  background-repeat: no-repeat;
+  opacity: calc(0.9 * min(var(--wg-density, 1), 1));
+  filter: brightness(calc(0.75 + 0.25 * (1 - var(--wg-darkness, 0.72))));
+}
+
+/* Second cover layer when density > 1 (mirrored; no tiling). */
+html[data-wg-enabled="true"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--wg-texture);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scaleX(-1);
+  opacity: max(var(--wg-density, 1) - 1, 0);
   filter: brightness(calc(0.75 + 0.25 * (1 - var(--wg-darkness, 0.72))));
 }
 
