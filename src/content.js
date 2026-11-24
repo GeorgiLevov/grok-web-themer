@@ -1,7 +1,8 @@
 /**
- * Reads chrome.storage and updates theme state after document_start bootstrap.
+ * Reads storage.sync and updates theme state after document_start bootstrap.
  */
 (function () {
+  const ext = wgExt;
   const ROOT = document.documentElement;
 
   const DEFAULTS = {
@@ -33,10 +34,10 @@
       return;
     }
 
-    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
+    if (ext && ext.runtime && ext.runtime.getURL) {
       ROOT.style.setProperty(
         "--wg-texture",
-        `url("${chrome.runtime.getURL("assets/wet-glass-texture.svg")}")`
+        `url("${ext.runtime.getURL("assets/wet-glass-texture.svg")}")`
       );
     }
 
@@ -61,13 +62,12 @@
     };
   }
 
-  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync) {
-    chrome.storage.sync.get(
-      ["wgEnabled", "wgDensity", "wgBlur", "wgDarkness"],
-      (items) => {
-        applyVars(mapStorage(items));
-      }
-    );
+  const STORAGE_KEYS = ["wgEnabled", "wgDensity", "wgBlur", "wgDarkness"];
+
+  if (ext && ext.storage && ext.storage.sync) {
+    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+      .then((items) => applyVars(mapStorage(items)))
+      .catch(() => applyVars(DEFAULTS));
   } else {
     applyVars(DEFAULTS);
   }
