@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-wg-enabled="true" style="--wg-density: 1; --wg-blur: 16px; --wg-darkness: 0.72; --wg-enabled: 1;">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grok Wet Glass fixture</title>
+  <link rel="stylesheet" href="../src/wet-glass.css" />
+  <link rel="stylesheet" href="../src/selectors.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 56px 1fr auto;
+      min-height: 720px;
+      width: 1280px;
+      gap: 12px;
+      padding: 12px;
+    }
+    nav[aria-label="Primary"] {
+      grid-row: 1 / span 3;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    header[role="banner"] {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-radius: 12px;
+    }
+    main[role="main"] {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+      overflow: auto;
+    }
+    [role="log"] {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    [data-wg-hook="message-user"] {
+      align-self: flex-end;
+      max-width: 70%;
+      padding: 14px 18px;
+    }
+    [data-wg-hook="message-assistant"] {
+      max-width: 85%;
+      padding: 18px 20px;
+    }
+    footer form[data-wg-hook="composer"] {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+    }
+    footer form textarea {
+      flex: 1;
+      border: none;
+      resize: none;
+      min-height: 28px;
+      font: inherit;
+      outline: none;
+    }
+    .nav-btn, .side-link {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.06);
+      border: none;
+      border-radius: 10px;
+      cursor: default;
+    }
+  </style>
+</head>
+<body role="application">
+  <nav aria-label="Primary" data-wg-hook="sidebar">
+    <strong style="color:#fff;padding:8px 0;">Grok AI</strong>
+    <button type="button" class="nav-btn">New Chat</button>
+    <a class="side-link" href="#">Search</a>
+    <a class="side-link" href="#">Explore</a>
+    <a class="side-link" href="#">Library</a>
+    <p style="color:#aaa;font-size:12px;margin-top:12px;">Recent Chats</p>
+    <a class="side-link" href="#">Magazine article photoshoot</a>
+  </nav>
+
+  <header role="banner" data-wg-hook="top-bar">
+    <span>Grok 2 · Reasoning</span>
+    <span>⋯</span>
+  </header>
+
+  <main role="main" data-wg-hook="chat-main">
+    <div role="log" aria-live="polite" data-wg-hook="message-list">
+    <article data-message-author="user" data-wg-hook="message-user">
+      <p>Describe a magazine article style photoshoot in great detail.</p>
+    </article>
+    <article data-message-author="assistant" aria-label="Grok assistant message" data-wg-hook="message-assistant">
+      <p>For a magazine editorial photoshoot, begin with lighting that feels tactile—soft key light, controlled rim, and negative fill so glass panels read clearly against condensation texture.</p>
+      <p>Frame the subject with shallow depth, wet-glass mood in the background, and high-contrast type on frosted UI chrome for readability.</p>
+    </article>
+  </div>
+  </main>
+
+  <footer style="grid-column:2;">
+    <form role="search" data-wg-hook="composer">
+      <textarea rows="1" placeholder="Ask Grok anything…" aria-label="Message"></textarea>
+    </form>
+  </footer>
+</body>
+</html>

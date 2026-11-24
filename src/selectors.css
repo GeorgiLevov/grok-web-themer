@@ -1,0 +1,162 @@
+/**
+ * Grok Wet Glass — DOM hooks for grok.com
+ *
+ * Class names on grok.com are hashed and unstable. This file lists every
+ * selector the theme uses. Each rule has a comment that explains the target
+ * and why the hook should stay stable (ARIA, roles, landmarks, semantics).
+ *
+ * The local fixture test/fixture.html mirrors these hooks.
+ */
+
+/* --- Full-page shell (landmark root) --- */
+/* TARGET: Document body when the app shell is present.
+   STABLE: The body element is always present. */
+html[data-wg-enabled="true"] body {
+  background-color: transparent !important;
+}
+
+/* --- Wet-glass background layer --- */
+/* TARGET: Fixed full-viewport texture behind the app.
+   STABLE: ::before on html is extension-owned, not grok markup. */
+html[data-wg-enabled="true"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("../assets/wet-glass-texture.svg");
+  background-size: cover;
+  background-position: center;
+  opacity: calc(0.55 + 0.35 * var(--wg-density, 1));
+  filter: brightness(calc(0.75 + 0.25 * (1 - var(--wg-darkness, 0.72))));
+}
+
+/* TARGET: Keep grok root above the texture.
+   STABLE: role=application is a common top-level app landmark. */
+html[data-wg-enabled="true"] [role="application"],
+html[data-wg-enabled="true"] #root,
+html[data-wg-enabled="true"] body > div:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Sidebar / primary navigation --- */
+/* TARGET: Left navigation column (logo, New Chat, links, recents).
+   STABLE: nav with an accessible name is a landmark; unlikely to be removed. */
+html[data-wg-enabled="true"] nav[aria-label],
+html[data-wg-enabled="true"] aside[role="complementary"],
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
+  background: rgba(22, 24, 30, calc(0.62 * var(--wg-darkness, 0.72))) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* TARGET: Sidebar link text and headings.
+   STABLE: Descendant selectors under the nav landmark. */
+html[data-wg-enabled="true"] nav[aria-label] a,
+html[data-wg-enabled="true"] nav[aria-label] button,
+html[data-wg-enabled="true"] aside[role="complementary"] a,
+html[data-wg-enabled="true"] aside[role="complementary"] button,
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] a,
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] button {
+  color: #e8eaed !important;
+}
+
+/* --- Main chat column --- */
+/* TARGET: Central chat content region.
+   STABLE: main is the primary landmark for chat UIs. */
+html[data-wg-enabled="true"] main[role="main"],
+html[data-wg-enabled="true"] main,
+html[data-wg-enabled="true"] [data-wg-hook="chat-main"] {
+  background: transparent !important;
+}
+
+/* TARGET: Scrollable message list.
+   STABLE: role=log is the recommended pattern for chat history. */
+html[data-wg-enabled="true"] [role="log"],
+html[data-wg-enabled="true"] [aria-live="polite"],
+html[data-wg-enabled="true"] [data-wg-hook="message-list"] {
+  background: transparent !important;
+}
+
+/* --- User message bubble --- */
+/* TARGET: Messages authored by the human user (right-aligned capsule).
+   STABLE: data-message-author or article aria-label is used for semantics. */
+html[data-wg-enabled="true"] [data-message-author="user"],
+html[data-wg-enabled="true"] article[aria-label*="You" i],
+html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
+  background: rgba(28, 30, 38, calc(0.68 * var(--wg-darkness, 0.72))) !important;
+  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85));
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85));
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 22px !important;
+  color: #f5f5f5 !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Assistant message bubble --- */
+/* TARGET: Grok / assistant reply panel (large rounded card).
+   STABLE: data-message-author=assistant or article labelled with assistant name. */
+html[data-wg-enabled="true"] [data-message-author="assistant"],
+html[data-wg-enabled="true"] article[aria-label*="Grok" i],
+html[data-wg-enabled="true"] article[aria-label*="Assistant" i],
+html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
+  background: rgba(24, 26, 34, calc(0.66 * var(--wg-darkness, 0.72))) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px));
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 20px !important;
+  color: #ececec !important;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.22);
+}
+
+/* --- Composer / input bar --- */
+/* TARGET: Bottom prompt field and its pill-shaped container.
+   STABLE: textarea and role=textbox identify the composer; footer wraps the bar. */
+html[data-wg-enabled="true"] footer form,
+html[data-wg-enabled="true"] form[role="search"],
+html[data-wg-enabled="true"] [data-wg-hook="composer"] {
+  background: rgba(20, 22, 28, calc(0.7 * var(--wg-darkness, 0.72))) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px));
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+html[data-wg-enabled="true"] textarea,
+html[data-wg-enabled="true"] [role="textbox"][contenteditable="true"],
+html[data-wg-enabled="true"] [data-wg-hook="composer"] textarea {
+  color: #f0f0f0 !important;
+  background: transparent !important;
+  caret-color: #ffffff;
+}
+
+html[data-wg-enabled="true"] textarea::placeholder,
+html[data-wg-enabled="true"] [role="textbox"]::placeholder {
+  color: rgba(220, 220, 220, 0.65) !important;
+}
+
+/* --- Top bar (model picker, share, menu) --- */
+/* TARGET: Header toolbar above the chat stream.
+   STABLE: banner role marks page-level header chrome. */
+html[data-wg-enabled="true"] header[role="banner"],
+html[data-wg-enabled="true"] [data-wg-hook="top-bar"] {
+  background: rgba(18, 20, 26, calc(0.55 * var(--wg-darkness, 0.72))) !important;
+  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7));
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #e0e0e0 !important;
+}
+
+/* --- Global text contrast on glass surfaces --- */
+/* TARGET: Paragraphs inside assistant bubbles.
+   STABLE: p inside article landmarks. */
+html[data-wg-enabled="true"] article p,
+html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] p,
+html[data-wg-enabled="true"] [data-wg-hook="message-user"] p {
+  color: #ececec !important;
+}
