@@ -1,0 +1,37 @@
+/**
+ * Grok Wet Glass — theme tokens and enable gate.
+ *
+ * Toggle: set html data-wg-enabled="true" (done by src/content.js) or set
+ * --wg-enabled to 0. When data-wg-enabled is not "true", selector rules do not
+ * match and grok.com keeps its native theme.
+ */
+
+html {
+  --wg-enabled: 1;
+  --wg-density: 1;
+  --wg-blur: 16px;
+  --wg-darkness: 0.72;
+  --wg-text-primary: #f5f5f5;
+  --wg-text-secondary: #e0e0e0;
+  --wg-panel-alpha: 0.65;
+  /* Alpha follows darkness; floor 0.45, ceiling 0.85. Default darkness ≈ 0.65 scale. */
+  --wg-alpha-scale: clamp(
+    0.45,
+    calc(0.45 + 0.278 * var(--wg-darkness, 0.72)),
+    0.85
+  );
+  --wg-texture: none;
+}
+
+/* No theme when explicitly disabled via attribute (content script default is on). */
+html[data-wg-enabled="false"] {
+  --wg-enabled: 0;
+}
+
+html[data-wg-enabled="true"] {
+  color-scheme: dark;
+}
+
+html[data-wg-enabled="true"] body {
+  min-height: 100vh;
+}
