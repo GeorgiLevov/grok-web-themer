@@ -1,6 +1,14 @@
 /**
  * Shared panel alpha and contrast math for CSS and tests.
  */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const textureBright = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "texture-bright.json"), "utf8")
+);
 
 export const DEFAULT_DARKNESS = 0.72;
 export const MIN_DARKNESS = 0;
@@ -19,8 +27,8 @@ export const SURFACES = {
   composer: { rgb: [20, 22, 28], text: [240, 240, 240], multiplier: 1.075 },
 };
 
-/** Brightest plausible texture tint behind glass (droplet + haze over #0b0d12). */
-export const TEXTURE_BRIGHT_BG = [118, 132, 154];
+/** 99.9th-percentile brightest pixel on wet-glass.webp after 8px blur (see scripts/measure-texture-bright.mjs). */
+export const TEXTURE_BRIGHT_BG = textureBright.rgb;
 
 export const TEXTURE_BASE = [11, 13, 18];
 

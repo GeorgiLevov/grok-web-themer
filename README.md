@@ -41,14 +41,25 @@ See [docs/reference-wet-glass-ui.jpg](docs/reference-wet-glass-ui.jpg) for the t
 
 Fixture screenshots: [docs/fixture-chrome.png](docs/fixture-chrome.png), [docs/fixture-firefox.png](docs/fixture-firefox.png). These pages do not load the real extension; the owner checks the live `moz-extension://` texture in Zen.
 
-## Theme toggle (until popup lands in PR 2)
+## Popup settings (PR 2)
 
-The content script sets `data-wg-enabled="true"` on `<html>` when the theme is on. Remove the attribute or set `data-wg-enabled="false"` to disable styles. CSS custom properties:
+Click the extension toolbar icon to open the popup. Controls persist in `storage.sync` and apply live on grok.com tabs without reload.
+
+| Key | Range | Default | Meaning |
+|-----|-------|---------|---------|
+| `wgEnabled` | on/off | on | Master theme toggle |
+| `wgDensity` | 0.5–2 | 1 | Base cover opacity below 1; mirrored cover layer above 1 |
+| `wgBlur` | 8–32 px | 16 | Panel backdrop blur (8 px floor for contrast) |
+| `wgDarkness` | 0–1 | 0.72 | Panel tint strength |
+
+Turning the theme off clears all six `--wg-*` inline variables on `<html>` and sets `data-wg-enabled="false"`. The last enabled state is cached in grok.com `localStorage` as `grok-wet-glass:enabled` so `document_start` can skip the theme flash when off.
+
+CSS custom properties on the page:
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `--wg-enabled` | `1` | `0` disables visual tokens (with `data-wg-enabled`) |
-| `--wg-density` | `1` | Droplet layer strength |
+| `--wg-density` | `1` | Droplet layer scale |
 | `--wg-blur` | `16px` | Panel backdrop blur |
 | `--wg-darkness` | `0.72` | Panel tint strength |
 
@@ -58,6 +69,9 @@ The content script sets `data-wg-enabled="true"` on `<html>` when the theme is o
 npm install
 npm run checks
 npm run test:fixture-browsers   # writes docs/fixture-chrome.png and docs/fixture-firefox.png
+npm run test:popup-screenshots  # popup, density, and art-default screenshots
+npm run measure:texture-bright  # refresh src/texture-bright.json from assets/wet-glass.webp
+npm run generate:icons          # PNG icons from assets/icons/icon.svg
 ```
 
 ## Desktop app feasibility

@@ -9,6 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 function testManifestVersion() {
   assert.equal(manifest.manifest_version, 3, "manifest_version must be 3");
+  assert.equal(manifest.version, "0.2.0");
 }
 
 function testMatches() {
@@ -30,7 +31,9 @@ function testPermissions() {
 
 function testNoRemoteCode() {
   assert.equal(manifest.background, undefined, "no background service worker");
-  assert.equal(manifest.action, undefined, "no action popup in PR1");
+  assert.ok(manifest.action?.default_popup, "action.default_popup required");
+  assert.equal(manifest.action.default_popup, "popup/popup.html");
+  assert.equal(manifest.action.default_title, "Grok Wet Glass");
   for (const key of ["content_scripts", "web_accessible_resources"]) {
     const block = JSON.stringify(manifest[key]);
     assert.ok(
@@ -45,8 +48,10 @@ function testContentScriptAssets() {
   const start = manifest.content_scripts.find((e) => e.run_at === "document_start");
   const idle = manifest.content_scripts.find((e) => e.run_at === "document_idle");
   assert.ok(start.js.includes("src/ext.js"), "ext.js at document_start");
+  assert.ok(start.js.includes("src/settings.js"), "settings.js at document_start");
   assert.ok(start.js.includes("src/content-start.js"), "content-start.js at document_start");
   assert.ok(idle.js.includes("src/ext.js"), "ext.js at document_idle");
+  assert.ok(idle.js.includes("src/settings.js"), "settings.js at document_idle");
   assert.ok(idle.js.includes("src/content.js"), "content.js at document_idle");
   assert.ok(
     start.css.some((p) => p.includes("selectors.css")),
@@ -76,11 +81,13 @@ function testChromiumIgnoresGeckoKeys() {
 function testWebAccessibleResources() {
   const war = manifest.web_accessible_resources;
   assert.ok(Array.isArray(war) && war.length === 1, "one web_accessible_resources block");
-  assert.ok(
-    war[0].resources.includes("assets/wet-glass-texture.svg"),
-    "texture is web accessible"
-  );
+  assert.deepEqual(war[0].resources, ["assets/wet-glass.webp"], "only wet-glass.webp");
   assert.deepEqual(war[0].matches, ["https://grok.com/*"], "WAR limited to grok.com");
+}
+
+function testIconsDeclared() {
+  assert.ok(manifest.icons?.["128"], "manifest icons required");
+  assert.ok(manifest.action?.default_icon?.["48"], "action.default_icon required");
 }
 
 [
@@ -92,6 +99,7 @@ function testWebAccessibleResources() {
   testGeckoBlock,
   testChromiumIgnoresGeckoKeys,
   testWebAccessibleResources,
+  testIconsDeclared,
 ].forEach((fn) => fn());
 
 console.log("manifest.test.js: all checks passed");

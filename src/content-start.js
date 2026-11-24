@@ -1,23 +1,29 @@
 /**
  * Runs at document_start to avoid a flash of the native grok.com theme.
- * Applies optimistic defaults; storage values are applied later in content.js.
+ * Reads wgEnabled cache first; applies optimistic defaults when enabled.
  */
 (function () {
+  const { DEFAULTS, readEnabledCache } = wgSettings;
   const ext = wgExt;
   const ROOT = document.documentElement;
-  const DEFAULT_DARKNESS = 0.72;
+
+  const cached = readEnabledCache();
+  if (cached === "false") {
+    ROOT.setAttribute("data-wg-enabled", "false");
+    return;
+  }
 
   if (ext && ext.runtime && ext.runtime.getURL) {
     ROOT.style.setProperty(
       "--wg-texture",
-      `url("${ext.runtime.getURL("assets/wet-glass-texture.svg")}")`
+      `url("${ext.runtime.getURL("assets/wet-glass.webp")}")`
     );
   }
 
   ROOT.setAttribute("data-wg-enabled", "true");
   ROOT.style.setProperty("--wg-enabled", "1");
-  ROOT.style.setProperty("--wg-density", "1");
-  ROOT.style.setProperty("--wg-blur", "16px");
-  ROOT.style.setProperty("--wg-darkness", String(DEFAULT_DARKNESS));
+  ROOT.style.setProperty("--wg-density", String(DEFAULTS.wgDensity));
+  ROOT.style.setProperty("--wg-blur", `${DEFAULTS.wgBlur}px`);
+  ROOT.style.setProperty("--wg-darkness", String(DEFAULTS.wgDarkness));
   ROOT.style.setProperty("--wg-panel-alpha", "0.65");
 })();
