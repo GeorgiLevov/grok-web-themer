@@ -17,7 +17,7 @@
   };
 
   const STORAGE_KEYS = ["wgEnabled", "wgDensity", "wgBlur", "wgDarkness"];
-  const ENABLED_CACHE_KEY = "grok-wet-glass:enabled";
+  const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
 
   function clampNum(value, min, max, fallback) {
     const n = Number(value);

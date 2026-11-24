@@ -1,8 +1,8 @@
 {
-  "name": "grok-wet-glass",
+  "name": "grok-rainy-glass-web-theme",
   "version": "0.2.0",
   "private": true,
-  "description": "Zen/Firefox/Chromium MV3 wet-glass theme for grok.com",
+  "description": "Zen/Firefox/Chromium MV3 rainy-glass theme for grok.com",
   "scripts": {
     "test:manifest": "node test/manifest.test.js",
     "test:selectors": "node test/selectors.test.js",
