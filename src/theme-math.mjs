@@ -27,7 +27,7 @@ export const SURFACES = {
   composer: { rgb: [20, 22, 28], text: [240, 240, 240], multiplier: 1.075 },
 };
 
-/** 99.9th-percentile brightest pixel on wet-glass.webp after 8px blur (see scripts/measure-texture-bright.mjs). */
+/** 99.9th-percentile brightest pixel on rainy-glass.webp after 8px blur (see scripts/measure-texture-bright.mjs). */
 export const TEXTURE_BRIGHT_BG = textureBright.rgb;
 
 export const TEXTURE_BASE = [11, 13, 18];

@@ -12,7 +12,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 
 function findFirefoxZip(distDir) {
-  const names = fs.readdirSync(distDir).filter((n) => n.startsWith("grok-wet-glass-firefox-") && n.endsWith(".zip"));
+  const names = fs.readdirSync(distDir).filter(
+    (n) => n.startsWith("grok-rainy-glass-web-theme-firefox-") && n.endsWith(".zip")
+  );
   if (names.length !== 1) {
     throw new Error(`Expected one Firefox zip in ${distDir}, found: ${names.join(", ") || "none"}`);
   }

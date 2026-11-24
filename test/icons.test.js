@@ -26,6 +26,13 @@ function readPngSize(filePath) {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
 
+const EXPECTED_PNG_BYTES = {
+  "assets/icons/icon-16.png": 426,
+  "assets/icons/icon-32.png": 986,
+  "assets/icons/icon-48.png": 2488,
+  "assets/icons/icon-128.png": 8187,
+};
+
 function testIconFilesExistAndSizeMatches() {
   for (const rel of collectIconPaths()) {
     const full = path.join(root, rel);
@@ -36,6 +43,9 @@ function testIconFilesExistAndSizeMatches() {
     const { width, height } = readPngSize(full);
     assert.equal(width, expected, `${rel} width`);
     assert.equal(height, expected, `${rel} height`);
+    if (EXPECTED_PNG_BYTES[rel]) {
+      assert.equal(fs.statSync(full).size, EXPECTED_PNG_BYTES[rel], `${rel} byte size`);
+    }
   }
 }
 

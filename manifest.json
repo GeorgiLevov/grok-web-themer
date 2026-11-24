@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Grok Wet Glass",
+  "name": "Grok Rainy Glass Web Theme",
   "version": "0.2.0",
-  "description": "A dark wet-glass visual theme for grok.com with static droplets and frosted panels.",
+  "description": "A dark rainy-glass visual theme for grok.com with static droplets and frosted panels.",
   "icons": {
     "16": "assets/icons/icon-16.png",
     "32": "assets/icons/icon-32.png",
@@ -11,7 +11,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "grok-wet-glass@gl-games",
+      "id": "grok-rainy-glass-web-theme@gl-games",
       "strict_min_version": "115.0",
       "data_collection_permissions": {
         "required": ["none"]
@@ -21,7 +21,7 @@
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Grok Wet Glass",
+    "default_title": "Grok Rainy Glass Web Theme",
     "default_icon": {
       "16": "assets/icons/icon-16.png",
       "32": "assets/icons/icon-32.png",
@@ -33,7 +33,7 @@
     {
       "matches": ["https://grok.com/*"],
       "js": ["src/ext.js", "src/settings.js", "src/content-start.js"],
-      "css": ["src/wet-glass.css", "src/selectors.css"],
+      "css": ["src/rainy-glass.css", "src/selectors.css"],
       "run_at": "document_start"
     },
     {
@@ -44,7 +44,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/wet-glass.webp"],
+      "resources": ["assets/rainy-glass.webp"],
       "matches": ["https://grok.com/*"]
     }
   ]

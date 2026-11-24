@@ -33,7 +33,8 @@ function testNoRemoteCode() {
   assert.equal(manifest.background, undefined, "no background service worker");
   assert.ok(manifest.action?.default_popup, "action.default_popup required");
   assert.equal(manifest.action.default_popup, "popup/popup.html");
-  assert.equal(manifest.action.default_title, "Grok Wet Glass");
+  assert.equal(manifest.action.default_title, "Grok Rainy Glass Web Theme");
+  assert.equal(manifest.name, "Grok Rainy Glass Web Theme");
   for (const key of ["content_scripts", "web_accessible_resources"]) {
     const block = JSON.stringify(manifest[key]);
     assert.ok(
@@ -58,8 +59,8 @@ function testContentScriptAssets() {
     "selectors.css at document_start"
   );
   assert.ok(
-    start.css.some((p) => p.includes("wet-glass.css")),
-    "wet-glass.css at document_start"
+    start.css.some((p) => p.includes("rainy-glass.css")),
+    "rainy-glass.css at document_start"
   );
   assert.equal(idle.css, undefined, "CSS must not stay on document_idle entry");
 }
@@ -67,7 +68,7 @@ function testContentScriptAssets() {
 function testGeckoBlock() {
   const gecko = manifest.browser_specific_settings?.gecko;
   assert.ok(gecko, "gecko browser_specific_settings required");
-  assert.equal(gecko.id, "grok-wet-glass@gl-games");
+  assert.equal(gecko.id, "grok-rainy-glass-web-theme@gl-games");
   assert.equal(gecko.strict_min_version, "115.0");
   assert.deepEqual(gecko.data_collection_permissions?.required, ["none"]);
 }
@@ -81,7 +82,7 @@ function testChromiumIgnoresGeckoKeys() {
 function testWebAccessibleResources() {
   const war = manifest.web_accessible_resources;
   assert.ok(Array.isArray(war) && war.length === 1, "one web_accessible_resources block");
-  assert.deepEqual(war[0].resources, ["assets/wet-glass.webp"], "only wet-glass.webp");
+  assert.deepEqual(war[0].resources, ["assets/rainy-glass.webp"], "only rainy-glass.webp");
   assert.deepEqual(war[0].matches, ["https://grok.com/*"], "WAR limited to grok.com");
 }
 
