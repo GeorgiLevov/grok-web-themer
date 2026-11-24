@@ -23,10 +23,10 @@ Use the zip that matches the store. Do not upload the Firefox zip to Edge or the
 
 1. Sign in to the AMO Developer Hub.
 2. Open **Submit a New Add-on** (or your extension item for an update).
-3. Choose **On your own** when asked how the extension is distributed.
+3. Choose **On this site** so the add-on is listed on addons.mozilla.org. Do not choose **On your own** unless you want a self-distributed (unlisted) build.
 4. Upload `grok-wet-glass-firefox-<version>.zip`.
-5. Complete the listing forms: name, summary, screenshots, and categories.
-6. Submit for review when the forms are complete.
+5. Complete the public listing forms: name, summary, description, screenshots, categories, and license.
+6. Submit for review. AMO will publish the listing after approval if you enabled a public visible listing.
 
 **Source code on AMO:** This project ships readable JavaScript, CSS, and JSON. There is no minify step, no transpile step, and no bundle step. You do not need to upload a separate source archive for review.
 

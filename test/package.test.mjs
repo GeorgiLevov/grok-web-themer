@@ -1,17 +1,22 @@
 "use strict";
 
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import {
   packageExtension,
   isPathAllowlisted,
-  collectAllowlistedRelativePaths,
+  collectRuntimeRelativePaths,
+  walkDir,
 } from "../scripts/package.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
+
+const PACKAGE_DENY = ["src/theme-math.mjs", "src/texture-bright.json"];
 
 /** @returns {string[]} zip entry paths (no trailing slash on dirs) */
 function listZipEntries(zipPath) {
@@ -76,15 +81,18 @@ function testAllowlistedZips() {
   ]) {
     const entries = listZipEntries(zipPath);
     assert.ok(entries.includes("manifest.json"), `${label}: manifest.json must be at zip root`);
+    for (const denied of PACKAGE_DENY) {
+      assert.ok(!entries.includes(denied), `${label}: test-only file must not ship: ${denied}`);
+    }
     for (const entry of entries) {
       assert.ok(
-        isPathAllowlisted(entry),
+        isPathAllowlisted(entry, root),
         `${label}: disallowed path in zip: ${entry}`
       );
     }
-    const expected = collectAllowlistedRelativePaths(root);
+    const expected = collectRuntimeRelativePaths(root);
     for (const rel of expected) {
-      assert.ok(entries.includes(rel), `${label}: missing allowlisted file: ${rel}`);
+      assert.ok(entries.includes(rel), `${label}: missing runtime file: ${rel}`);
     }
   }
 }
@@ -112,8 +120,58 @@ function testEdgeManifestMv3() {
   }
 }
 
+function testWalkDirSkipsDotfiles() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-walk-"));
+  fs.mkdirSync(path.join(tmp, "a"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "a", "ok.txt"), "1");
+  fs.writeFileSync(path.join(tmp, "a", ".hidden"), "1");
+  fs.mkdirSync(path.join(tmp, "a", ".dir"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "a", ".dir", "x"), "1");
+  const out = [];
+  walkDir(tmp, "fixture", out);
+  assert.deepEqual(out, ["fixture/a/ok.txt"]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+function testDotfilesNotPackaged() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-dot-"));
+  for (const rel of ["manifest.json", "src", "popup", "assets"]) {
+    const from = path.join(root, rel);
+    const to = path.join(tmp, rel);
+    if (fs.statSync(from).isDirectory()) {
+      fs.cpSync(from, to, { recursive: true });
+    } else {
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.copyFileSync(from, to);
+    }
+  }
+  fs.writeFileSync(path.join(tmp, "src", ".hidden"), "secret");
+  fs.mkdirSync(path.join(tmp, "popup", ".dir"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "popup", ".dir", "x"), "x");
+
+  const { firefoxZip: ff, edgeZip: ed } = packageExtension(tmp);
+  for (const [label, zipPath] of [
+    ["Firefox", ff],
+    ["Edge", ed],
+  ]) {
+    const entries = listZipEntries(zipPath);
+    for (const entry of entries) {
+      const parts = entry.split("/");
+      assert.ok(
+        !parts.some((p) => p.startsWith(".")),
+        `${label}: dotfile path must not be packaged: ${entry}`
+      );
+    }
+    assert.ok(!entries.includes("src/.hidden"), `${label}: src/.hidden must not ship`);
+    assert.ok(!entries.includes("popup/.dir/x"), `${label}: popup/.dir/x must not ship`);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
 testAllowlistedZips();
 testFirefoxManifestKeepsGecko();
 testEdgeManifestMv3();
+testWalkDirSkipsDotfiles();
+testDotfilesNotPackaged();
 
 console.log("package.test.mjs: all checks passed");
