@@ -14,6 +14,13 @@ html {
   --wg-text-primary: #f5f5f5;
   --wg-text-secondary: #e0e0e0;
   --wg-panel-alpha: 0.65;
+  /* Alpha follows darkness; floor 0.45, ceiling 0.85. Default darkness ≈ 0.65 scale. */
+  --wg-alpha-scale: clamp(
+    0.45,
+    calc(0.45 + 0.278 * var(--wg-darkness, 0.72)),
+    0.85
+  );
+  --wg-texture: none;
 }
 
 /* No theme when explicitly disabled via attribute (content script default is on). */

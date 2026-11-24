@@ -7,8 +7,13 @@
   "content_scripts": [
     {
       "matches": ["https://grok.com/*"],
+      "js": ["src/content-start.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://grok.com/*"],
       "js": ["src/content.js"],
-      "css": ["src/selectors.css", "src/wet-glass.css"],
+      "css": ["src/wet-glass.css", "src/selectors.css"],
       "run_at": "document_idle"
     }
   ],

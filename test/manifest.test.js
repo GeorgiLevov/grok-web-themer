@@ -41,14 +41,17 @@ function testNoRemoteCode() {
 }
 
 function testContentScriptAssets() {
-  const entry = manifest.content_scripts[0];
-  assert.ok(entry.js.includes("src/content.js"), "content.js is injected");
+  assert.equal(manifest.content_scripts.length, 2, "two content_script entries");
+  const start = manifest.content_scripts.find((e) => e.run_at === "document_start");
+  const idle = manifest.content_scripts.find((e) => e.run_at === "document_idle");
+  assert.ok(start.js.includes("src/content-start.js"), "content-start.js at document_start");
+  assert.ok(idle.js.includes("src/content.js"), "content.js at document_idle");
   assert.ok(
-    entry.css.some((p) => p.includes("selectors.css")),
+    idle.css.some((p) => p.includes("selectors.css")),
     "selectors.css is injected"
   );
   assert.ok(
-    entry.css.some((p) => p.includes("wet-glass.css")),
+    idle.css.some((p) => p.includes("wet-glass.css")),
     "wet-glass.css is injected"
   );
 }

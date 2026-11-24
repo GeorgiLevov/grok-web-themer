@@ -7,7 +7,10 @@
     "test:manifest": "node test/manifest.test.js",
     "test:selectors": "node test/selectors.test.js",
     "test:fixture": "node scripts/fixture-screenshot.mjs",
-    "test": "npm run test:manifest && npm run test:selectors",
+    "test:css-urls": "node test/css-urls.test.js",
+    "test:panel-alpha": "node test/panel-alpha.test.js",
+    "test:contrast": "node scripts/contrast.mjs",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
     "checks": "npm run lint && npm run test"

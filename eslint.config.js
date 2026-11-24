@@ -19,7 +19,7 @@ export default [
     },
   },
   {
-    files: ["src/content.js"],
+    files: ["src/content.js", "src/content-start.js"],
     languageOptions: {
       sourceType: "script",
     },
