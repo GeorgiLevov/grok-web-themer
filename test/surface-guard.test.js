@@ -224,7 +224,7 @@ function testMutationLoadBounded() {
   buildLargeTree(body, makeEl, 2000);
   const guard = loadGuard(context);
   guard.resetCounters();
-  guard.start();
+  guard.start({ skipHydrationRescans: true });
   assert.equal(guard.getOpaqueFullScanCount(), 1, "initial start runs one full scan");
 
   const records = [];
@@ -303,7 +303,7 @@ function testRouteChangeReschedulesFullScan() {
   const { context, body, makeEl } = createMockDom();
   body.appendChild(makeEl("div", { class: "grok-shell" }, { bg: "rgb(30,30,30)", rect: { width: 1200, height: 900, left: 0, top: 0, right: 1200, bottom: 900 } }));
   const guard = loadGuard(context);
-  guard.start();
+  guard.start({ skipHydrationRescans: true });
   guard.resetCounters();
   guard.handleRouteChange();
   assert.equal(guard.getOpaqueFullScanCount(), 1, "route change runs one idle full scan");

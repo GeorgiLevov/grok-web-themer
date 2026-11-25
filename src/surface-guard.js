@@ -13,12 +13,16 @@
   const RESIZE_DEBOUNCE_MS = 300;
   const PATH_POLL_MS = 800;
   const IDLE_TIMEOUT_MS = 500;
+  const HYDRATION_RESCAN_MS = [1000, 3000, 6000];
 
   const STABLE_SHELL_SELECTORS = [
     '[class*="pane-card"]',
     '[class*="bg-surface-base"]',
     '[role="main"]',
     '[class*="sidebar-wrapper"]',
+    '[class*="h-dvh"]',
+    '[class*="h-svh"]',
+    "body > div",
   ];
 
   const SKIP_TAGS = new Set([
@@ -50,6 +54,9 @@
   let routeHooksInstalled = false;
   let historyRestore = null;
   let popstateHandler = null;
+  let hydrationTimers = [];
+  let loadHandler = null;
+  let skipHydrationRescans = false;
 
   function domReady() {
     return (
@@ -134,7 +141,7 @@
     if (el === main) {
       return false;
     }
-  if (el.matches?.('[class*="pane-card"]')) {
+    if (el.matches?.('[class*="pane-card"]')) {
       return false;
     }
     return true;
@@ -172,6 +179,14 @@
       for (const el of document.querySelectorAll(selector)) {
         if (shouldSkipElement(el)) {
           continue;
+        }
+        if (selector === "body > div") {
+          const rect = el.getBoundingClientRect();
+          const area = rect.width * rect.height;
+          const viewportArea = window.innerWidth * window.innerHeight;
+          if (area < viewportArea * 0.35) {
+            continue;
+          }
         }
         const kind = el.matches('[class*="pane-card"]') ? "panel" : "viewport";
         setGlassTag(el, kind, GLASS_ORIGIN_STABLE);
@@ -286,6 +301,56 @@
     }
   }
 
+  function scheduleHydrationFullScan() {
+    if (!themeActive) {
+      return;
+    }
+    const run = () => {
+      if (!themeActive || ROOT.getAttribute("data-wg-enabled") !== "true") {
+        return;
+      }
+      runFullOpaqueScan();
+    };
+    if (typeof globalThis.requestIdleCallback === "function") {
+      globalThis.requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS });
+    } else {
+      globalThis.setTimeout(run, 0);
+    }
+  }
+
+  function cancelHydrationRescans() {
+    for (const id of hydrationTimers) {
+      globalThis.clearTimeout(id);
+    }
+    hydrationTimers = [];
+    if (loadHandler) {
+      window.removeEventListener("load", loadHandler);
+      loadHandler = null;
+    }
+  }
+
+  function scheduleHydrationRescans() {
+    if (skipHydrationRescans) {
+      return;
+    }
+    cancelHydrationRescans();
+    loadHandler = () => scheduleHydrationFullScan();
+    if (document.readyState === "complete") {
+      scheduleHydrationFullScan();
+    } else {
+      window.addEventListener("load", loadHandler);
+    }
+    for (const ms of HYDRATION_RESCAN_MS) {
+      hydrationTimers.push(
+        globalThis.setTimeout(() => {
+          if (themeActive) {
+            scheduleHydrationFullScan();
+          }
+        }, ms)
+      );
+    }
+  }
+
   function clearOpaqueGlassTags() {
     if (!domReady()) {
       return;
@@ -306,6 +371,36 @@
       el.removeAttribute("data-wg-glass");
       el.removeAttribute("data-wg-glass-origin");
     }
+  }
+
+  function findLargeUntaggedOpaque() {
+    if (!domReady() || !document.body) {
+      return [];
+    }
+    const viewportArea = window.innerWidth * window.innerHeight;
+    const hits = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (shouldSkipElement(el) || el.hasAttribute("data-wg-glass")) {
+        continue;
+      }
+      const rect = el.getBoundingClientRect();
+      const area = rect.width * rect.height;
+      if (area < viewportArea * 0.15) {
+        continue;
+      }
+      const bg = getComputedStyle(el).backgroundColor;
+      if (!isOpaqueBackground(bg)) {
+        continue;
+      }
+      hits.push({
+        tag: el.tagName,
+        role: el.getAttribute("role"),
+        class: String(el.className || "").slice(0, 80),
+        bg,
+        area: Math.round(area),
+      });
+    }
+    return hits;
   }
 
   function handleRouteChange() {
@@ -404,37 +499,44 @@
     }
   }
 
-  function start() {
+  function start(options = {}) {
     if (!domReady()) {
       return;
     }
+    skipHydrationRescans = options.skipHydrationRescans === true;
     themeActive = true;
     tagStableShell();
     scheduleFullOpaqueScan();
+    scheduleHydrationRescans();
     installRouteHooks();
-    if (surfaceObserver) {
-      return;
+    if (!surfaceObserver) {
+      surfaceObserver = new MutationObserver(handleMutations);
+      surfaceObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
     }
-    surfaceObserver = new MutationObserver(handleMutations);
-    surfaceObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
   }
 
   function stop() {
     themeActive = false;
+    skipHydrationRescans = false;
     if (surfaceObserver) {
       surfaceObserver.disconnect();
       surfaceObserver = null;
     }
     cancelScheduledFullScan();
+    cancelHydrationRescans();
     uninstallRouteHooks();
     clearAllGlassTags();
   }
 
   function resetCounters() {
     opaqueFullScanCount = 0;
+  }
+
+  function getHydrationRescansPending() {
+    return hydrationTimers.length + (loadHandler ? 1 : 0);
   }
 
   globalThis.wgSurfaceGuard = {
@@ -444,14 +546,20 @@
     tagOpaqueLayersFull,
     runFullOpaqueScan,
     scheduleFullOpaqueScan,
+    scheduleHydrationFullScan,
+    scheduleHydrationRescans,
+    cancelHydrationRescans,
     handleMutations,
     handleRouteChange,
     clearOpaqueGlassTags,
     isOverlaySubtree,
     isOpaqueBackground,
+    findLargeUntaggedOpaque,
     resetCounters,
     getOpaqueFullScanCount: () => opaqueFullScanCount,
+    getHydrationRescansPending,
     GLASS_ORIGIN_STABLE,
     GLASS_ORIGIN_OPAQUE,
+    HYDRATION_RESCAN_MS,
   };
 })();

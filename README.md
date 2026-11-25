@@ -29,7 +29,7 @@ Store packages built by `npm run package` are zip archives under `dist/` for sub
 
 ## How it works
 
-On `https://grok.com/*`, content scripts at `document_start` inject `src/rainy-glass.css` and `src/selectors.css`. A fixed full-viewport rain layer on `html::before` sits behind the app. After hydration, high-specificity CSS makes grok.com shell layers translucent (blur and tint). `src/surface-guard.js` tags stable shell hooks on DOM changes; full opaque scans run on load, route change, and resize (idle-scheduled), not on every chat mutation. Scripts at `document_idle` read `storage.sync`, set CSS custom properties, and react to popup changes. Turning **Theme on** off removes overrides and disconnects the observer so grok.com returns to its stock theme.
+On `https://grok.com/*`, content scripts at `document_start` inject `src/rainy-glass.css` and `src/selectors.css`. A fixed full-viewport rain layer on `html::before` sits behind the app. After hydration, high-specificity CSS makes grok.com shell layers translucent (blur and tint). `src/surface-guard.js` tags stable shell hooks on DOM changes; full opaque scans run at start, after `window` load, at +1s/+3s/+6s, on route change, and on resize (idle-scheduled), not on every chat mutation. `src/content.js` re-applies root `data-wg-enabled` and `--wg-*` if hydration clears them. Scripts at `document_idle` read `storage.sync`, set CSS custom properties, and react to popup changes. Turning **Theme on** off removes overrides and disconnects the observer so grok.com returns to its stock theme.
 
 The popup writes the same keys to `storage.sync`.
 
