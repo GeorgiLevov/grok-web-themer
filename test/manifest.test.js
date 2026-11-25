@@ -9,7 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 function testManifestVersion() {
   assert.equal(manifest.manifest_version, 3, "manifest_version must be 3");
-  assert.equal(manifest.version, "0.2.1");
+  assert.equal(manifest.version, "0.2.2");
 }
 
 function testMatches() {
@@ -70,7 +70,7 @@ function testGeckoBlock() {
   const gecko = manifest.browser_specific_settings?.gecko;
   assert.ok(gecko, "gecko browser_specific_settings required");
   assert.equal(gecko.id, "grok-rainy-glass-web-theme@gl-games");
-  assert.equal(gecko.strict_min_version, "115.0");
+  assert.equal(gecko.strict_min_version, "140.0");
   assert.deepEqual(gecko.data_collection_permissions?.required, ["none"]);
 }
 

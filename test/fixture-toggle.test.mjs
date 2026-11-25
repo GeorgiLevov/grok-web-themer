@@ -27,7 +27,6 @@ async function readNativeBaseline(page) {
     for (const name of [
       "--wg-texture",
       "--wg-enabled",
-      "--wg-density",
       "--wg-blur",
       "--wg-darkness",
       "--wg-panel-alpha",
@@ -82,9 +81,8 @@ async function main() {
       const html = document.documentElement;
       html.setAttribute("data-wg-enabled", "true");
       html.style.setProperty("--wg-enabled", "1");
-      html.style.setProperty("--wg-density", "1");
       html.style.setProperty("--wg-blur", "16px");
-      html.style.setProperty("--wg-darkness", "0.72");
+      html.style.setProperty("--wg-darkness", "0");
       html.style.setProperty("--wg-panel-alpha", "0.65");
       html.style.setProperty(
         "--wg-texture",

@@ -1,6 +1,7 @@
 "use strict";
 
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -133,7 +134,7 @@ function testEdgeManifestMv3() {
   const manifest = readManifestFromZip(edgeZip);
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "Grok Rainy Glass Web Theme");
-  assert.equal(manifest.version, "0.2.1");
+  assert.equal(manifest.version, "0.2.2");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);
@@ -215,6 +216,56 @@ function testNoWetGlassInZips() {
   assertZipNoWetGlass(edgeZip, "Edge");
 }
 
+function sha256File(filePath) {
+  const hash = crypto.createHash("sha256");
+  hash.update(fs.readFileSync(filePath));
+  return hash.digest("hex");
+}
+
+function testDownloadsNotPackaged() {
+  const downloadsDir = path.join(root, "downloads");
+  const committed = fs
+    .readdirSync(downloadsDir)
+    .filter((name) => name.endsWith(".zip"))
+    .sort();
+  assert.ok(committed.length > 0, "downloads/ must contain the release zips");
+  const before = Object.fromEntries(
+    committed.map((name) => [name, sha256File(path.join(downloadsDir, name))])
+  );
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-downloads-"));
+  for (const rel of ["manifest.json", "src", "popup", "assets", "downloads"]) {
+    const from = path.join(root, rel);
+    const to = path.join(tmp, rel);
+    if (fs.statSync(from).isDirectory()) {
+      fs.cpSync(from, to, { recursive: true });
+    } else {
+      fs.copyFileSync(from, to);
+    }
+  }
+  const builtAway = packageExtension(tmp);
+  try {
+    for (const [label, zipPath] of [
+      ["Firefox", builtAway.firefoxZip],
+      ["Edge", builtAway.edgeZip],
+    ]) {
+      for (const entry of listZipEntries(zipPath)) {
+        assert.ok(
+          !entry.startsWith("downloads/") && entry !== "downloads",
+          `${label}: downloads entry must not ship: ${entry}`
+        );
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  const after = Object.fromEntries(
+    committed.map((name) => [name, sha256File(path.join(downloadsDir, name))])
+  );
+  assert.deepEqual(after, before, "packaging must not modify downloads/*.zip");
+}
+
 function testIconBytesInZips() {
   for (const [label, zipPath] of [
     ["Firefox", firefoxZip],
@@ -236,6 +287,7 @@ testWalkDirSkipsDotfiles();
 testDotfilesNotPackaged();
 testCacheKeyInZips();
 testNoWetGlassInZips();
+testDownloadsNotPackaged();
 testIconBytesInZips();
 
 console.log("package.test.mjs: all checks passed");

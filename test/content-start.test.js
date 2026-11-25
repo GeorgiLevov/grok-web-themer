@@ -21,8 +21,22 @@ function runStart(localStorageData, runtime) {
       return this._data[k] ?? null;
     },
   };
+  const classList = {
+    _classes: new Set(),
+    add(name) {
+      this._classes.add(name);
+    },
+    remove(name) {
+      this._classes.delete(name);
+    },
+    contains(name) {
+      return this._classes.has(name);
+    },
+  };
   const documentElement = {
     attributes: attrs,
+    classList,
+    className: "",
     style: {
       setProperty(name, value) {
         props[name] = value;
@@ -52,7 +66,7 @@ function runStart(localStorageData, runtime) {
   vm.createContext(context);
   vm.runInContext(settingsSource, context);
   vm.runInContext(startSource, context);
-  return { root: documentElement, props };
+  return { root: documentElement, props, classList };
 }
 
 function testCachedFalseSkipsTheme() {
@@ -60,16 +74,18 @@ function testCachedFalseSkipsTheme() {
     runtime: { getURL: (p) => `moz-extension://x/${p}` },
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "false");
-  assert.equal(props["--wg-density"], undefined);
   assert.equal(props["--wg-texture"], undefined);
 }
 
 function testNoCacheBootstraps() {
-  const { root, props } = runStart({}, {
+  const { root, props, classList } = runStart({}, {
     runtime: { getURL: (p) => `moz-extension://x/${p}` },
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
-  assert.equal(props["--wg-density"], "1");
+  assert.equal(props["--wg-darkness"], "0");
+  assert.equal(props["--wg-rain-overlay"], "0");
+  assert.equal(classList.contains("dark"), false);
+  assert.equal(classList.contains("light"), false);
   assert.match(props["--wg-texture"], /moz-extension/);
 }
 

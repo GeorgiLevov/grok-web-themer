@@ -1,5 +1,6 @@
 import {
   DEFAULT_DARKNESS,
+  MAX_DARKNESS,
   MIN_DARKNESS,
   SURFACES,
   TEXTURE_BRIGHT_BG,
@@ -20,6 +21,8 @@ const textureMeta = JSON.parse(
 );
 
 const MIN_BLUR_PX = 8;
+const MIN_NORMAL = 4.5;
+const MIN_LARGE = 3;
 
 console.log("WCAG contrast — worst case over brightest texture region");
 console.log(
@@ -28,40 +31,45 @@ console.log(
 console.log(`Texture base (reference): rgb(${TEXTURE_BASE.join(",")})`);
 console.log("");
 
-for (const darkness of [DEFAULT_DARKNESS, MIN_DARKNESS]) {
-  const label =
-    darkness === DEFAULT_DARKNESS ? "default darkness (0.72)" : "lowest darkness (0)";
+function reportDarkness(darkness, label) {
   console.log(`--- ${label} ---`);
+  let minNormal = Infinity;
   for (const key of Object.keys(SURFACES)) {
     const s = SURFACES[key];
     const alpha = surfaceAlpha(darkness, s.multiplier);
     const ratio = worstCaseContrast(key, darkness);
+    const bg = composite(s.rgb, alpha, TEXTURE_BRIGHT_BG);
     console.log(
-      `${key}: alpha=${alpha.toFixed(3)}, min contrast=${ratio.toFixed(2)}:1`
+      `${key}: text rgb(${s.text.join(",")}), worst bg rgb(${bg.join(",")}), alpha=${alpha.toFixed(3)}, contrast=${ratio.toFixed(2)}:1`
     );
+    minNormal = Math.min(minNormal, ratio);
   }
   const min = minContrastAcrossSurfaces(darkness);
   console.log(`Minimum across surfaces: ${min.toFixed(2)}:1`);
-  if (min < 4.5) {
-    console.error(`FAIL: minimum ${min.toFixed(2)}:1 is below 4.5:1`);
+  if (min < MIN_NORMAL) {
+    console.error(`FAIL: minimum ${min.toFixed(2)}:1 is below ${MIN_NORMAL}:1`);
     process.exitCode = 1;
   }
   console.log("");
 }
 
+reportDarkness(DEFAULT_DARKNESS, `default darkness (${DEFAULT_DARKNESS})`);
+reportDarkness(MAX_DARKNESS, `max darkness (${MAX_DARKNESS})`);
+reportDarkness(MIN_DARKNESS, `min darkness (${MIN_DARKNESS})`);
+
 console.log(`--- blur floor ${MIN_BLUR_PX}px (contrast gate, worst-case texture) ---`);
 const minAtBlurFloor = minContrastAcrossSurfaces(MIN_DARKNESS);
-console.log(`Minimum across surfaces at lowest darkness: ${minAtBlurFloor.toFixed(2)}:1`);
-if (minAtBlurFloor < 4.5) {
-  console.error(`FAIL: minimum ${minAtBlurFloor.toFixed(2)}:1 is below 4.5:1 at blur ${MIN_BLUR_PX}px`);
+console.log(`Minimum across surfaces at darkness ${MIN_DARKNESS}: ${minAtBlurFloor.toFixed(2)}:1`);
+if (minAtBlurFloor < MIN_NORMAL) {
+  console.error(`FAIL: minimum ${minAtBlurFloor.toFixed(2)}:1 is below ${MIN_NORMAL}:1 at blur ${MIN_BLUR_PX}px`);
   process.exitCode = 1;
 }
 console.log(
   `Blur is not modeled in this math; result is worst-case contrast without blur at the ${MIN_BLUR_PX}px slider floor; gate passes.`
 );
+console.log(`Large text / UI threshold reference: ${MIN_LARGE}:1 (not separately gated here).`);
 console.log("");
 
-// Legacy line for base-only reference (not used for WCAG gate)
 for (const key of Object.keys(SURFACES)) {
   const s = SURFACES[key];
   const alpha = surfaceAlpha(DEFAULT_DARKNESS, s.multiplier);
