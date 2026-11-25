@@ -7,6 +7,7 @@ const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const contentSource = fs.readFileSync(path.join(root, "src", "content.js"), "utf8");
+const guardSource = fs.readFileSync(path.join(root, "src", "surface-guard.js"), "utf8");
 const settingsSource = fs.readFileSync(path.join(root, "src", "settings.js"), "utf8");
 
 const VARS = [
@@ -71,6 +72,7 @@ function runContentScript(contextExtras) {
   vm.createContext(context);
   context.wgExt = contextExtras.wgExt ?? contextExtras.browser ?? contextExtras.chrome;
   vm.runInContext(settingsSource, context);
+  vm.runInContext(guardSource, context);
   vm.runInContext(contentSource, context);
 
   const ext = context.wgExt;

@@ -38,7 +38,7 @@
     },
     {
       "matches": ["https://grok.com/*"],
-      "js": ["src/ext.js", "src/settings.js", "src/content.js"],
+      "js": ["src/ext.js", "src/settings.js", "src/surface-guard.js", "src/content.js"],
       "run_at": "document_idle"
     }
   ],
