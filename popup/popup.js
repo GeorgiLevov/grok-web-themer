@@ -3,7 +3,8 @@
  */
 (function () {
   const ext = wgExt;
-  const { STORAGE_KEYS, mapFromStorage, mapForStorage, runSchemaMigration } = wgSettings;
+  const { STORAGE_KEYS, mapFromStorage, mapForStorage } = wgSettings;
+  const { runSchemaMigration } = wgStorageMigrate;
   const WRITE_THROTTLE_MS = 600;
 
   const clock = globalThis.wgPopupClock ?? {

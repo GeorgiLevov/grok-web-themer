@@ -17,15 +17,15 @@ html {
   --wg-panel-alpha: 0.65;
   /* Panel tint rises with darkness; floor matches former d=1.0 alpha (~0.728). */
   --wg-alpha-scale: clamp(
-    0.45,
-    calc(0.728 + 0.222 * var(--wg-darkness, 0)),
-    0.95
+    0.42,
+    calc(0.62 + 0.38 * var(--wg-darkness, 0)),
+    0.98
   );
   --wg-texture: none;
   /* Rain darken overlay: 0 → 0.25 alpha (former max dim), 1 → 0.5 (double). */
-  --wg-rain-overlay: clamp(0, calc(0.25 + 0.25 * var(--wg-darkness, 0)), 0.95);
+  --wg-rain-overlay: clamp(0, calc(0.32 + 0.58 * var(--wg-darkness, 0)), 0.95);
   /* Panel fill: lower at min blur so backdrop-filter reads visibly. */
-  --wg-glass-fill: clamp(0.42, calc(0.5 + 0.018 * var(--wg-blur-num, 16)), 0.78);
+  --wg-glass-fill: clamp(0.36, calc(0.42 + 0.024 * var(--wg-blur-num, 16)), 0.84);
 }
 
 /* No theme when explicitly disabled via attribute (content script default is on). */

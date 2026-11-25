@@ -1,5 +1,5 @@
 /**
- * Shared storage keys, defaults, clamp helpers, and v2 schema migration (content, popup, tests).
+ * Shared storage keys, defaults, clamp helpers, and read-time v1 darkness mapping (content + popup).
  */
 (function () {
   const MIN_BLUR = 8;
@@ -15,7 +15,7 @@
     wgDarkness: 0,
   };
 
-  const STORAGE_KEYS = ["wgEnabled", "wgBlur", "wgDarkness"];
+  const STORAGE_KEYS = ["wgEnabled", "wgBlur", "wgDarkness", SCHEMA_KEY];
   const MIGRATION_REMOVE_KEYS = ["wgDensity"];
   const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
 
@@ -51,6 +51,29 @@
     return clampNum(value, MIN_DARKNESS, MAX_DARKNESS, DEFAULTS.wgDarkness);
   }
 
+  /** Resolved panel tint scale from darkness (numeric token for rgba()). */
+  function alphaScale(darkness) {
+    const d = clampDarkness(darkness);
+    return Math.min(0.98, Math.max(0.42, 0.62 + 0.38 * d));
+  }
+
+  /** Resolved glass fill from blur px (numeric; blur must read in screenshots). */
+  function glassFill(blur) {
+    const b = clampBlur(blur);
+    return Math.min(0.88, Math.max(0.28, 0.32 + 0.032 * b));
+  }
+
+  function rainOverlayAlpha(darkness) {
+    const d = clampDarkness(darkness);
+    return Math.min(0.95, Math.max(0, 0.32 + 0.58 * d));
+  }
+
+  function shellBackgroundRgb(blur) {
+    const b = clampBlur(blur);
+    const channel = 4 + Math.round((b - 8) * 1.45);
+    return { r: channel, g: channel + 2, b: channel + 6 };
+  }
+
   function clampEnabled(value) {
     if (value === undefined || value === null) {
       return DEFAULTS.wgEnabled;
@@ -80,42 +103,11 @@
   /** @param {ReturnType<mapFromStorage>} vars */
   function mapForStorage(vars) {
     return {
+      [SCHEMA_KEY]: SCHEMA_VERSION,
       wgEnabled: clampEnabled(vars.wgEnabled),
       wgBlur: clampBlur(vars.wgBlur),
       wgDarkness: clampDarkness(vars.wgDarkness),
     };
-  }
-
-  /**
-   * One-time v2 migration: darkness rescale, drop wgDensity, set wgSchema.
-   * @param {import('./ext').WgStorageSync | null | undefined} sync
-   */
-  function runSchemaMigration(sync) {
-    if (!sync || typeof sync.get !== "function") {
-      return Promise.resolve();
-    }
-    const readKeys = [...STORAGE_KEYS, SCHEMA_KEY, "wgDensity"];
-    return Promise.resolve(sync.get(readKeys)).then((items) => {
-      const schema = Number(items[SCHEMA_KEY]);
-      if (Number.isFinite(schema) && schema >= SCHEMA_VERSION) {
-        return undefined;
-      }
-      const patch = {
-        [SCHEMA_KEY]: SCHEMA_VERSION,
-        wgDarkness: clampDarkness(
-          items.wgDarkness !== undefined
-            ? migrateDarknessOldToNew(items.wgDarkness)
-            : DEFAULTS.wgDarkness
-        ),
-      };
-      const remove = [...MIGRATION_REMOVE_KEYS];
-      return Promise.resolve(sync.set(patch)).then(() => {
-        if (remove.length && typeof sync.remove === "function") {
-          return sync.remove(remove);
-        }
-        return undefined;
-      });
-    });
   }
 
   function cacheEnabledOnPage(enabled) {
@@ -149,9 +141,12 @@
     clampBlur,
     clampDarkness,
     clampEnabled,
+    alphaScale,
+    glassFill,
+    rainOverlayAlpha,
+    shellBackgroundRgb,
     mapFromStorage,
     mapForStorage,
-    runSchemaMigration,
     cacheEnabledOnPage,
     readEnabledCache,
   };

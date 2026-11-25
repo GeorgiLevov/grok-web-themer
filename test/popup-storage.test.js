@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const settingsSource = fs.readFileSync(path.join(root, "src", "settings.js"), "utf8");
 const popupSource = fs.readFileSync(path.join(root, "popup", "popup.js"), "utf8");
+const migrateSource = fs.readFileSync(path.join(root, "src", "storage-migrate.js"), "utf8");
 
 class FakeClock {
   constructor() {
@@ -88,6 +89,7 @@ function runPopup(env) {
 
   vm.createContext(context);
   vm.runInContext(settingsSource, context);
+  vm.runInContext(migrateSource, context);
   vm.runInContext(popupSource, context);
 
   return { context, inputs: { enabled, blur, darkness }, hooks: context.wgPopupTestHooks };
