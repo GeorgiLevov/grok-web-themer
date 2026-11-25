@@ -89,14 +89,8 @@
     ROOT.style.setProperty("--wg-glass-fill", String(glassFill(vars.wgBlur)));
     ROOT.style.setProperty("--wg-panel-alpha", "0.65");
     const shell = shellBackgroundRgb(vars.wgBlur);
-    const shade = Math.round(Number(vars.wgDarkness) * 56);
-    ROOT.style.setProperty(
-      "background-color",
-      `rgb(${Math.max(0, shell.r - shade)}, ${Math.max(0, shell.g - shade)}, ${Math.max(0, shell.b - shade)})`
-    );
-    const bright = 1 - 0.16 * Number(vars.wgDarkness);
-    const contrast = 1 + (Number(vars.wgBlur) - 8) * 0.014;
-    ROOT.style.setProperty("filter", `brightness(${bright}) contrast(${contrast})`);
+    ROOT.style.setProperty("background-color", `rgb(${shell.r}, ${shell.g}, ${shell.b})`);
+    ROOT.style.removeProperty("filter");
     if (document.body && document.body.style) {
       document.body.style.setProperty("background-color", "transparent", "important");
       document.body.style.setProperty("background", "transparent", "important");
