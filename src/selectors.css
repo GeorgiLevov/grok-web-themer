@@ -381,7 +381,9 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
       [data-radix-popper-content-wrapper]
     ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
       form
-    ):not(button):not([data-message-author="user"]):not([data-wg-hook="message-user"]):not(
+    ):not(button):not([data-message-author="user"]):not([data-message-author="user"] *):not(
+      [data-wg-hook="message-user"]
+    ):not([data-wg-hook="message-user"] *):not(
       [data-wg-hook="sidebar"]
     ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="listbox"]):not(
       [role="navigation"]
@@ -427,7 +429,9 @@ html[data-wg-enabled="true"] body *:not([data-wg-glass]):not([role="dialog"]):no
     [data-radix-popper-content-wrapper]
   ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
     form
-  ):not(button):not([data-message-author="user"]):not([data-wg-hook="message-user"]):not(
+  ):not(button):not([data-message-author="user"]):not([data-message-author="user"] *):not(
+      [data-wg-hook="message-user"]
+    ):not([data-wg-hook="message-user"] *):not(
     [data-wg-hook="sidebar"]
   ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="listbox"]):not(
     [role="navigation"]
@@ -538,10 +542,6 @@ html[data-wg-enabled="true"] :is(
   [role="navigation"],
   [data-wg-hook="sidebar"],
   [class*="sidebar"]:not([class*="sidebar-wrapper"]),
-  form:has([role="textbox"]),
-  [data-wg-hook="composer"],
-  [data-message-author="user"],
-  [data-wg-hook="message-user"],
   [role="menu"],
   [role="listbox"],
   [role="dialog"]:not([class*="cookie"])
@@ -557,7 +557,9 @@ html[data-wg-enabled="true"] :is(
 html[data-wg-enabled="true"] [role="main"] :is(button, [role="option"]):not(form *) {
   min-width: 240px;
   min-height: 32px;
-  background-color: rgba(16, 18, 24, 0.08) !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-color: rgba(16, 18, 24, 0.42) !important;
   background-image: none !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
@@ -591,4 +593,75 @@ html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
   box-shadow: none !important;
   color: #f5f6f8 !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+
+/* --- Composer and suggestion glass --- */
+/* TARGET: Prompt form and the suggestion row buttons under the main landmark.
+   STABLE: role=textbox inside the form, and button or role=option under role=main.
+   Fill alpha 0.42 stays translucent so backdrop blur can show. */
+html[data-wg-enabled="true"] form:has([role="textbox"]),
+html[data-wg-enabled="true"] [data-wg-hook="composer"] {
+  background-color: rgba(16, 18, 24, 0.42) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+}
+
+/* --- User message bubble --- */
+/* TARGET: The human message pill.
+   STABLE: data-message-author=user, an article labelled You, or the fixture hook.
+   Alpha 0.62 keeps a visible bubble. Descendants are not forced transparent. */
+html[data-wg-enabled="true"] [data-message-author="user"],
+html[data-wg-enabled="true"] article[aria-label*="You" i],
+html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
+  background: rgba(16, 18, 24, 0.62) !important;
+  background-color: rgba(16, 18, 24, 0.62) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 22px !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
+  color: #f5f6f8 !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* --- Sidebar controls in light mode --- */
+/* TARGET: New chat, account, and other controls in the left column.
+   STABLE: nav, role=navigation, and a sidebar column that is not the full-page wrapper.
+   Dark fill and light text. This does not paint controls white. */
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a),
+html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a) {
+  background-color: #1c1e26 !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a) svg,
+html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a) svg {
+  color: #f5f6f8 !important;
+  fill: currentColor !important;
+}
+
+/* --- Backdrop roots on the composer and suggestion chain --- */
+/* TARGET: Ancestors that isolate backdrop-filter for the prompt and the suggestion rows.
+   STABLE: #grok-app-root, the section that contains the main landmark, the direct parent
+   of #grok-content-area, and role=listitem around a suggestion button.
+   No hashed class. No rule on every descendant. */
+html[data-wg-enabled="true"] #grok-app-root,
+html[data-wg-enabled="true"] section:has(#grok-content-area),
+html[data-wg-enabled="true"] :has(> #grok-content-area),
+html[data-wg-enabled="true"] [role="listitem"]:has(button) {
+  isolation: auto !important;
+}
+
+/* TARGET: The element that carries an identity transform above the suggestion list.
+   STABLE: the direct parent of role=list, and that list's direct child is role=listitem.
+   One element. transform:none does not move an identity matrix. */
+html[data-wg-enabled="true"] :has(> [role="list"] > [role="listitem"]) {
+  transform: none !important;
+  opacity: 1 !important;
 }
