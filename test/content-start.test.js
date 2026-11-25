@@ -83,8 +83,9 @@ function testNoCacheBootstraps() {
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
   assert.equal(props["--wg-darkness"], "0");
-  assert.equal(props["--wg-rain-overlay"], "0.25");
-  assert.ok(classList.contains("dark"));
+  assert.equal(props["--wg-rain-overlay"], "0.32");
+  assert.equal(classList.contains("dark"), false);
+  assert.equal(classList.contains("light"), false);
   assert.match(props["--wg-texture"], /moz-extension/);
 }
 

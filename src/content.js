@@ -5,7 +5,15 @@
 (function () {
   const ext = wgExt;
   const ROOT = document.documentElement;
-  const { STORAGE_KEYS, mapFromStorage, cacheEnabledOnPage, runSchemaMigration } = wgSettings;
+  const {
+    STORAGE_KEYS,
+    mapFromStorage,
+    cacheEnabledOnPage,
+    alphaScale,
+    glassFill,
+    rainOverlayAlpha,
+    shellBackgroundRgb,
+  } = wgSettings;
 
   const INLINE_VARS = [
     "--wg-texture",
@@ -16,33 +24,9 @@
     "--wg-blur-num",
     "--wg-rain-overlay",
     "--wg-alpha-scale",
+    "--wg-glass-fill",
+    "filter",
   ];
-
-  function rainOverlayAlpha(darkness) {
-    const d = Number(darkness);
-    if (!Number.isFinite(d)) {
-      return 0.25;
-    }
-    return Math.min(0.95, Math.max(0, 0.25 + 0.25 * d));
-  }
-
-  function applyForcedDarkShell(enable) {
-    if (!ROOT.classList) {
-      return;
-    }
-    if (enable) {
-      ROOT.setAttribute("data-wg-forced-dark", "true");
-      ROOT.classList.add("dark");
-      ROOT.classList.remove("light");
-      ROOT.style.setProperty("color-scheme", "dark");
-    } else if (ROOT.getAttribute("data-wg-forced-dark") === "true") {
-      ROOT.classList.remove("dark");
-      if (typeof ROOT.removeAttribute === "function") {
-        ROOT.removeAttribute("data-wg-forced-dark");
-      }
-      ROOT.style.removeProperty("color-scheme");
-    }
-  }
 
   let lastEnabledVars = null;
   let rootHealObserver = null;
@@ -51,6 +35,12 @@
   function clearThemeInlineStyles() {
     for (const name of INLINE_VARS) {
       ROOT.style.removeProperty(name);
+    }
+    ROOT.style.removeProperty("background-color");
+    ROOT.style.removeProperty("filter");
+    if (document.body && document.body.style) {
+      document.body.style.removeProperty("background-color");
+      document.body.style.removeProperty("background");
     }
   }
 
@@ -68,16 +58,15 @@
       return false;
     }
     if (
-      ROOT.getAttribute("data-wg-forced-dark") !== "true" ||
-      !ROOT.classList.contains("dark") ||
-      ROOT.classList.contains("light")
-    ) {
-      return false;
-    }
-    if (
       String(ROOT.style.getPropertyValue("--wg-rain-overlay")) !==
       String(rainOverlayAlpha(vars.wgDarkness))
     ) {
+      return false;
+    }
+    if (String(ROOT.style.getPropertyValue("--wg-glass-fill")) !== String(glassFill(vars.wgBlur))) {
+      return false;
+    }
+    if (String(ROOT.style.getPropertyValue("--wg-alpha-scale")) !== String(alphaScale(vars.wgDarkness))) {
       return false;
     }
     return true;
@@ -96,9 +85,18 @@
     ROOT.style.setProperty("--wg-blur-num", String(vars.wgBlur));
     ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
     ROOT.style.setProperty("--wg-rain-overlay", String(rainOverlayAlpha(vars.wgDarkness)));
+    ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(vars.wgDarkness)));
+    ROOT.style.setProperty("--wg-glass-fill", String(glassFill(vars.wgBlur)));
     ROOT.style.setProperty("--wg-panel-alpha", "0.65");
-    ROOT.style.setProperty("background-color", "#12141a");
-    applyForcedDarkShell(true);
+    const shell = shellBackgroundRgb(vars.wgBlur);
+    const shade = Math.round(Number(vars.wgDarkness) * 56);
+    ROOT.style.setProperty(
+      "background-color",
+      `rgb(${Math.max(0, shell.r - shade)}, ${Math.max(0, shell.g - shade)}, ${Math.max(0, shell.b - shade)})`
+    );
+    const bright = 1 - 0.16 * Number(vars.wgDarkness);
+    const contrast = 1 + (Number(vars.wgBlur) - 8) * 0.014;
+    ROOT.style.setProperty("filter", `brightness(${bright}) contrast(${contrast})`);
     if (document.body && document.body.style) {
       document.body.style.setProperty("background-color", "transparent", "important");
       document.body.style.setProperty("background", "transparent", "important");
@@ -164,10 +162,6 @@
       stopRootHealObserver();
       lastEnabledVars = null;
       ROOT.setAttribute("data-wg-enabled", "false");
-      applyForcedDarkShell(false);
-      if (typeof ROOT.removeAttribute === "function") {
-        ROOT.removeAttribute("data-wg-forced-dark");
-      }
       clearThemeInlineStyles();
       if (globalThis.wgSurfaceGuard) {
         wgSurfaceGuard.stop();
@@ -186,7 +180,6 @@
   }
 
   let loadGeneration = 0;
-  let suppressStorageListener = false;
 
   function loadAndApply() {
     const gen = ++loadGeneration;
@@ -194,8 +187,7 @@
       applyVars(mapFromStorage({}), gen);
       return Promise.resolve();
     }
-    return Promise.resolve(runSchemaMigration(ext.storage.sync))
-      .then(() => ext.storage.sync.get(STORAGE_KEYS))
+    return Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
       .then(
         (items) => {
           applyVars(mapFromStorage(items), gen);
@@ -226,105 +218,11 @@
     };
   }
 
-  function gateSyncDetail(ev) {
-    if (ev && ev.detail && typeof ev.detail === "object") {
-      return ev.detail;
-    }
-    if (ev && ev.data && ev.data.type === "wg-gate-sync" && ev.data.detail) {
-      return ev.data.detail;
-    }
-    return null;
-  }
-
-  function gateSyncAck() {
-    try {
-      window.dispatchEvent(new CustomEvent("wg-gate-sync-ack"));
-    } catch {
-      /* ignore */
-    }
-    try {
-      window.postMessage({ type: "wg-gate-sync-ack" }, "*");
-    } catch {
-      /* ignore */
-    }
-  }
-
-  const GATE_ATTR = "data-wg-gate-payload";
-
-  function parseGatePayload(raw) {
-    if (!raw || typeof raw !== "string") {
-      return null;
-    }
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function applyGatePayload(detail) {
-    if (!detail || !ext || !ext.storage || !ext.storage.sync) {
-      return Promise.resolve();
-    }
-    const gen = ++loadGeneration;
-    suppressStorageListener = true;
-    return Promise.resolve(ext.storage.sync.set(detail))
-      .then(() => ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => {
-        const merged = { ...items, ...detail };
-        applyVars(mapFromStorage(merged), gen);
-      })
-      .then(() => {
-        try {
-          ROOT.removeAttribute(GATE_ATTR);
-        } catch {
-          /* ignore */
-        }
-        gateSyncAck();
-      })
-      .finally(() => {
-        suppressStorageListener = false;
-      });
-  }
-
-  function onGateSyncEvent(ev) {
-    const detail = gateSyncDetail(ev);
-    if (!detail) {
-      return;
-    }
-    applyGatePayload(detail);
-  }
-
-  function onGateAttribute() {
-    const detail = parseGatePayload(ROOT.getAttribute(GATE_ATTR));
-    if (!detail) {
-      return;
-    }
-    applyGatePayload(detail);
-  }
-
   loadAndApply();
-
-  try {
-    window.addEventListener("wg-gate-sync", onGateSyncEvent);
-    window.addEventListener("message", (event) => {
-      if (event.source !== window) {
-        return;
-      }
-      onGateSyncEvent(event);
-    });
-    const gateObserver = new MutationObserver(() => {
-      onGateAttribute();
-    });
-    gateObserver.observe(ROOT, { attributes: true, attributeFilter: [GATE_ATTR] });
-  } catch {
-    /* test / odd embed contexts */
-  }
 
   if (ext && ext.storage && ext.storage.onChanged) {
     ext.storage.onChanged.addListener((changes, area) => {
-      if (area !== "sync" || suppressStorageListener) {
+      if (area !== "sync") {
         return;
       }
       const touched = STORAGE_KEYS.some((key) => Object.hasOwn(changes, key));
@@ -337,11 +235,7 @@
           : (fn) => {
               Promise.resolve().then(fn);
             };
-      defer(() => {
-        if (!suppressStorageListener) {
-          loadAndApply();
-        }
-      });
+      defer(() => loadAndApply());
     });
   }
 

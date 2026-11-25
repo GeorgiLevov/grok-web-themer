@@ -88,7 +88,9 @@ html[data-wg-enabled="true"]::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  opacity: calc(0.92 - 0.22 * var(--wg-darkness, 0));
+  opacity: calc(
+    0.99 - 0.62 * var(--wg-darkness, 0) - 0.03 * (var(--wg-blur-num, 16) - 8)
+  );
 }
 
 /* TARGET: Mirrored rain cover (fixed density 2.0, does not paint above body).
@@ -109,7 +111,9 @@ html[data-wg-enabled="true"]::after {
   background-position: center;
   background-repeat: no-repeat;
   transform: scaleX(-1);
-  opacity: calc(1 - 0.35 * var(--wg-darkness, 0));
+  opacity: calc(
+    0.99 - 0.52 * var(--wg-darkness, 0) - 0.028 * (var(--wg-blur-num, 16) - 8)
+  );
 }
 
 /* TARGET: App shell above rain (stacking context on body).
@@ -378,6 +382,12 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
 /* TARGET: prefers-color-scheme: light — grok paints a bright full-page wash (logged out).
    STABLE: system color scheme while extension forces dark frosted chrome. */
 @media (prefers-color-scheme: light) {
+  html[data-wg-enabled="true"] textarea::placeholder,
+  html[data-wg-enabled="true"] [role="textbox"]::placeholder {
+    color: rgba(240, 240, 242, 0.82) !important;
+    opacity: 1 !important;
+  }
+
   /* Grok light landing: full-viewport lab() washes (often outside role=main). */
   html[data-wg-enabled="true"] body *:not([data-wg-glass]):not([role="dialog"]):not(
       [data-radix-popper-content-wrapper]

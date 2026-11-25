@@ -264,22 +264,20 @@ async function testClampsOnRead() {
   assert.equal(root.style.getPropertyValue("--wg-darkness"), "1");
 }
 
-async function testV1MigrationOnLoad() {
-  let removed = null;
-  let migrated = null;
+async function testV1LegacyDarknessMappedOnRead() {
+  let syncSet = false;
   const { root } = runContentScript({
     browser: {
       storage: {
         sync: {
           get() {
-            return Promise.resolve({ wgDarkness: 1, wgDensity: 1.2 });
+            return Promise.resolve({ wgDarkness: 1.5, wgDensity: 1.2 });
           },
-          set(patch) {
-            migrated = patch;
+          set() {
+            syncSet = true;
             return Promise.resolve();
           },
-          remove(keys) {
-            removed = keys;
+          remove() {
             return Promise.resolve();
           },
         },
@@ -289,10 +287,8 @@ async function testV1MigrationOnLoad() {
     },
   });
   await drainPromises();
-  assert.equal(migrated.wgSchema, 2);
-  assert.equal(migrated.wgDarkness, 0);
-  assert.deepEqual([...(removed ?? [])], ["wgDensity"]);
-  assert.equal(root.style.getPropertyValue("--wg-darkness"), "0");
+  assert.equal(syncSet, false, "content must not write storage.sync");
+  assert.equal(root.style.getPropertyValue("--wg-darkness"), "0.5");
 }
 
 function makeLiveStorage(initial, engine) {
@@ -401,7 +397,7 @@ async function testEnabledCacheWritten() {
   await testDisabledClearsAllVars();
   await testCatchAppliesDefaults();
   await testClampsOnRead();
-  await testV1MigrationOnLoad();
+  await testV1LegacyDarknessMappedOnRead();
   await testLiveApplyFirefox();
   await testLiveApplyChrome();
   await testEnabledCacheWritten();

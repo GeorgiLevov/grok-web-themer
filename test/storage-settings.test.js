@@ -23,7 +23,7 @@ function testDefaults() {
     wgBlur: 16,
     wgDarkness: 0,
   });
-  assert.deepEqual(s.STORAGE_KEYS, ["wgEnabled", "wgBlur", "wgDarkness"]);
+  assert.deepEqual(s.STORAGE_KEYS, ["wgEnabled", "wgBlur", "wgDarkness", "wgSchema"]);
 }
 
 function testClamps() {
