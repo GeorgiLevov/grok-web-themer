@@ -21,7 +21,12 @@ export function alphaScale(darkness) {
   return Math.min(0.95, Math.max(0.45, raw));
 }
 
-/** Rain layer brightness at v2 darkness (0 → 0.75, 1 → 0.5). */
+/** Rain darken overlay alpha at v2 darkness (0 → 0.25, 1 → 0.5). */
+export function rainOverlayAlpha(darkness) {
+  return Math.min(0.95, Math.max(0, 0.25 + 0.25 * darkness));
+}
+
+/** @deprecated v1 filter brightness (migration reference). */
 export function rainBrightness(darkness) {
   return 0.75 - 0.25 * darkness;
 }
