@@ -133,7 +133,7 @@ function testEdgeManifestMv3() {
   const manifest = readManifestFromZip(edgeZip);
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "Grok Rainy Glass Web Theme");
-  assert.equal(manifest.version, "0.2.1");
+  assert.equal(manifest.version, "0.2.2");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);

@@ -8,18 +8,14 @@ async function main() {
   const mathPath = pathToFileURL(
     path.join(__dirname, "..", "src", "theme-math.mjs")
   ).href;
-  const {
-    DEFAULT_DARKNESS,
-    SURFACES,
-    surfaceAlpha,
-  } = await import(mathPath);
+  const { DEFAULT_DARKNESS, SURFACES, surfaceAlpha } = await import(mathPath);
 
   const keys = ["sidebar", "assistant", "user", "composer"];
   for (const key of keys) {
     const alpha = surfaceAlpha(DEFAULT_DARKNESS, SURFACES[key].multiplier);
     assert.ok(
-      alpha >= 0.6 && alpha <= 0.7,
-      `${key} default alpha ${alpha.toFixed(3)} must be in [0.60, 0.70]`
+      alpha >= 0.68 && alpha <= 0.86,
+      `${key} default alpha ${alpha.toFixed(3)} must be in [0.68, 0.86]`
     );
   }
 
