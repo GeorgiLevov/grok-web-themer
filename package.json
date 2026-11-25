@@ -1,6 +1,6 @@
 {
   "name": "grok-rainy-glass-web-theme",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Zen/Firefox/Chromium MV3 rainy-glass theme for grok.com",
   "scripts": {
@@ -13,6 +13,8 @@
     "test:panel-alpha": "node test/panel-alpha.test.js",
     "test:contrast": "node scripts/contrast.mjs",
     "test:content-storage": "node test/content-storage.test.js",
+    "test:surface-guard": "node test/surface-guard.test.js",
+    "test:content-root-heal": "node test/content-root-heal.test.js",
     "test:storage-settings": "node test/storage-settings.test.js",
     "test:ext-shim": "node test/ext-shim.test.js",
     "test:content-start": "node test/content-start.test.js",
@@ -26,7 +28,7 @@
     "lint:zip": "node scripts/lint-zip.mjs",
     "test:package": "node test/package.test.mjs",
     "test:edge-load": "xvfb-run -a node scripts/edge-load-screenshot.mjs",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle && npm run test:package",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle && npm run test:package",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
     "checks": "npm run lint && npm run lint:firefox && npm run package && npm run test && npm run lint:zip && npm run test:edge-load"

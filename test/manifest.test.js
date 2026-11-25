@@ -9,7 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 function testManifestVersion() {
   assert.equal(manifest.manifest_version, 3, "manifest_version must be 3");
-  assert.equal(manifest.version, "0.2.0");
+  assert.equal(manifest.version, "0.2.1");
 }
 
 function testMatches() {
@@ -53,6 +53,7 @@ function testContentScriptAssets() {
   assert.ok(start.js.includes("src/content-start.js"), "content-start.js at document_start");
   assert.ok(idle.js.includes("src/ext.js"), "ext.js at document_idle");
   assert.ok(idle.js.includes("src/settings.js"), "settings.js at document_idle");
+  assert.ok(idle.js.includes("src/surface-guard.js"), "surface-guard.js at document_idle");
   assert.ok(idle.js.includes("src/content.js"), "content.js at document_idle");
   assert.ok(
     start.css.some((p) => p.includes("selectors.css")),
