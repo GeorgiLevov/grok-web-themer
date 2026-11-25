@@ -377,7 +377,7 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
   }
 
   /* Grok light landing: full-viewport lab() washes (often outside role=main). */
-  html[data-wg-enabled="true"] body *:not([data-wg-glass]):not([role="dialog"]):not(
+  html[data-wg-enabled="true"] :where(body *:not([data-wg-glass]):not([role="dialog"]):not(
       [data-radix-popper-content-wrapper]
     ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
       form
@@ -387,7 +387,7 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
       [data-wg-hook="sidebar"]
     ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="listbox"]):not(
       [role="navigation"]
-    ) {
+    )) {
     background-color: transparent !important;
     background-image: none !important;
   }
@@ -425,7 +425,7 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
    Full-viewport sidebar-wrapper is the app shell, not a sidebar column — a
    fill there is a flat veil over the rain. Droplets stay sharp on empty
    background. Backdrop blur is only on composer, pane, and nav. */
-html[data-wg-enabled="true"] body *:not([data-wg-glass]):not([role="dialog"]):not(
+html[data-wg-enabled="true"] :where(body *:not([data-wg-glass]):not([role="dialog"]):not(
     [data-radix-popper-content-wrapper]
   ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
     form
@@ -435,7 +435,7 @@ html[data-wg-enabled="true"] body *:not([data-wg-glass]):not([role="dialog"]):no
     [data-wg-hook="sidebar"]
   ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="listbox"]):not(
     [role="navigation"]
-  ) {
+  )) {
   background-color: transparent !important;
   background-image: none !important;
 }
@@ -556,17 +556,7 @@ html[data-wg-enabled="true"] :is(
   color: #f5f6f8 !important;
 }
 
-html[data-wg-enabled="true"] [role="main"] :is(button, [role="option"]):not(form *) {
-  min-width: 240px;
-  min-height: 32px;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  background-color: rgba(16, 18, 24, 0.42) !important;
-  background-image: none !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
-  color: #f5f6f8 !important;
-}
+/* r8: removed the min-width/min-height + glass on every role=main button (see fixture/findings.md). */
 
 /* Grok centers the fixed prompt with translateX(-50%), which makes that
    footer a backdrop root. Re-center only that footer and clear the transform. */
@@ -665,5 +655,122 @@ html[data-wg-enabled="true"] [role="listitem"]:has(button) {
    One element. transform:none does not move an identity matrix. */
 html[data-wg-enabled="true"] :has(> [role="list"] > [role="listitem"]) {
   transform: none !important;
+  opacity: 1 !important;
+}
+
+/* ===== r8 proposal (fixture-verified) ===== */
+/* PR #7 r8 proposal — verified offline with harness.mjs against signed-in snapshots.
+   Stable hooks only: role, aria-*, data-*, id landmarks, structure. No grok-* hashed classes. */
+
+/* F1. The global "make everything transparent" rule has a huge :not() chain, so its
+   specificity (0,20+,x) beats every targeted rule below it. Re-declare it with :where()
+   so it has the specificity of html[data-wg-enabled] only, and targeted rules win.
+   (In selectors.css: wrap the whole `body *:not(...)...` part in :where(...) in BOTH copies,
+   the base one and the one inside @media (prefers-color-scheme: light).) */
+
+/* F2. User bubble. Live grok: div[role="article"][data-testid="user-message"] inside
+   [data-user-message-row]. No data-message-author, no <article aria-label="You">. */
+html[data-wg-enabled="true"] :is([data-testid="user-message"], [data-user-message-row] [role="article"]) {
+  background-color: rgba(16, 18, 24, 0.62) !important;
+  background-image: none !important;
+  /* Inset ring, not a border: grok sets an inline measured width on the bubble, so a border wraps the text. */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
+  color: #f5f6f8 !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
+}
+/* The transcript scroller carries a fade mask -> it is a backdrop root, so the bubble
+   can only blur what is inside the log (nothing). Drop the fade mask while themed. */
+html[data-wg-enabled="true"] [role="log"][data-testid="chat-transcript-scroller"] {
+  mask: none !important;
+  -webkit-mask: none !important;
+}
+
+/* F3. Message text. role=article divs, not <article>, so `article p` never matched. */
+html[data-wg-enabled="true"] [data-testid$="-message"][role="article"] :is(p, li, h1, h2, h3, h4, span, td, th, strong, em) {
+  color: #f5f6f8 !important;
+}
+
+/* F4. Sidebar controls. Grok's light-mode primary button (New chat) and the Connect apps
+   icon button keep their rgb(254,254,252) fill, while theme rules force white text/icons.
+   The old hook (aside[role="complementary"], [class*="sidebar"]) does not exist. */
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a, [role="button"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a, [role="button"]):is(:hover, :focus-visible, [aria-current="page"], [data-active]) {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+}
+/* New chat = first sidebar button with a keyboard shortcut. Give it a visible glass pill. */
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) button[aria-keyshortcuts]:has([data-sidebar-item-label]) {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+}
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) svg { color: currentColor !important; }
+
+/* F5. Chips: scoped glass only. */
+html[data-wg-enabled="true"] :is([data-slot="composer-pill-row"] > * > button, [role="list"] > [role="listitem"] > button) {
+  background-color: rgba(16, 18, 24, 0.42) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  color: #f5f6f8 !important;
+}
+
+/* F6. Menus, listboxes, dialogs: 0.08 fill is see-through; raise it for AA, and force item text
+   (menuitem rows keep grok's light-mode dark text colour). */
+html[data-wg-enabled="true"] :is([role="menu"], [role="listbox"], [role="dialog"]:not([class*="cookie"])) {
+  background-color: rgba(16, 18, 24, 0.80) !important;
+}
+html[data-wg-enabled="true"] :is([role="menu"], [role="listbox"]) :is([role^="menuitem"], [role="option"], [role^="menuitem"] *, [role="option"] *, a, span, div) {
+  color: #f5f6f8 !important;
+}
+/* Dialogs: grok light surfaces inside stay white because dialog subtrees are excluded from the
+   transparent rule, while bare `h1` / sidebar rules paint the heading white. Clear inner fills
+   and lift text; keep form controls readable. */
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :where(div, section, header, nav, aside, main, ul, li, form, fieldset) {
+  background-color: transparent !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(h1, h2, h3, h4, p, span, label, a, button, li, div) {
+  color: #f5f6f8 !important;
+}
+
+/* F7. Settings close X. Live r8p: no visible mark in the dialog top-right in Chrome or Firefox.
+   The dialog text rule sets button { color }, but the control is an SVG whose fill/stroke
+   come from grok's light-mode tokens (dark gray). On the new dark dialog that glyph has
+   ~1:1 contrast. Force currentColor on dialog button icons, including Close. */
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg {
+  color: #f5f6f8 !important;
+  opacity: 1 !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg:not([fill="none"]) {
+  fill: currentColor !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg [fill]:not([fill="none"]) {
+  fill: currentColor !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) button[aria-label="Close" i],
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) button[aria-label*="Close" i] {
+  color: #f5f6f8 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* F8. Dialog fields and placeholders. The F6 text list omitted input/textarea, so the
+   settings Search ::placeholder kept grok's light-mode muted token (live: Chrome 1.17:1,
+   Firefox 3.19:1). Typed text would also stay dark. */
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(input, textarea, select, [role="searchbox"]) {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  caret-color: #ffffff !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(input, textarea, [role="searchbox"])::placeholder,
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) [data-placeholder]::before {
+  color: #c5cad3 !important;
+  -webkit-text-fill-color: #c5cad3 !important;
   opacity: 1 !important;
 }
