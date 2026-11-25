@@ -671,7 +671,7 @@ html[data-wg-enabled="true"] :has(> [role="list"] > [role="listitem"]) {
 /* F2. User bubble. Live grok: div[role="article"][data-testid="user-message"] inside
    [data-user-message-row]. No data-message-author, no <article aria-label="You">. */
 html[data-wg-enabled="true"] :is([data-testid="user-message"], [data-user-message-row] [role="article"]) {
-  background-color: rgba(16, 18, 24, 0.62) !important;
+  background-color: rgba(70, 78, 86, 0.62) !important;
   background-image: none !important;
   /* Inset ring, not a border: grok sets an inline measured width on the bubble, so a border wraps the text. */
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;

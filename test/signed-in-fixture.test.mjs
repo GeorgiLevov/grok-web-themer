@@ -69,7 +69,7 @@ async function testChatHooksAndContrast() {
 
   const bubble = probed.userBubble;
   assert.ok(bubble.found > 0, "user-message hook");
-  assert.match(bubble.computed.backgroundColor, /rgba?\(16,\s*18,\s*24,\s*0\.62\)/);
+  assert.match(bubble.computed.backgroundColor, /rgba?\(70,\s*78,\s*86,\s*0\.62\)/);
   assert.match(bubble.computed.border, /0px/);
   assert.match(String(bubble.computed.backdropFilter), /blur/);
   const shadow = await page.locator(`[data-testid="user-message"]`).first().evaluate((el) => getComputedStyle(el).boxShadow);
@@ -225,8 +225,42 @@ async function testCheckerAndThemeOff() {
   assert.equal(diff.mae, 0, `theme-off vs stock MAE ${diff.mae}`);
 }
 
+async function testBubbleFillContrast() {
+  const { browser, page } = await openFixture(CHAT, { scheme: "light" });
+  await injectExtension(page);
+  await setTheme(page, { blur: 16, dark: 0 });
+  const measured = await page.evaluate(async () => {
+    const bubble = document.querySelector(`[data-testid="user-message"]`);
+    const br = bubble.getBoundingClientRect();
+    const log = bubble.closest(`[role="log"]`);
+    const lr = log.getBoundingClientRect();
+    const paneClip = { x: lr.x + 24, y: br.y, width: 48, height: Math.max(8, br.height) };
+    const parsed = getComputedStyle(bubble).backgroundColor.match(/rgba?\(([^)]+)\)/)[1].split(",").map((n) => Number(n.trim()));
+    return { paneClip, fill: parsed.slice(0, 3), alpha: parsed.length > 3 ? parsed[3] : 1 };
+  });
+  const panePng = await page.screenshot({ clip: measured.paneClip });
+  const pane = await page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + b64;
+    await img.decode();
+    const c = new OffscreenCanvas(img.width, img.height);
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, img.width, img.height).data;
+    let r = 0, g2 = 0, b2 = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g2 += d[i + 1]; b2 += d[i + 2]; n++; }
+    return [r / n, g2 / n, b2 / n];
+  }, panePng.toString("base64"));
+  await browser.close();
+  const composited = measured.fill.map((c, i) => c * measured.alpha + pane[i] * (1 - measured.alpha));
+  const fillRatio = ratio(composited, pane);
+  console.log(`user bubble fill vs pane: ${fillRatio.toFixed(2)}:1 (composited ${composited.map((n) => n.toFixed(1)).join(",")} over pane ${pane.map((n) => n.toFixed(1)).join(",")})`);
+  assert.ok(fillRatio >= 1.2, `composited bubble fill vs pane ${fillRatio.toFixed(2)}:1`);
+}
+
 testCssHooks();
 await testChatHooksAndContrast();
 await testModelMenu();
 await testCheckerAndThemeOff();
+await testBubbleFillContrast();
 console.log("signed-in-fixture.test.mjs: all checks passed");
