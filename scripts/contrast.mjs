@@ -20,7 +20,7 @@ const textureMeta = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "src", "texture-bright.json"), "utf8")
 );
 
-const MIN_BLUR_PX = 8;
+const MIN_BLUR_PX = 0;
 const MIN_NORMAL = 4.5;
 const MIN_LARGE = 3;
 

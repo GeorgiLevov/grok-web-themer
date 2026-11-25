@@ -15,6 +15,10 @@
     "message": "Theme on",
     "description": "Popup: label beside the on/off switch."
   },
+  "popupReset": {
+    "message": "Reset to defaults",
+    "description": "Popup: button that restores all settings to defaults."
+  },
   "popupBlur": {
     "message": "Blur",
     "description": "Popup: label above the blur slider."
@@ -22,14 +26,6 @@
   "popupDarkness": {
     "message": "Darkness",
     "description": "Popup: label above the darkness slider."
-  },
-  "popupEnabledOn": {
-    "message": "on",
-    "description": "Popup: readout when the theme switch is on."
-  },
-  "popupEnabledOff": {
-    "message": "off",
-    "description": "Popup: readout when the theme switch is off."
   },
   "popupBlurValue": {
     "message": "$1px",

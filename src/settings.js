@@ -70,10 +70,9 @@
     return 0.5 * d;
   }
 
-  function shellBackgroundRgb(blur) {
-    const b = clampBlur(blur);
-    const channel = 4 + Math.round((b - 8) * 1.45);
-    return { r: channel, g: channel + 2, b: channel + 6 };
+  function shellBackgroundRgb() {
+    // Page tint behind the rain. Matches html background #12141a and does not follow blur.
+    return { r: 18, g: 20, b: 26 };
   }
 
   function clampEnabled(value) {
