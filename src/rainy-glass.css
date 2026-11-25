@@ -35,11 +35,14 @@ html[data-wg-enabled="false"] {
 
 html[data-wg-enabled="true"] {
   color-scheme: dark;
+  /* Inline brightness/contrast from the content script is a flat tint. Kill it
+     so backdrop-filter on chrome blurs the rain instead of a filtered group. */
+  filter: none !important;
   background-color: #12141a;
   background-image:
     linear-gradient(
-      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25)),
-      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25))
+      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46)),
+      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46))
     ),
     var(--wg-texture);
   background-size: cover;
