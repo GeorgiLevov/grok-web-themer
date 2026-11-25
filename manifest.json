@@ -1,8 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Grok Rainy Glass Web Theme",
-  "version": "0.2.2",
-  "description": "A dark rainy-glass visual theme for grok.com with static droplets and frosted panels.",
+  "name": "Grok Web Themer",
+  "short_name": "Grok Web Themer",
+  "version": "0.2.3",
+  "description": "Firefox and Chromium theme for grok.com. Rain is the default skin. Custom backgrounds are planned (https://github.com/GeorgiLevov/grok-web-themer/issues/9).",
+  "homepage_url": "https://github.com/GeorgiLevov/grok-web-themer",
   "icons": {
     "16": "assets/icons/icon-16.png",
     "32": "assets/icons/icon-32.png",
@@ -21,7 +23,7 @@
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Grok Rainy Glass Web Theme",
+    "default_title": "Grok Web Themer",
     "default_icon": {
       "16": "assets/icons/icon-16.png",
       "32": "assets/icons/icon-32.png",
@@ -33,7 +35,7 @@
     {
       "matches": ["https://grok.com/*"],
       "js": ["src/ext.js", "src/settings.js", "src/content-start.js"],
-      "css": ["src/rainy-glass.css", "src/selectors.css"],
+      "css": ["src/rain-skin.css", "src/selectors.css"],
       "run_at": "document_start"
     },
     {
@@ -44,7 +46,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/rainy-glass.webp"],
+      "resources": ["assets/rain-texture.webp"],
       "matches": ["https://grok.com/*"]
     }
   ]

@@ -17,7 +17,9 @@
 
   const STORAGE_KEYS = ["wgEnabled", "wgBlur", "wgDarkness", SCHEMA_KEY];
   const MIGRATION_REMOVE_KEYS = ["wgDensity"];
-  const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
+  const ENABLED_CACHE_KEY = "grok-web-themer:enabled";
+  // Previous on/off flag, read once so an upgrade keeps the saved setting.
+  const LEGACY_ENABLED_CACHE_KEY = ["grok", "rainy", "glass"].join("-") + ":enabled";
 
   /**
    * Map pre-v2 wgDarkness (0–1, default 0.72) onto the v2 scale where
@@ -120,7 +122,21 @@
 
   function readEnabledCache() {
     try {
-      return localStorage.getItem(ENABLED_CACHE_KEY);
+      const current = localStorage.getItem(ENABLED_CACHE_KEY);
+      if (current === "true" || current === "false") {
+        return current;
+      }
+      const legacy = localStorage.getItem(LEGACY_ENABLED_CACHE_KEY);
+      if (legacy === "true" || legacy === "false") {
+        try {
+          localStorage.setItem(ENABLED_CACHE_KEY, legacy);
+          localStorage.removeItem(LEGACY_ENABLED_CACHE_KEY);
+        } catch {
+          /* The saved flag still applies even if the page blocks the rewrite. */
+        }
+        return legacy;
+      }
+      return current;
     } catch {
       return null;
     }
@@ -137,6 +153,7 @@
     STORAGE_KEYS,
     MIGRATION_REMOVE_KEYS,
     ENABLED_CACHE_KEY,
+    LEGACY_ENABLED_CACHE_KEY,
     migrateDarknessOldToNew,
     clampBlur,
     clampDarkness,

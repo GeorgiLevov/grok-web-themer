@@ -388,7 +388,7 @@ async function testEnabledCacheWritten() {
     },
   });
   await drainPromises();
-  assert.equal(localStorage.getItem("grok-rainy-glass:enabled"), "false");
+  assert.equal(localStorage.getItem("grok-web-themer:enabled"), "false");
 }
 
 (async () => {

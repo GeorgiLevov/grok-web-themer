@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const css = fs.readFileSync(path.join(__dirname, "..", "src", "selectors.css"), "utf8");
-const glass = fs.readFileSync(path.join(__dirname, "..", "src", "rainy-glass.css"), "utf8");
+const glass = fs.readFileSync(path.join(__dirname, "..", "src", "rain-skin.css"), "utf8");
 
 function testRainPseudosBelowBody() {
   const before = css.match(/html\[data-wg-enabled="true"\]::before\s*\{([^}]+)\}/s)?.[1] ?? "";
