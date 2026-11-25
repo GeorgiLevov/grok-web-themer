@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const settingsSource = fs.readFileSync(path.join(root, "src", "settings.js"), "utf8");
 const popupSource = fs.readFileSync(path.join(root, "popup", "popup.js"), "utf8");
+const migrateSource = fs.readFileSync(path.join(root, "src", "storage-migrate.js"), "utf8");
 
 class FakeClock {
   constructor() {
@@ -60,16 +61,13 @@ function makeValueEl(id) {
 
 function runPopup(env) {
   const enabled = makeInput("wg-enabled", "checkbox", { checked: true });
-  const density = makeInput("wg-density", "range", { value: "1" });
   const blur = makeInput("wg-blur", "range", { value: "16" });
-  const darkness = makeInput("wg-darkness", "range", { value: "0.72" });
+  const darkness = makeInput("wg-darkness", "range", { value: "0" });
   const els = {
     "wg-enabled": enabled,
-    "wg-density": density,
     "wg-blur": blur,
     "wg-darkness": darkness,
     "wg-enabled-val": makeValueEl("wg-enabled-val"),
-    "wg-density-val": makeValueEl("wg-density-val"),
     "wg-blur-val": makeValueEl("wg-blur-val"),
     "wg-darkness-val": makeValueEl("wg-darkness-val"),
   };
@@ -91,9 +89,10 @@ function runPopup(env) {
 
   vm.createContext(context);
   vm.runInContext(settingsSource, context);
+  vm.runInContext(migrateSource, context);
   vm.runInContext(popupSource, context);
 
-  return { context, inputs: { enabled, density, blur, darkness }, hooks: context.wgPopupTestHooks };
+  return { context, inputs: { enabled, blur, darkness }, hooks: context.wgPopupTestHooks };
 }
 
 async function drain() {
@@ -106,10 +105,10 @@ async function testThrottledWrites() {
   let setCalls = 0;
   let lastSet = null;
   const stored = {
+    wgSchema: 2,
     wgEnabled: true,
-    wgDensity: 1,
     wgBlur: 16,
-    wgDarkness: 0.72,
+    wgDarkness: 0,
   };
 
   const ext = {
@@ -124,6 +123,9 @@ async function testThrottledWrites() {
           Object.assign(stored, patch);
           return Promise.resolve();
         },
+        remove() {
+          return Promise.resolve();
+        },
       },
     },
   };
@@ -133,8 +135,8 @@ async function testThrottledWrites() {
 
   setCalls = 0;
   for (let i = 0; i < 50; i += 1) {
-    inputs.density.value = String(0.5 + (i / 49) * 1.5);
-    inputs.density.fire("input");
+    inputs.darkness.value = String(i / 49);
+    inputs.darkness.fire("input");
     clock.advance(36);
   }
   clock.advance(600);
@@ -142,13 +144,13 @@ async function testThrottledWrites() {
 
   assert.ok(setCalls <= 3, `expected <= 3 set() calls, got ${setCalls}`);
   assert.ok(lastSet, "expected a stored payload");
-  assert.ok(Math.abs(lastSet.wgDensity - Number(inputs.density.value)) < 0.01);
+  assert.ok(Math.abs(lastSet.wgDarkness - Number(inputs.darkness.value)) < 0.01);
 }
 
 async function testSetFailureRereadsStorage() {
   const stored = {
+    wgSchema: 2,
     wgEnabled: true,
-    wgDensity: 1.55,
     wgBlur: 20,
     wgDarkness: 0.4,
   };
@@ -164,6 +166,9 @@ async function testSetFailureRereadsStorage() {
           setAttempts += 1;
           return Promise.reject(new Error("quota"));
         },
+        remove() {
+          return Promise.resolve();
+        },
       },
     },
   };
@@ -171,13 +176,13 @@ async function testSetFailureRereadsStorage() {
   const { inputs, hooks } = runPopup({ clock: new FakeClock(), ext });
   await drain();
 
-  inputs.density.value = "1.9";
+  inputs.blur.value = "28";
   hooks.persistNow();
   await drain();
 
   assert.equal(setAttempts, 1);
-  assert.equal(inputs.density.value, "1.55");
   assert.equal(inputs.blur.value, "20");
+  assert.equal(inputs.darkness.value, "0.4");
 }
 
 async function testChangeFlushesImmediately() {
@@ -187,11 +192,12 @@ async function testChangeFlushesImmediately() {
   const ext = {
     storage: {
       sync: {
-        get: () => Promise.resolve({ wgDensity: 1 }),
+        get: () => Promise.resolve({ wgSchema: 2, wgBlur: 16 }),
         set: (patch) => {
           setCalls += 1;
           return Promise.resolve(patch);
         },
+        remove: () => Promise.resolve(),
       },
     },
   };

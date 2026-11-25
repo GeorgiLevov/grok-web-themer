@@ -4,23 +4,28 @@
  * Toggle: set html data-wg-enabled="true" (done by src/content.js) or set
  * --wg-enabled to 0. When data-wg-enabled is not "true", selector rules do not
  * match and grok.com keeps its native theme.
+ *
+ * Darkness (v2): slider 0 = former max rain dim (brightness 0.75); 1 = twice as dark (0.5).
  */
 
 html {
   --wg-enabled: 1;
-  --wg-density: 1;
   --wg-blur: 16px;
-  --wg-darkness: 0.72;
+  --wg-darkness: 0;
   --wg-text-primary: #f5f5f5;
-  --wg-text-secondary: #e0e0e0;
+  --wg-text-secondary: #e8eaed;
   --wg-panel-alpha: 0.65;
-  /* Alpha follows darkness; floor 0.45, ceiling 0.85. Default darkness ≈ 0.65 scale. */
+  /* Panel tint rises with darkness; floor matches former d=1.0 alpha (~0.728). */
   --wg-alpha-scale: clamp(
-    0.45,
-    calc(0.45 + 0.278 * var(--wg-darkness, 0.72)),
-    0.85
+    0.42,
+    calc(0.62 + 0.38 * var(--wg-darkness, 0)),
+    0.98
   );
   --wg-texture: none;
+  /* One black overlay. Alpha = 0.5 × darkness, so darkness 1 is half the luma of 0. */
+  --wg-rain-overlay: calc(0.5 * var(--wg-darkness, 0));
+  /* Panel fill: lower at min blur so backdrop-filter reads visibly. */
+  --wg-glass-fill: clamp(0.36, calc(0.42 + 0.024 * var(--wg-blur-num, 16)), 0.84);
 }
 
 /* No theme when explicitly disabled via attribute (content script default is on). */
@@ -30,8 +35,16 @@ html[data-wg-enabled="false"] {
 
 html[data-wg-enabled="true"] {
   color-scheme: dark;
+  /* Inline brightness/contrast from the content script is a flat tint. Kill it
+     so backdrop-filter on chrome blurs the rain instead of a filtered group. */
+  filter: none !important;
+  background-color: #12141a;
+  /* Rain is painted once, on html::after, so the overlay is the only visible layer. */
+  background-image: none;
 }
 
 html[data-wg-enabled="true"] body {
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }

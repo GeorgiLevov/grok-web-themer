@@ -13,7 +13,6 @@ const settingsSource = fs.readFileSync(path.join(root, "src", "settings.js"), "u
 const VARS = [
   "--wg-texture",
   "--wg-enabled",
-  "--wg-density",
   "--wg-blur",
   "--wg-darkness",
   "--wg-panel-alpha",
@@ -31,12 +30,24 @@ function makeDocumentElement() {
       return this._data[k] ?? null;
     },
   };
+  const classSet = new Set();
   return {
     attrs,
     props,
     localStorage,
     root: {
       attributes: attrs,
+      classList: {
+        add(n) {
+          classSet.add(n);
+        },
+        remove(n) {
+          classSet.delete(n);
+        },
+        contains(n) {
+          return classSet.has(n);
+        },
+      },
       style: {
         _props: props,
         setProperty(name, value) {
@@ -55,6 +66,9 @@ function makeDocumentElement() {
       getAttribute(name) {
         return attrs[name] ?? null;
       },
+      removeAttribute(name) {
+        delete attrs[name];
+      },
     },
   };
 }
@@ -69,6 +83,7 @@ function runContentScript(contextExtras) {
     ...contextExtras,
   };
   context.globalThis = context;
+  context.wgContentTestHooks = {};
   vm.createContext(context);
   context.wgExt = contextExtras.wgExt ?? contextExtras.browser ?? contextExtras.chrome;
   vm.runInContext(settingsSource, context);
@@ -84,7 +99,13 @@ function runContentScript(contextExtras) {
     };
   }
 
-  return { root: doc.root, listeners, localStorage: doc.localStorage, context };
+  return {
+    root: doc.root,
+    listeners,
+    localStorage: doc.localStorage,
+    context,
+    hooks: context.wgContentTestHooks,
+  };
 }
 
 async function drainPromises() {
@@ -93,18 +114,27 @@ async function drainPromises() {
   await new Promise((r) => setImmediate(r));
 }
 
+function schemaV2(extra = {}) {
+  return { wgSchema: 2, ...extra };
+}
+
 async function testFirefoxPromiseOnlyStorage() {
-  const stored = {
-    wgDensity: 0.8,
+  const stored = schemaV2({
     wgBlur: 22,
     wgDarkness: 0.55,
-  };
+  });
   const { root } = runContentScript({
     browser: {
       storage: {
         sync: {
           get(_keys) {
             return Promise.resolve({ ...stored });
+          },
+          set() {
+            return Promise.resolve();
+          },
+          remove() {
+            return Promise.resolve();
           },
         },
         onChanged: { addListener() {} },
@@ -117,27 +147,28 @@ async function testFirefoxPromiseOnlyStorage() {
   await drainPromises();
 
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
-  assert.equal(root.style.getPropertyValue("--wg-density"), "0.8");
   assert.equal(root.style.getPropertyValue("--wg-blur"), "22px");
   assert.equal(root.style.getPropertyValue("--wg-darkness"), "0.55");
-  assert.match(
-    root.style.getPropertyValue("--wg-texture"),
-    /moz-extension:\/\//
-  );
+  assert.match(root.style.getPropertyValue("--wg-texture"), /moz-extension:\/\//);
 }
 
 async function testChromePromiseStorage() {
-  const stored = {
-    wgDensity: 1.2,
+  const stored = schemaV2({
     wgBlur: 18,
     wgDarkness: 0.8,
-  };
+  });
   const { root } = runContentScript({
     chrome: {
       storage: {
         sync: {
           get(_keys) {
             return Promise.resolve({ ...stored });
+          },
+          set() {
+            return Promise.resolve();
+          },
+          remove() {
+            return Promise.resolve();
           },
         },
         onChanged: { addListener() {} },
@@ -150,14 +181,13 @@ async function testChromePromiseStorage() {
   await drainPromises();
 
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
-  assert.equal(root.style.getPropertyValue("--wg-density"), "1.2");
   assert.equal(root.style.getPropertyValue("--wg-blur"), "18px");
   assert.equal(root.style.getPropertyValue("--wg-darkness"), "0.8");
 }
 
-async function testDisabledClearsAllSixVars() {
-  const live = makeLiveStorage({}, "firefox");
-  const { root } = runContentScript({ browser: live.ext });
+async function testDisabledClearsAllVars() {
+  const live = makeLiveStorage(schemaV2(), "firefox");
+  const { root, hooks } = runContentScript({ browser: live.ext });
   await drainPromises();
 
   for (const name of VARS) {
@@ -168,7 +198,9 @@ async function testDisabledClearsAllSixVars() {
     );
   }
 
-  live.setAndNotify({ wgEnabled: false });
+  await live.ext.storage.sync.set({ wgEnabled: false });
+  await hooks.loadAndApply();
+  await drainPromises();
   await drainPromises();
 
   assert.equal(root.getAttribute("data-wg-enabled"), "false");
@@ -198,9 +230,8 @@ async function testCatchAppliesDefaults() {
   await drainPromises();
 
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
-  assert.equal(root.style.getPropertyValue("--wg-density"), "1");
   assert.equal(root.style.getPropertyValue("--wg-blur"), "16px");
-  assert.equal(root.style.getPropertyValue("--wg-darkness"), "0.72");
+  assert.equal(root.style.getPropertyValue("--wg-darkness"), "0");
 }
 
 async function testClampsOnRead() {
@@ -209,11 +240,18 @@ async function testClampsOnRead() {
       storage: {
         sync: {
           get() {
-            return Promise.resolve({
-              wgDensity: 0.1,
-              wgBlur: 1,
-              wgDarkness: 9,
-            });
+            return Promise.resolve(
+              schemaV2({
+                wgBlur: 1,
+                wgDarkness: 9,
+              })
+            );
+          },
+          set() {
+            return Promise.resolve();
+          },
+          remove() {
+            return Promise.resolve();
           },
         },
         onChanged: { addListener() {} },
@@ -222,21 +260,25 @@ async function testClampsOnRead() {
     },
   });
   await drainPromises();
-  assert.equal(root.style.getPropertyValue("--wg-density"), "0.5");
   assert.equal(root.style.getPropertyValue("--wg-blur"), "8px");
   assert.equal(root.style.getPropertyValue("--wg-darkness"), "1");
 }
 
-async function testFirefoxMockIgnoresCallback() {
+async function testV1LegacyDarknessMappedOnRead() {
+  let syncSet = false;
   const { root } = runContentScript({
     browser: {
       storage: {
         sync: {
-          get(_keys, callback) {
-            if (typeof callback === "function") {
-              callback({ wgDensity: 99 });
-            }
-            return Promise.resolve({ wgDensity: 0.55 });
+          get() {
+            return Promise.resolve({ wgDarkness: 1.5, wgDensity: 1.2 });
+          },
+          set() {
+            syncSet = true;
+            return Promise.resolve();
+          },
+          remove() {
+            return Promise.resolve();
           },
         },
         onChanged: { addListener() {} },
@@ -245,11 +287,8 @@ async function testFirefoxMockIgnoresCallback() {
     },
   });
   await drainPromises();
-  assert.equal(
-    root.style.getPropertyValue("--wg-density"),
-    "0.55",
-    "must use Promise result, not callback path"
-  );
+  assert.equal(syncSet, false, "content must not write storage.sync");
+  assert.equal(root.style.getPropertyValue("--wg-darkness"), "0.5");
 }
 
 function makeLiveStorage(initial, engine) {
@@ -268,6 +307,16 @@ function makeLiveStorage(initial, engine) {
           return Promise.resolve(out);
         }
         return Promise.resolve({ ...data });
+      },
+      set(patch) {
+        Object.assign(data, patch);
+        return Promise.resolve();
+      },
+      remove(keys) {
+        for (const k of keys) {
+          delete data[k];
+        }
+        return Promise.resolve();
       },
     },
     onChanged: {
@@ -297,18 +346,18 @@ function makeLiveStorage(initial, engine) {
 }
 
 async function testLiveApplyFirefox() {
-  const live = makeLiveStorage({ wgDensity: 1 }, "firefox");
+  const live = makeLiveStorage(schemaV2({ wgBlur: 16 }), "firefox");
   const { root } = runContentScript({ browser: live.ext });
   await drainPromises();
-  assert.equal(root.style.getPropertyValue("--wg-density"), "1");
+  assert.equal(root.style.getPropertyValue("--wg-blur"), "16px");
 
-  live.setAndNotify({ wgDensity: 1.75 });
+  live.setAndNotify({ wgBlur: 24 });
   await drainPromises();
-  assert.equal(root.style.getPropertyValue("--wg-density"), "1.75");
+  assert.equal(root.style.getPropertyValue("--wg-blur"), "24px");
 }
 
 async function testLiveApplyChrome() {
-  const live = makeLiveStorage({ wgBlur: 16 }, "chrome");
+  const live = makeLiveStorage(schemaV2({ wgBlur: 16 }), "chrome");
   const { root } = runContentScript({ chrome: live.ext });
   await drainPromises();
   assert.equal(root.style.getPropertyValue("--wg-blur"), "16px");
@@ -324,7 +373,13 @@ async function testEnabledCacheWritten() {
       storage: {
         sync: {
           get() {
-            return Promise.resolve({ wgEnabled: false });
+            return Promise.resolve(schemaV2({ wgEnabled: false }));
+          },
+          set() {
+            return Promise.resolve();
+          },
+          remove() {
+            return Promise.resolve();
           },
         },
         onChanged: { addListener() {} },
@@ -339,10 +394,10 @@ async function testEnabledCacheWritten() {
 (async () => {
   await testFirefoxPromiseOnlyStorage();
   await testChromePromiseStorage();
-  await testDisabledClearsAllSixVars();
+  await testDisabledClearsAllVars();
   await testCatchAppliesDefaults();
   await testClampsOnRead();
-  await testFirefoxMockIgnoresCallback();
+  await testV1LegacyDarknessMappedOnRead();
   await testLiveApplyFirefox();
   await testLiveApplyChrome();
   await testEnabledCacheWritten();

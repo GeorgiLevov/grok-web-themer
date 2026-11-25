@@ -31,8 +31,8 @@ function testTextureUsesVar() {
     "utf8"
   );
   assert.ok(
-    selectors.includes("background-image: var(--wg-texture)"),
-    "texture must use --wg-texture"
+    selectors.includes("var(--wg-texture)"),
+    "rain layers must reference --wg-texture"
   );
 }
 

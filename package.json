@@ -1,6 +1,6 @@
 {
   "name": "grok-rainy-glass-web-theme",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Zen/Firefox/Chromium MV3 rainy-glass theme for grok.com",
   "scripts": {
@@ -16,6 +16,7 @@
     "test:surface-guard": "node test/surface-guard.test.js",
     "test:content-root-heal": "node test/content-root-heal.test.js",
     "test:storage-settings": "node test/storage-settings.test.js",
+    "test:darkness-migration": "node test/darkness-migration.test.js",
     "test:ext-shim": "node test/ext-shim.test.js",
     "test:content-start": "node test/content-start.test.js",
     "test:fixture-toggle": "node test/fixture-toggle.test.mjs",
@@ -27,8 +28,14 @@
     "package": "node scripts/package.mjs",
     "lint:zip": "node scripts/lint-zip.mjs",
     "test:package": "node test/package.test.mjs",
+    "test:rain-stack": "node test/rain-stack.test.js",
+    "test:live-dom-gate": "node test/live-dom-gate.test.mjs",
+    "test:signed-in-fixture": "node test/signed-in-fixture.test.mjs",
+    "test:content-script-policy": "node test/content-script-policy.test.js",
+    "test:live-firefox": "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 xvfb-run -a node scripts/live-firefox-gate.mjs",
+    "fixtures:grok-shell": "node scripts/build-grok-fixture.mjs",
     "test:edge-load": "xvfb-run -a node scripts/edge-load-screenshot.mjs",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:panel-alpha && npm run test:contrast && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle && npm run test:package",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:rain-stack && npm run test:panel-alpha && npm run test:contrast && npm run test:darkness-migration && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:content-script-policy && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle && npm run test:live-dom-gate && npm run test:signed-in-fixture && npm run test:package",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
     "checks": "npm run lint && npm run lint:firefox && npm run package && npm run test && npm run lint:zip && npm run test:edge-load"
@@ -36,9 +43,11 @@
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "eslint": "^9.17.0",
+    "geckodriver": "^8.0.0",
     "globals": "^15.14.0",
     "playwright": "^1.49.0",
     "puppeteer": "^23.11.0",
+    "selenium-webdriver": "^4.54.0",
     "sharp": "^0.35.5",
     "web-ext": "^8.3.0"
   }

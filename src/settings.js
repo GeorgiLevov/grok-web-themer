@@ -1,23 +1,39 @@
 /**
- * Shared storage keys, defaults, and clamp helpers (content, popup, tests).
+ * Shared storage keys, defaults, clamp helpers, and read-time v1 darkness mapping (content + popup).
  */
 (function () {
-  const MIN_DENSITY = 0.5;
-  const MAX_DENSITY = 2;
   const MIN_BLUR = 8;
   const MAX_BLUR = 32;
   const MIN_DARKNESS = 0;
   const MAX_DARKNESS = 1;
+  const SCHEMA_VERSION = 2;
+  const SCHEMA_KEY = "wgSchema";
 
   const DEFAULTS = {
     wgEnabled: true,
-    wgDensity: 1,
     wgBlur: 16,
-    wgDarkness: 0.72,
+    wgDarkness: 0,
   };
 
-  const STORAGE_KEYS = ["wgEnabled", "wgDensity", "wgBlur", "wgDarkness"];
+  const STORAGE_KEYS = ["wgEnabled", "wgBlur", "wgDarkness", SCHEMA_KEY];
+  const MIGRATION_REMOVE_KEYS = ["wgDensity"];
   const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
+
+  /**
+   * Map pre-v2 wgDarkness (0–1, default 0.72) onto the v2 scale where
+   * new 0 matches old 1.0 rain darkness. Values below 1.0 migrate to new 0.
+   * @param {number} oldDarkness
+   */
+  function migrateDarknessOldToNew(oldDarkness) {
+    const n = Number(oldDarkness);
+    if (!Number.isFinite(n)) {
+      return DEFAULTS.wgDarkness;
+    }
+    if (n < 1) {
+      return 0;
+    }
+    return Math.min(MAX_DARKNESS, Math.max(MIN_DARKNESS, n - 1));
+  }
 
   function clampNum(value, min, max, fallback) {
     const n = Number(value);
@@ -27,16 +43,35 @@
     return Math.min(max, Math.max(min, n));
   }
 
-  function clampDensity(value) {
-    return clampNum(value, MIN_DENSITY, MAX_DENSITY, DEFAULTS.wgDensity);
-  }
-
   function clampBlur(value) {
     return Math.round(clampNum(value, MIN_BLUR, MAX_BLUR, DEFAULTS.wgBlur));
   }
 
   function clampDarkness(value) {
     return clampNum(value, MIN_DARKNESS, MAX_DARKNESS, DEFAULTS.wgDarkness);
+  }
+
+  /** Resolved panel tint scale from darkness (numeric token for rgba()). */
+  function alphaScale(darkness) {
+    const d = clampDarkness(darkness);
+    return Math.min(0.98, Math.max(0.42, 0.62 + 0.38 * d));
+  }
+
+  /** Resolved glass fill from blur px (numeric; blur must read in screenshots). */
+  function glassFill(blur) {
+    const b = clampBlur(blur);
+    return Math.min(0.88, Math.max(0.28, 0.32 + 0.032 * b));
+  }
+
+  function rainOverlayAlpha(darkness) {
+    const d = clampDarkness(darkness);
+    return 0.5 * d;
+  }
+
+  function shellBackgroundRgb(blur) {
+    const b = clampBlur(blur);
+    const channel = 4 + Math.round((b - 8) * 1.45);
+    return { r: channel, g: channel + 2, b: channel + 6 };
   }
 
   function clampEnabled(value) {
@@ -48,16 +83,19 @@
 
   /** @param {Record<string, unknown>} items */
   function mapFromStorage(items) {
+    const schema = Number(items[SCHEMA_KEY]);
+    const onLegacySchema = !Number.isFinite(schema) || schema < SCHEMA_VERSION;
+    let darkness = items.wgDarkness;
+    if (onLegacySchema && items.wgDarkness !== undefined) {
+      darkness = migrateDarknessOldToNew(items.wgDarkness);
+    }
     return {
       wgEnabled: clampEnabled(
         items.wgEnabled !== undefined ? items.wgEnabled : DEFAULTS.wgEnabled
       ),
-      wgDensity: clampDensity(
-        items.wgDensity !== undefined ? items.wgDensity : DEFAULTS.wgDensity
-      ),
       wgBlur: clampBlur(items.wgBlur !== undefined ? items.wgBlur : DEFAULTS.wgBlur),
       wgDarkness: clampDarkness(
-        items.wgDarkness !== undefined ? items.wgDarkness : DEFAULTS.wgDarkness
+        darkness !== undefined ? darkness : DEFAULTS.wgDarkness
       ),
     };
   }
@@ -65,8 +103,8 @@
   /** @param {ReturnType<mapFromStorage>} vars */
   function mapForStorage(vars) {
     return {
+      [SCHEMA_KEY]: SCHEMA_VERSION,
       wgEnabled: clampEnabled(vars.wgEnabled),
-      wgDensity: clampDensity(vars.wgDensity),
       wgBlur: clampBlur(vars.wgBlur),
       wgDarkness: clampDarkness(vars.wgDarkness),
     };
@@ -89,19 +127,24 @@
   }
 
   globalThis.wgSettings = {
-    MIN_DENSITY,
-    MAX_DENSITY,
     MIN_BLUR,
     MAX_BLUR,
     MIN_DARKNESS,
     MAX_DARKNESS,
+    SCHEMA_VERSION,
+    SCHEMA_KEY,
     DEFAULTS,
     STORAGE_KEYS,
+    MIGRATION_REMOVE_KEYS,
     ENABLED_CACHE_KEY,
-    clampDensity,
+    migrateDarknessOldToNew,
     clampBlur,
     clampDarkness,
     clampEnabled,
+    alphaScale,
+    glassFill,
+    rainOverlayAlpha,
+    shellBackgroundRgb,
     mapFromStorage,
     mapForStorage,
     cacheEnabledOnPage,

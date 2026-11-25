@@ -20,12 +20,6 @@
     </div>
   </div>
 
-  <label class="wg-row" for="wg-density">
-    <span class="wg-label">Density</span>
-    <input type="range" id="wg-density" min="0.5" max="2" step="0.05" value="1" />
-    <span class="wg-value" id="wg-density-val">1</span>
-  </label>
-
   <label class="wg-row" for="wg-blur">
     <span class="wg-label">Blur</span>
     <input type="range" id="wg-blur" min="8" max="32" step="1" value="16" />
@@ -34,12 +28,13 @@
 
   <label class="wg-row" for="wg-darkness">
     <span class="wg-label">Darkness</span>
-    <input type="range" id="wg-darkness" min="0" max="1" step="0.01" value="0.72" />
-    <span class="wg-value" id="wg-darkness-val">0.72</span>
+    <input type="range" id="wg-darkness" min="0" max="1" step="0.01" value="0" />
+    <span class="wg-value" id="wg-darkness-val">0</span>
   </label>
 
   <script src="../src/ext.js"></script>
   <script src="../src/settings.js"></script>
+  <script src="../src/storage-migrate.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

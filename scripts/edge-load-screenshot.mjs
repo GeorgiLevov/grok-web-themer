@@ -62,7 +62,7 @@ async function main() {
     const page = await context.newPage();
     await page.setViewportSize({ width: 320, height: 420 });
     await page.goto(popupUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
-    await page.waitForSelector("#wg-density", { timeout: 10000 });
+    await page.waitForSelector("#wg-blur", { timeout: 10000 });
     fs.mkdirSync(path.dirname(outRepo), { recursive: true });
     await page.screenshot({ path: outRepo });
     fs.mkdirSync(path.dirname(outStore), { recursive: true });

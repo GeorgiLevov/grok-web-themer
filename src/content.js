@@ -5,15 +5,27 @@
 (function () {
   const ext = wgExt;
   const ROOT = document.documentElement;
-  const { STORAGE_KEYS, mapFromStorage, cacheEnabledOnPage } = wgSettings;
+  const {
+    STORAGE_KEYS,
+    mapFromStorage,
+    cacheEnabledOnPage,
+    alphaScale,
+    glassFill,
+    rainOverlayAlpha,
+    shellBackgroundRgb,
+  } = wgSettings;
 
   const INLINE_VARS = [
     "--wg-texture",
     "--wg-enabled",
-    "--wg-density",
     "--wg-blur",
     "--wg-darkness",
     "--wg-panel-alpha",
+    "--wg-blur-num",
+    "--wg-rain-overlay",
+    "--wg-alpha-scale",
+    "--wg-glass-fill",
+    "filter",
   ];
 
   let lastEnabledVars = null;
@@ -23,6 +35,12 @@
   function clearThemeInlineStyles() {
     for (const name of INLINE_VARS) {
       ROOT.style.removeProperty(name);
+    }
+    ROOT.style.removeProperty("background-color");
+    ROOT.style.removeProperty("filter");
+    if (document.body && document.body.style) {
+      document.body.style.removeProperty("background-color");
+      document.body.style.removeProperty("background");
     }
   }
 
@@ -36,7 +54,19 @@
     if (!ROOT.style.getPropertyValue("--wg-texture")) {
       return false;
     }
-    if (String(ROOT.style.getPropertyValue("--wg-density")) !== String(vars.wgDensity)) {
+    if (String(ROOT.style.getPropertyValue("--wg-darkness")) !== String(vars.wgDarkness)) {
+      return false;
+    }
+    if (
+      String(ROOT.style.getPropertyValue("--wg-rain-overlay")) !==
+      String(rainOverlayAlpha(vars.wgDarkness))
+    ) {
+      return false;
+    }
+    if (String(ROOT.style.getPropertyValue("--wg-glass-fill")) !== String(glassFill(vars.wgBlur))) {
+      return false;
+    }
+    if (String(ROOT.style.getPropertyValue("--wg-alpha-scale")) !== String(alphaScale(vars.wgDarkness))) {
       return false;
     }
     return true;
@@ -51,10 +81,20 @@
     }
     ROOT.setAttribute("data-wg-enabled", "true");
     ROOT.style.setProperty("--wg-enabled", "1");
-    ROOT.style.setProperty("--wg-density", String(vars.wgDensity));
     ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);
+    ROOT.style.setProperty("--wg-blur-num", String(vars.wgBlur));
     ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
+    ROOT.style.setProperty("--wg-rain-overlay", String(rainOverlayAlpha(vars.wgDarkness)));
+    ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(vars.wgDarkness)));
+    ROOT.style.setProperty("--wg-glass-fill", String(glassFill(vars.wgBlur)));
     ROOT.style.setProperty("--wg-panel-alpha", "0.65");
+    const shell = shellBackgroundRgb(vars.wgBlur);
+    ROOT.style.setProperty("background-color", `rgb(${shell.r}, ${shell.g}, ${shell.b})`);
+    ROOT.style.removeProperty("filter");
+    if (document.body && document.body.style) {
+      document.body.style.setProperty("background-color", "transparent", "important");
+      document.body.style.setProperty("background", "transparent", "important");
+    }
   }
 
   function ensureRootState() {
@@ -104,17 +144,23 @@
     lastEnabledVars = null;
   }
 
-  function applyVars(vars) {
+  function applyVars(vars, gen) {
+    if (gen !== undefined && gen !== loadGeneration) {
+      return;
+    }
     const enabled = vars.wgEnabled !== false;
     cacheEnabledOnPage(enabled);
 
     if (!enabled) {
+      rootHealing = true;
+      stopRootHealObserver();
+      lastEnabledVars = null;
       ROOT.setAttribute("data-wg-enabled", "false");
       clearThemeInlineStyles();
-      stopRootHealObserver();
       if (globalThis.wgSurfaceGuard) {
         wgSurfaceGuard.stop();
       }
+      rootHealing = false;
       return;
     }
 
@@ -127,14 +173,25 @@
     }
   }
 
+  let loadGeneration = 0;
+
   function loadAndApply() {
+    const gen = ++loadGeneration;
     if (!ext || !ext.storage || !ext.storage.sync) {
-      applyVars(mapFromStorage({}));
-      return;
+      applyVars(mapFromStorage({}), gen);
+      return Promise.resolve();
     }
-    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => applyVars(mapFromStorage(items)))
-      .catch(() => applyVars(mapFromStorage({})));
+    return Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+      .then(
+        (items) => {
+          applyVars(mapFromStorage(items), gen);
+        },
+        () => {
+          if (gen === loadGeneration) {
+            applyVars(mapFromStorage({}), gen);
+          }
+        }
+      );
   }
 
   function collectThemeDiagnostics() {
@@ -166,7 +223,13 @@
       if (!touched) {
         return;
       }
-      loadAndApply();
+      const defer =
+        typeof queueMicrotask === "function"
+          ? queueMicrotask
+          : (fn) => {
+              Promise.resolve().then(fn);
+            };
+      defer(() => loadAndApply());
     });
   }
 
@@ -177,6 +240,8 @@
       ensureRootState,
       rootStateIntact,
       paintRootState,
+      loadAndApply,
+      applyVars,
     });
   }
 })();
