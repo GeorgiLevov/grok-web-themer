@@ -53,6 +53,7 @@ function testContentScriptAssets() {
   assert.ok(start.js.includes("src/content-start.js"), "content-start.js at document_start");
   assert.ok(idle.js.includes("src/ext.js"), "ext.js at document_idle");
   assert.ok(idle.js.includes("src/settings.js"), "settings.js at document_idle");
+  assert.ok(idle.js.includes("src/surface-guard.js"), "surface-guard.js at document_idle");
   assert.ok(idle.js.includes("src/content.js"), "content.js at document_idle");
   assert.ok(
     start.css.some((p) => p.includes("selectors.css")),
