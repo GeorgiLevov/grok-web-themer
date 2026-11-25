@@ -1,5 +1,6 @@
 /**
- * Reads storage.sync, applies theme vars, and listens for live changes.
+ * Reads storage.sync, applies theme vars, listens for live changes,
+ * and self-heals root html/body state if grok hydration clears it.
  */
 (function () {
   const ext = wgExt;
@@ -15,10 +16,92 @@
     "--wg-panel-alpha",
   ];
 
+  let lastEnabledVars = null;
+  let rootHealObserver = null;
+  let rootHealing = false;
+
   function clearThemeInlineStyles() {
     for (const name of INLINE_VARS) {
       ROOT.style.removeProperty(name);
     }
+  }
+
+  function rootStateIntact(vars) {
+    if (ROOT.getAttribute("data-wg-enabled") !== "true") {
+      return false;
+    }
+    if (!ROOT.style.getPropertyValue("--wg-enabled")) {
+      return false;
+    }
+    if (!ROOT.style.getPropertyValue("--wg-texture")) {
+      return false;
+    }
+    if (String(ROOT.style.getPropertyValue("--wg-density")) !== String(vars.wgDensity)) {
+      return false;
+    }
+    return true;
+  }
+
+  function paintRootState(vars) {
+    if (ext && ext.runtime && ext.runtime.getURL) {
+      ROOT.style.setProperty(
+        "--wg-texture",
+        `url("${ext.runtime.getURL("assets/rainy-glass.webp")}")`
+      );
+    }
+    ROOT.setAttribute("data-wg-enabled", "true");
+    ROOT.style.setProperty("--wg-enabled", "1");
+    ROOT.style.setProperty("--wg-density", String(vars.wgDensity));
+    ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);
+    ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
+    ROOT.style.setProperty("--wg-panel-alpha", "0.65");
+  }
+
+  function ensureRootState() {
+    if (rootHealing || !lastEnabledVars) {
+      return false;
+    }
+    if (rootStateIntact(lastEnabledVars)) {
+      return false;
+    }
+    rootHealing = true;
+    paintRootState(lastEnabledVars);
+    if (globalThis.wgSurfaceGuard) {
+      wgSurfaceGuard.tagStableShell();
+      wgSurfaceGuard.scheduleHydrationFullScan();
+    }
+    rootHealing = false;
+    return true;
+  }
+
+  function startRootHealObserver() {
+    if (rootHealObserver || typeof MutationObserver !== "function") {
+      return;
+    }
+    const target = document.body || ROOT;
+    rootHealObserver = new MutationObserver(() => {
+      if (!rootHealing) {
+        ensureRootState();
+      }
+    });
+    rootHealObserver.observe(ROOT, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-wg-enabled"],
+    });
+    if (document.body) {
+      rootHealObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class", "style"],
+      });
+    }
+  }
+
+  function stopRootHealObserver() {
+    if (rootHealObserver) {
+      rootHealObserver.disconnect();
+      rootHealObserver = null;
+    }
+    lastEnabledVars = null;
   }
 
   function applyVars(vars) {
@@ -28,25 +111,16 @@
     if (!enabled) {
       ROOT.setAttribute("data-wg-enabled", "false");
       clearThemeInlineStyles();
+      stopRootHealObserver();
       if (globalThis.wgSurfaceGuard) {
         wgSurfaceGuard.stop();
       }
       return;
     }
 
-    if (ext && ext.runtime && ext.runtime.getURL) {
-      ROOT.style.setProperty(
-        "--wg-texture",
-        `url("${ext.runtime.getURL("assets/rainy-glass.webp")}")`
-      );
-    }
-
-    ROOT.setAttribute("data-wg-enabled", "true");
-    ROOT.style.setProperty("--wg-enabled", "1");
-    ROOT.style.setProperty("--wg-density", String(vars.wgDensity));
-    ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);
-    ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
-    ROOT.style.setProperty("--wg-panel-alpha", "0.65");
+    lastEnabledVars = { ...vars };
+    paintRootState(vars);
+    startRootHealObserver();
 
     if (globalThis.wgSurfaceGuard) {
       wgSurfaceGuard.start();
@@ -63,6 +137,24 @@
       .catch(() => applyVars(mapFromStorage({})));
   }
 
+  function collectThemeDiagnostics() {
+    const untaggedOpaque = globalThis.wgSurfaceGuard?.findLargeUntaggedOpaque?.() ?? [];
+    return {
+      dataWgEnabled: ROOT.getAttribute("data-wg-enabled"),
+      htmlClass: String(ROOT.className || "").slice(0, 120),
+      htmlStyleAttr: ROOT.getAttribute("style")?.slice(0, 200) ?? null,
+      inlineVars: Object.fromEntries(
+        INLINE_VARS.map((name) => [name, ROOT.style.getPropertyValue(name)])
+      ),
+      bodyClass: document.body ? String(document.body.className || "").slice(0, 120) : null,
+      opaqueFullScanCount: globalThis.wgSurfaceGuard?.getOpaqueFullScanCount?.() ?? null,
+      glassTagCount: document.querySelectorAll?.("[data-wg-glass]").length ?? null,
+      largeOpaqueUntagged: untaggedOpaque.slice(0, 12),
+      hydrationRescansPending:
+        globalThis.wgSurfaceGuard?.getHydrationRescansPending?.() ?? null,
+    };
+  }
+
   loadAndApply();
 
   if (ext && ext.storage && ext.storage.onChanged) {
@@ -75,6 +167,16 @@
         return;
       }
       loadAndApply();
+    });
+  }
+
+  globalThis.wgThemeDiagnostics = collectThemeDiagnostics;
+  const hooks = globalThis.wgContentTestHooks;
+  if (hooks && typeof hooks === "object") {
+    Object.assign(hooks, {
+      ensureRootState,
+      rootStateIntact,
+      paintRootState,
     });
   }
 })();
