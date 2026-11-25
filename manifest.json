@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grok Rainy Glass Web Theme",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A dark rainy-glass visual theme for grok.com with static droplets and frosted panels.",
   "icons": {
     "16": "assets/icons/icon-16.png",

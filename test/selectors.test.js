@@ -10,6 +10,8 @@ const css = fs.readFileSync(cssPath, "utf8");
 const REQUIRED_HOOKS = [
   "nav[aria-label]",
   '[role="main"]',
+  '[class*="pane-card"]',
+  '[data-wg-glass="',
   '[data-message-author="user"]',
   '[data-message-author="assistant"]',
   '[data-wg-hook="composer"]',
