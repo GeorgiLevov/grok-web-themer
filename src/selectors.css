@@ -36,7 +36,7 @@ html[data-wg-enabled="true"] [data-wg-glass="viewport"] {
    STABLE: sidebar-wrapper utility hook. */
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
-  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.94)) !important;
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.18) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.18) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -46,7 +46,7 @@ html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
 /* TARGET: Hydration-injected full-width opaque shells (lab()/rgb fills).
    STABLE: data-wg-glass applied by the content script surface guard. */
 html[data-wg-enabled="true"] [data-wg-glass="shell"] {
-  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.9)) !important;
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12) !important;
 }
@@ -55,7 +55,7 @@ html[data-wg-enabled="true"] [data-wg-glass="shell"] {
    STABLE: group/pane-card utility hook. */
 html[data-wg-enabled="true"] [class*="pane-card"],
 html[data-wg-enabled="true"] [data-wg-glass="panel"] {
-  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.92)) !important;
+  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -69,46 +69,55 @@ html[data-wg-enabled="true"] div[role="main"] {
   background: transparent !important;
 }
 
-/* --- Rainy-glass background layer --- */
-/* TARGET: Fixed full-viewport texture behind the app.
+/* --- Rainy-glass background layer (behind app; never on top of body) --- */
+/* TARGET: Primary rain texture layer.
    STABLE: ::before on html is extension-owned, not grok markup. */
 html[data-wg-enabled="true"]::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -2;
   pointer-events: none;
-  background-image: var(--wg-texture);
+  background-image:
+    linear-gradient(
+      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25)),
+      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25))
+    ),
+    var(--wg-texture);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   opacity: 0.9;
-  filter: brightness(calc(0.75 - 0.25 * var(--wg-darkness, 0)));
 }
 
-/* Second cover layer (fixed density 2.0 coverage — mirrored; no tiling). */
+/* TARGET: Mirrored rain cover (fixed density 2.0, does not paint above body).
+   STABLE: ::after on html. */
 html[data-wg-enabled="true"]::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
-  background-image: var(--wg-texture);
+  background-image:
+    linear-gradient(
+      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25)),
+      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25))
+    ),
+    var(--wg-texture);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   transform: scaleX(-1);
   opacity: 1;
-  filter: brightness(calc(0.75 - 0.25 * var(--wg-darkness, 0)));
 }
 
-/* TARGET: Keep grok root above the texture.
+/* TARGET: App shell above rain (stacking context on body).
    STABLE: role=application is a common top-level app landmark. */
 html[data-wg-enabled="true"] [role="application"],
 html[data-wg-enabled="true"] #root,
 html[data-wg-enabled="true"] body > div:first-child {
   position: relative;
-  z-index: 1;
+  z-index: 0;
 }
 
 /* --- Sidebar / primary navigation --- */
@@ -117,7 +126,7 @@ html[data-wg-enabled="true"] body > div:first-child {
 html[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] aside[role="complementary"],
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
-  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.97)) !important;
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -197,7 +206,7 @@ html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
 html[data-wg-enabled="true"] footer form,
 html[data-wg-enabled="true"] form[role="search"],
 html[data-wg-enabled="true"] [data-wg-hook="composer"] {
-  background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * 1.075)) !important;
+  background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
   backdrop-filter: blur(var(--wg-blur, 16px)) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;

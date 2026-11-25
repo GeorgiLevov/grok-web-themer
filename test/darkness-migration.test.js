@@ -41,13 +41,14 @@ function testDarknessMigrationTable() {
 
 async function testRainBrightnessPreservesAtOldMax() {
   const mathPath = pathToFileURL(path.join(root, "src", "theme-math.mjs")).href;
-  const { migrateDarknessOldToNew, rainBrightness, rainBrightnessV1 } = await import(mathPath);
+  const { migrateDarknessOldToNew, rainOverlayAlpha, rainBrightnessV1 } = await import(mathPath);
   const oldAtMax = 1;
   const newMapped = migrateDarknessOldToNew(oldAtMax);
   assert.equal(newMapped, 0);
-  const v1 = rainBrightnessV1(oldAtMax);
-  const v2 = rainBrightness(newMapped);
-  assert.ok(Math.abs(v1 - v2) < 1e-9, `brightness at migrate: v1=${v1} v2=${v2}`);
+  const v1Bright = rainBrightnessV1(oldAtMax);
+  const overlayAtNew0 = rainOverlayAlpha(newMapped);
+  assert.equal(v1Bright, 0.75, "old max maps to 0.75 filter brightness");
+  assert.equal(overlayAtNew0, 0.25, "new 0 uses 0.25 rain overlay (former max dim)");
 }
 
 function testSchemaConstants() {

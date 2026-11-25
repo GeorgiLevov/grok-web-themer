@@ -23,6 +23,7 @@
   ROOT.setAttribute("data-wg-enabled", "true");
   ROOT.style.setProperty("--wg-enabled", "1");
   ROOT.style.setProperty("--wg-blur", `${DEFAULTS.wgBlur}px`);
+  ROOT.style.setProperty("--wg-blur-num", String(DEFAULTS.wgBlur));
   ROOT.style.setProperty("--wg-darkness", String(DEFAULTS.wgDarkness));
   ROOT.style.setProperty("--wg-panel-alpha", "0.65");
 })();

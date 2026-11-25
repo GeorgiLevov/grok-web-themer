@@ -13,6 +13,7 @@
     "--wg-blur",
     "--wg-darkness",
     "--wg-panel-alpha",
+    "--wg-blur-num",
   ];
 
   let lastEnabledVars = null;
@@ -51,6 +52,7 @@
     ROOT.setAttribute("data-wg-enabled", "true");
     ROOT.style.setProperty("--wg-enabled", "1");
     ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);
+    ROOT.style.setProperty("--wg-blur-num", String(vars.wgBlur));
     ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
     ROOT.style.setProperty("--wg-panel-alpha", "0.65");
   }
