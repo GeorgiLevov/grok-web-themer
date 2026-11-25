@@ -11,9 +11,17 @@ const geckoPath = require("geckodriver").path;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
-const zipPath = path.join(root, "dist", "grok-rainy-glass-web-theme-firefox-0.2.2.zip");
-const logPath = "/cursor/stores/self/pr7-diagnose-live-r4.json";
-const shotsDir = "/cursor/stores/self/pr7-shots-r4";
+const zipPath =
+  process.env.WG_ZIP_PATH ||
+  path.join(root, "dist", "grok-rainy-glass-web-theme-firefox-0.2.2.zip");
+const logPath = process.env.WG_LOG_PATH || "/cursor/stores/self/pr7-diagnose-live-r5.json";
+const shotsDir = process.env.WG_SHOTS_DIR || "/cursor/stores/self/pr7-shots-r5";
+
+/** Empty background crop: x 3–20% width, y 45–75% height. */
+const EMPTY_BG = { x: 0.03, y: 0.45, w: 0.17, h: 0.3 };
+const TEXTURE_STD_MIN = 1.5;
+const TEXTURE_EDGE_MIN = 1.5;
+const TEXTURE_SHOTS = ["themeOn", "blur8", "blur32", "dark0", "dark1"];
 
 /** Fractional rects excluded from baseline/off comparison (dynamic overlays). */
 const MASK_FRACS = [
@@ -96,6 +104,154 @@ async function patchStdDev(pngBuffer, region) {
   return Math.sqrt(varSum / n);
 }
 
+function emptyBgRegion(meta) {
+  const left = Math.floor(meta.width * EMPTY_BG.x);
+  const top = Math.floor(meta.height * EMPTY_BG.y);
+  const width = Math.max(8, Math.floor(meta.width * EMPTY_BG.w));
+  const height = Math.max(8, Math.floor(meta.height * EMPTY_BG.h));
+  return clampRegion(meta, { left, top, width, height });
+}
+
+/** PIL Image.convert("L") coefficients and population stdev. */
+function grayscaleStd(lumas) {
+  const n = lumas.length;
+  let sum = 0;
+  for (let i = 0; i < n; i += 1) {
+    sum += lumas[i];
+  }
+  const mean = sum / n;
+  let varSum = 0;
+  for (let i = 0; i < n; i += 1) {
+    varSum += (lumas[i] - mean) ** 2;
+  }
+  return { mean, std: Math.sqrt(varSum / n) };
+}
+
+/**
+ * PIL ImageFilter.FIND_EDGES (3×3, scale 1, offset 0), mean of clipped result.
+ * Border pixels are omitted; they do not move the mean across the 1.5 gate.
+ */
+function findEdgesMean(lumas, width, height) {
+  const kernel = [-1, -1, -1, -1, 8, -1, -1, -1, -1];
+  let sum = 0;
+  let count = 0;
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      let acc = 0;
+      let k = 0;
+      for (let ky = -1; ky <= 1; ky += 1) {
+        for (let kx = -1; kx <= 1; kx += 1) {
+          acc += lumas[(y + ky) * width + (x + kx)] * kernel[k];
+          k += 1;
+        }
+      }
+      sum += Math.max(0, Math.min(255, acc));
+      count += 1;
+    }
+  }
+  return count ? sum / count : 0;
+}
+
+async function emptyBgTexture(pngBuffer) {
+  const meta = await sharp(pngBuffer).metadata();
+  const crop = emptyBgRegion(meta);
+  const { data, info } = await sharp(pngBuffer)
+    .extract(crop)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const n = info.width * info.height;
+  const lumas = new Float64Array(n);
+  for (let i = 0, p = 0; i < data.length; i += 3, p += 1) {
+    lumas[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  }
+  const { mean, std } = grayscaleStd(lumas);
+  return {
+    crop,
+    luma: mean,
+    std,
+    edge: findEdgesMean(lumas, info.width, info.height),
+  };
+}
+
+function relLuminance(r, g, b) {
+  const f = (c) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrastOf(fg, bg) {
+  const l1 = relLuminance(fg[0], fg[1], fg[2]);
+  const l2 = relLuminance(bg[0], bg[1], bg[2]);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Contrast of rendered glyphs against the local background in the screenshot.
+ * Background is the modal cluster; glyphs are pixels far from that luma.
+ */
+async function pixelContrast(pngBuffer, rect) {
+  if (!rect || rect.width < 4 || rect.height < 4) {
+    return { ok: false, reason: "no rect" };
+  }
+  const meta = await sharp(pngBuffer).metadata();
+  const crop = clampRegion(meta, {
+    left: Math.floor(rect.left),
+    top: Math.floor(rect.top),
+    width: Math.floor(rect.width),
+    height: Math.floor(rect.height),
+  });
+  const { data, info } = await sharp(pngBuffer)
+    .extract(crop)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const n = info.width * info.height;
+  const lumas = new Float64Array(n);
+  for (let i = 0, p = 0; i < data.length; i += 3, p += 1) {
+    lumas[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  }
+  const sorted = Array.from(lumas).sort((a, b) => a - b);
+  const median = sorted[Math.floor(n / 2)];
+  let bgR = 0;
+  let bgG = 0;
+  let bgB = 0;
+  let bgN = 0;
+  let fgR = 0;
+  let fgG = 0;
+  let fgB = 0;
+  let fgN = 0;
+  for (let i = 0, p = 0; i < data.length; i += 3, p += 1) {
+    if (Math.abs(lumas[p] - median) <= 14) {
+      bgR += data[i];
+      bgG += data[i + 1];
+      bgB += data[i + 2];
+      bgN += 1;
+    } else if (Math.abs(lumas[p] - median) >= 28) {
+      fgR += data[i];
+      fgG += data[i + 1];
+      fgB += data[i + 2];
+      fgN += 1;
+    }
+  }
+  if (bgN < 8 || fgN < 8) {
+    return { ok: false, reason: `clusters bg=${bgN} fg=${fgN}`, crop };
+  }
+  const bg = [bgR / bgN, bgG / bgN, bgB / bgN];
+  const fg = [fgR / fgN, fgG / fgN, fgB / fgN];
+  return {
+    ok: true,
+    ratio: contrastOf(fg, bg),
+    fg: fg.map((v) => Math.round(v)),
+    bg: bg.map((v) => Math.round(v)),
+    crop,
+  };
+}
+
 async function meanAbsDiffPng(aBuf, bBuf, region, { mask = false } = {}) {
   const a = await rawPixels(aBuf, region);
   const b = await rawPixels(bBuf, region);
@@ -122,7 +278,9 @@ async function meanAbsDiffPng(aBuf, bBuf, region, { mask = false } = {}) {
 async function layoutRegions(driver) {
   return driver.executeScript(() => {
     const side = document.querySelector('[class*="sidebar-wrapper"]');
-    const footerForm = document.querySelector("footer form");
+    const footerForm =
+      document.querySelector("footer form") ||
+      document.querySelector('form:has([role="textbox"])');
     const w = window.innerWidth;
     const h = window.innerHeight;
     const sideR = side ? side.getBoundingClientRect() : null;
@@ -135,7 +293,7 @@ async function layoutRegions(driver) {
       height: Math.min(96, Math.max(40, r.height * 0.35)),
     });
 
-    if (sideR && sideR.width > 64 && sideR.height > 80) {
+    if (sideR && sideR.width > 64 && sideR.width < w * 0.72 && sideR.height > 80) {
       glassR = {
         left: Math.floor(sideR.left + 12),
         top: Math.floor(sideR.top + sideR.height * 0.38),
@@ -145,8 +303,13 @@ async function layoutRegions(driver) {
     }
     if (!glassR && footerForm) {
       const r = footerForm.getBoundingClientRect();
-      if (r.width > 80 && r.width < w * 0.72 && r.height > 28) {
-        glassR = pickGlassRect(r);
+      if (r.width > 80 && r.height > 28) {
+        glassR = {
+          left: Math.floor(r.left + r.width * 0.5),
+          top: Math.floor(r.top + 16),
+          width: 56,
+          height: 26,
+        };
       }
     }
     const pane = document.querySelector('[class*="pane-card"]');
@@ -327,14 +490,123 @@ async function applyPopupSettings(driver, extId, settings, grokHandle) {
       settings.wgDarkness
     );
   }
-  await driver.sleep(1100);
+  await driver.sleep(400);
+  const storage = await readStorageMatching(driver, settings);
   await driver.close();
   grokHandle = await resolveGrokHandle(driver, grokHandle);
   await driver.get("https://grok.com/");
   await driver.sleep(3500);
   await waitForPageVars(driver, settings);
-  await driver.sleep(800);
-  return { popupHandle, grokHandle };
+  await driver.sleep(500);
+  const page = await readPageTheme(driver);
+  const applied = assertThemeApplied(settings, storage, page);
+  return { popupHandle, grokHandle, applied };
+}
+
+function storageMatches(settings, storage) {
+  if (!storage || storage.error) {
+    return false;
+  }
+  if (settings.wgEnabled !== undefined && Boolean(storage.wgEnabled) !== Boolean(settings.wgEnabled)) {
+    return false;
+  }
+  if (settings.wgBlur !== undefined && Math.abs(Number(storage.wgBlur) - settings.wgBlur) > 0.001) {
+    return false;
+  }
+  if (
+    settings.wgDarkness !== undefined &&
+    Math.abs(Number(storage.wgDarkness) - settings.wgDarkness) > 0.001
+  ) {
+    return false;
+  }
+  return true;
+}
+
+async function readExtensionStorage(driver) {
+  return driver.executeAsyncScript((done) => {
+    const api = globalThis.browser || globalThis.chrome;
+    if (!api || !api.storage || !api.storage.sync) {
+      done({ error: "no storage.sync" });
+      return;
+    }
+    api.storage.sync.get(["wgEnabled", "wgBlur", "wgDarkness"]).then(
+      (items) => done(items),
+      (err) => done({ error: String(err) })
+    );
+  });
+}
+
+async function readStorageMatching(driver, settings) {
+  let last = null;
+  for (let i = 0; i < 8; i += 1) {
+    last = await readExtensionStorage(driver);
+    if (storageMatches(settings, last)) {
+      return last;
+    }
+    await driver.sleep(250);
+  }
+  return last;
+}
+
+async function readPageTheme(driver) {
+  return driver.executeScript(() => {
+    const root = document.documentElement;
+    const cs = getComputedStyle(root);
+    const glass = document.querySelector(
+      "form:has([role='textbox']), footer form, [class*='pane-card'], nav[aria-label]"
+    );
+    const gcs = glass ? getComputedStyle(glass) : null;
+    const before = getComputedStyle(root, "::before");
+    return {
+      enabled: root.getAttribute("data-wg-enabled"),
+      blur: cs.getPropertyValue("--wg-blur").trim(),
+      blurNum: cs.getPropertyValue("--wg-blur-num").trim(),
+      darkness: cs.getPropertyValue("--wg-darkness").trim(),
+      filter: cs.filter,
+      beforeOpacity: before.opacity,
+      backdrop: gcs ? gcs.backdropFilter || "" : "",
+      glassTag: glass ? glass.tagName : null,
+    };
+  });
+}
+
+function assertThemeApplied(settings, storage, page) {
+  const errors = [];
+  if (!storage || storage.error) {
+    errors.push(`storage read failed: ${storage && storage.error}`);
+  } else if (!storageMatches(settings, storage)) {
+    errors.push(`storage ${JSON.stringify(storage)} != ${JSON.stringify(settings)}`);
+  }
+  if (settings.wgEnabled === false) {
+    if (page.enabled !== "false") {
+      errors.push(`page data-wg-enabled ${page.enabled} != false`);
+    }
+  } else if (page.enabled !== "true") {
+    errors.push(`page data-wg-enabled ${page.enabled} != true`);
+  }
+  if (settings.wgEnabled !== false && settings.wgBlur !== undefined) {
+    if (page.blurNum !== String(settings.wgBlur)) {
+      errors.push(`--wg-blur-num ${page.blurNum} != ${settings.wgBlur}`);
+    }
+    if (page.blur !== `${settings.wgBlur}px`) {
+      errors.push(`--wg-blur ${page.blur} != ${settings.wgBlur}px`);
+    }
+    const expectedBlur = `blur(${settings.wgBlur}px)`;
+    if (!String(page.backdrop).includes(expectedBlur)) {
+      errors.push(`backdrop-filter "${page.backdrop}" missing ${expectedBlur}`);
+    }
+  }
+  if (settings.wgEnabled !== false && settings.wgDarkness !== undefined) {
+    if (Math.abs(Number(page.darkness) - settings.wgDarkness) > 0.001) {
+      errors.push(`--wg-darkness ${page.darkness} != ${settings.wgDarkness}`);
+    }
+  }
+  if (errors.length) {
+    throw new Error(
+      `setting not applied before shot: ${errors.join("; ")} storage=${JSON.stringify(storage)} page=${JSON.stringify(page)}`
+    );
+  }
+  return { storage, page };
 }
 
 async function screenshot(driver, name) {
@@ -423,7 +695,8 @@ async function runScheme(darkPref, baselineBuf) {
       return { left: 0, top: 0, width: meta.width, height: meta.height };
     };
 
-    ({ grokHandle } = await applyPopupSettings(
+    const applied = {};
+    ({ grokHandle, applied: applied.themeOn } = await applyPopupSettings(
       driver,
       extId,
       { wgEnabled: true, wgBlur: 16, wgDarkness: 0 },
@@ -434,13 +707,41 @@ async function runScheme(darkPref, baselineBuf) {
     glass = glassRegion(layout, rain);
     panel = sidebarRegion(layout) || rain;
 
+    const textRects = await driver.executeScript(() => {
+      const ph = document.querySelector("[data-placeholder]");
+      const cookie = document.getElementById("cookie-banner-desc");
+      const box = (el, maxW) => {
+        if (!el) {
+          return null;
+        }
+        const r = el.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) {
+          return null;
+        }
+        return {
+          left: r.left,
+          top: r.top,
+          width: Math.min(r.width, maxW),
+          height: r.height,
+        };
+      };
+      return { placeholder: box(ph, 280), cookie: box(cookie, 520) };
+    });
+
     const themeOnBuf = await screenshot(driver, `${prefix}-theme-on.png`);
     files.themeOn = `${prefix}-theme-on.png`;
 
     const placeholder =
       darkPref === false ? await driver.executeScript(PLACEHOLDER_CONTRAST_JS) : null;
+    const pixelText =
+      darkPref === false
+        ? {
+            placeholder: await pixelContrast(themeOnBuf, textRects.placeholder),
+            cookie: await pixelContrast(themeOnBuf, textRects.cookie),
+          }
+        : null;
 
-    ({ grokHandle } = await applyPopupSettings(
+    ({ grokHandle, applied: applied.blur8 } = await applyPopupSettings(
       driver,
       extId,
       { wgEnabled: true, wgDarkness: 0, wgBlur: 8 },
@@ -449,7 +750,7 @@ async function runScheme(darkPref, baselineBuf) {
     const blur8Buf = await screenshot(driver, `${prefix}-blur-8.png`);
     files.blur8 = `${prefix}-blur-8.png`;
 
-    ({ grokHandle } = await applyPopupSettings(
+    ({ grokHandle, applied: applied.blur32 } = await applyPopupSettings(
       driver,
       extId,
       { wgEnabled: true, wgDarkness: 0, wgBlur: 32 },
@@ -458,7 +759,7 @@ async function runScheme(darkPref, baselineBuf) {
     const blur32Buf = await screenshot(driver, `${prefix}-blur-32.png`);
     files.blur32 = `${prefix}-blur-32.png`;
 
-    ({ grokHandle } = await applyPopupSettings(
+    ({ grokHandle, applied: applied.dark0 } = await applyPopupSettings(
       driver,
       extId,
       { wgEnabled: true, wgDarkness: 0, wgBlur: 16 },
@@ -467,7 +768,7 @@ async function runScheme(darkPref, baselineBuf) {
     const dark0Buf = await screenshot(driver, `${prefix}-darkness-0.png`);
     files.dark0 = `${prefix}-darkness-0.png`;
 
-    ({ grokHandle } = await applyPopupSettings(
+    ({ grokHandle, applied: applied.dark1 } = await applyPopupSettings(
       driver,
       extId,
       { wgEnabled: true, wgDarkness: 1, wgBlur: 16 },
@@ -476,7 +777,12 @@ async function runScheme(darkPref, baselineBuf) {
     const dark1Buf = await screenshot(driver, `${prefix}-darkness-1.png`);
     files.dark1 = `${prefix}-darkness-1.png`;
 
-    ({ grokHandle } = await applyPopupSettings(driver, extId, { wgEnabled: false }, grokHandle));
+    ({ grokHandle, applied: applied.themeOff } = await applyPopupSettings(
+      driver,
+      extId,
+      { wgEnabled: false },
+      grokHandle
+    ));
     const themeOffBuf = await screenshot(driver, `${prefix}-theme-off.png`);
     files.themeOff = `${prefix}-theme-off.png`;
 
@@ -489,6 +795,7 @@ async function runScheme(darkPref, baselineBuf) {
       luma: {},
       std: {},
       pairs: {},
+      texture: {},
     };
 
     for (const [key, buf] of [
@@ -502,7 +809,21 @@ async function runScheme(darkPref, baselineBuf) {
       stats.luma[`${key}Rain`] = await meanLumaPng(buf, rain);
       stats.luma[`${key}Full`] = await meanLumaPng(buf, full);
       stats.std[`${key}Rain`] = await patchStdDev(buf, rain);
+      const tex = await emptyBgTexture(buf);
+      stats.texture[key] = {
+        luma: Number(tex.luma.toFixed(2)),
+        std: Number(tex.std.toFixed(2)),
+        edge: Number(tex.edge.toFixed(2)),
+        crop: tex.crop,
+      };
     }
+    const baselineTex = await emptyBgTexture(baselineBuf);
+    stats.texture.baseline = {
+      luma: Number(baselineTex.luma.toFixed(2)),
+      std: Number(baselineTex.std.toFixed(2)),
+      edge: Number(baselineTex.edge.toFixed(2)),
+      crop: baselineTex.crop,
+    };
 
     stats.pairs.darknessRainLumaDelta = Math.abs(stats.luma.dark0Rain - stats.luma.dark1Rain);
     stats.pairs.darknessPanelLumaDelta = Math.abs(
@@ -548,6 +869,8 @@ async function runScheme(darkPref, baselineBuf) {
       enabledOnPage,
       textureOn,
       placeholder,
+      pixelText,
+      applied,
       layout: { rain, glass, panel },
       stats,
       buffers: { themeOnBuf, blur8Buf, blur32Buf, dark0Buf, dark1Buf, themeOffBuf },
@@ -616,6 +939,46 @@ function assertScheme(result, errors) {
       );
     }
   }
+  for (const key of TEXTURE_SHOTS) {
+    const tex = s.texture?.[key];
+    if (!tex) {
+      errors.push(`${result.label}: missing empty-bg texture for ${key}`);
+      continue;
+    }
+    if (tex.std < TEXTURE_STD_MIN || tex.edge < TEXTURE_EDGE_MIN) {
+      errors.push(
+        `${result.label}: ${key} empty-bg std ${tex.std.toFixed(2)} edge ${tex.edge.toFixed(2)} (need std>=${TEXTURE_STD_MIN} and edge>=${TEXTURE_EDGE_MIN})`
+      );
+    }
+  }
+  if (!result.darkPref && result.pixelText) {
+    for (const kind of ["placeholder", "cookie"]) {
+      const sample = result.pixelText[kind];
+      if (!sample?.ok) {
+        errors.push(
+          `${result.label}: ${kind} pixel contrast missing (${sample?.reason || "none"})`
+        );
+      } else if (sample.ratio < 4.5) {
+        errors.push(
+          `${result.label}: ${kind} pixel contrast ${sample.ratio.toFixed(2)}:1 (need >= 4.5:1) fg=${sample.fg} bg=${sample.bg}`
+        );
+      }
+    }
+  }
+}
+
+function textureTable(result) {
+  const rows = [];
+  for (const key of [...TEXTURE_SHOTS, "themeOff", "baseline"]) {
+    const tex = result.stats.texture?.[key];
+    if (!tex) {
+      continue;
+    }
+    rows.push(
+      `${key}: luma ${tex.luma.toFixed(2)} std ${tex.std.toFixed(2)} edge ${tex.edge.toFixed(2)}`
+    );
+  }
+  return rows;
 }
 
 async function main() {
@@ -651,8 +1014,10 @@ async function main() {
   }
   const light = await runScheme(false, baselineLight.buffer);
 
-  const { buffers: _db, ...darkReport } = dark;
-  const { buffers: _lb, ...lightReport } = light;
+  delete dark.buffers;
+  delete light.buffers;
+  const darkReport = dark;
+  const lightReport = light;
   const report = {
     capturedAt: new Date().toISOString(),
     baselines: { dark: baselineDark.name, light: baselineLight.name },
@@ -664,6 +1029,13 @@ async function main() {
 
   console.log("dark stats", JSON.stringify(dark.stats, null, 2));
   console.log("light stats", JSON.stringify(light.stats, null, 2));
+  console.log("EMPTY-BG TEXTURE dark");
+  textureTable(dark).forEach((row) => console.log(`  ${row}`));
+  console.log("EMPTY-BG TEXTURE light");
+  textureTable(light).forEach((row) => console.log(`  ${row}`));
+  if (light.pixelText) {
+    console.log("LIGHT PIXEL CONTRAST", JSON.stringify(light.pixelText));
+  }
 
   const errors = [];
   assertScheme(dark, errors);

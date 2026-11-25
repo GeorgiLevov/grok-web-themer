@@ -81,16 +81,16 @@ html[data-wg-enabled="true"]::before {
   pointer-events: none;
   background-image:
     linear-gradient(
-      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25)),
-      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25))
+      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46)),
+      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46))
     ),
     var(--wg-texture);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  opacity: calc(
-    0.99 - 0.62 * var(--wg-darkness, 0) - 0.03 * (var(--wg-blur-num, 16) - 8)
-  );
+  /* Keep droplets at full strength at every blur and darkness. Blur is
+     backdrop-filter on chrome, not a fade of this layer. */
+  opacity: 1;
 }
 
 /* TARGET: Mirrored rain cover (fixed density 2.0, does not paint above body).
@@ -103,17 +103,15 @@ html[data-wg-enabled="true"]::after {
   pointer-events: none;
   background-image:
     linear-gradient(
-      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25)),
-      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25))
+      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46)),
+      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46))
     ),
     var(--wg-texture);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   transform: scaleX(-1);
-  opacity: calc(
-    0.99 - 0.52 * var(--wg-darkness, 0) - 0.028 * (var(--wg-blur-num, 16) - 8)
-  );
+  opacity: 1;
 }
 
 /* TARGET: App shell above rain (stacking context on body).
@@ -421,4 +419,107 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
     -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
     color: #f5f5f5 !important;
   }
+}
+
+/* --- Rain visible in both schemes; blur lives on chrome only --- */
+/* TARGET: Opaque grok shells (lab()/rgb washes) in dark and light.
+   STABLE: element type + landmarks; does not depend on hashed class names.
+   Full-viewport sidebar-wrapper is the app shell, not a sidebar column — a
+   fill there is a flat veil over the rain. Droplets stay sharp on empty
+   background. Backdrop blur is only on composer, pane, and nav. */
+html[data-wg-enabled="true"] body *:not([data-wg-glass]):not([role="dialog"]):not(
+    [data-radix-popper-content-wrapper]
+  ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav[aria-label]) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html.light[data-wg-enabled="true"] [class*="sidebar-wrapper"],
+html[data-wg-enabled="true"].light [class*="sidebar-wrapper"],
+html[data-theme="light"][data-wg-enabled="true"] [class*="sidebar-wrapper"],
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
+html.light[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div:not([class*="pane-card"]),
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div:not([class*="pane-card"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+html.light[data-wg-enabled="true"] footer form,
+html[data-wg-enabled="true"].light footer form,
+html[data-theme="light"][data-wg-enabled="true"] footer form,
+html[data-wg-enabled="true"] footer form,
+html[data-wg-enabled="true"] [role="search"],
+html.light[data-wg-enabled="true"] [class*="pane-card"],
+html[data-wg-enabled="true"] [class*="pane-card"],
+html.light[data-wg-enabled="true"] nav[aria-label],
+html[data-wg-enabled="true"] nav[aria-label] {
+  background: rgba(16, 18, 24, 0.34) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.3) !important;
+  color: #f5f6f8 !important;
+}
+
+/* TARGET: ProseMirror empty-state placeholder (not textarea::placeholder).
+   STABLE: data-placeholder on the composer paragraph. */
+html[data-wg-enabled="true"] [data-placeholder]::before,
+html[data-wg-enabled="true"] .ProseMirror [data-placeholder]::before,
+html[data-wg-enabled="true"] [role="textbox"] [data-placeholder]::before {
+  color: #f4f6f8 !important;
+  -webkit-text-fill-color: #f4f6f8 !important;
+  opacity: 1 !important;
+}
+
+/* TARGET: Cookie / consent dialog copy and actions.
+   STABLE: #cookie-banner-desc and the dialog whose class names the consent banner. */
+html[data-wg-enabled="true"] [role="dialog"][class*="cookie"],
+html[data-wg-enabled="true"] #cookie-banner-desc,
+html[data-wg-enabled="true"] #cookie-banner-desc :is(a, span),
+html[data-wg-enabled="true"] [role="dialog"][class*="cookie"] :is(p, a, button, span) {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  opacity: 1 !important;
+}
+
+html[data-wg-enabled="true"] [role="dialog"][class*="cookie"] button {
+  background-color: #14161c !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+/* TARGET: Composer pill. Grok does not use footer form; the prompt is a form.
+   STABLE: form that contains the message textbox.
+   Headless snapshots omit backdrop-filter, so the pill also blurs a rain
+   copy with filter: blur(). backdrop-filter still blurs the live backdrop. */
+html[data-wg-enabled="true"] form:has([role="textbox"]) {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.3) !important;
+}
+
+html[data-wg-enabled="true"] form:has([role="textbox"])::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--wg-texture);
+  /* Sized so 8px vs 32px blur changes the droplets, not a flat tint. */
+  background-size: 420px auto;
+  background-position: center;
+  filter: blur(var(--wg-blur, 16px));
+}
+
+html[data-wg-enabled="true"] form:has([role="textbox"]) > * {
+  position: relative;
+  z-index: 1;
 }
