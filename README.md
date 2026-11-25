@@ -1,79 +1,55 @@
-# grok-rainy-glass-web-theme
+# Grok Rainy Glass Web Theme
 
-Zen Browser, Firefox, Chrome, and Edge Manifest V3 extension that skins [grok.com](https://grok.com) with a dark rainy-glass look: static droplet texture, frosted panels, and high-contrast type.
+Firefox add-on. Dark rainy glass skin for [grok.com](https://grok.com).
 
-Zen and Firefox are the primary targets. Chromium browsers use the same codebase.
+<!-- Screenshot: docs/screenshot.png (to be added) -->
 
-## Load temporary add-on (Zen or Firefox)
+## Features
 
-1. Clone this repository and check out the branch you want to test.
-2. Open `about:debugging#/runtime/this-firefox` in Zen or Firefox.
-3. Click **Load Temporary Add-on…**.
-4. Select `manifest.json` in the repository root.
+- Rain glass background texture on grok.com (frosted panels and high-contrast type)
+- Toolbar popup with **Theme on** (master on/off)
+- **Density** — droplet layer strength (0.5–2)
+- **Blur** — panel backdrop blur (8–32 px)
+- **Darkness** — panel tint strength (0–1)
 
-The add-on stays loaded until you remove it or restart the browser.
+Settings persist in browser sync storage and apply to open grok.com tabs without a full page reload.
 
-A permanent install needs a Mozilla (AMO) signed `.xpi`. An unsigned `.xpi` from disk needs Firefox Developer Edition, Nightly, or ESR with `xpinstall.signatures.required` set to `false` in `about:config`, per [Mozilla extension workshop](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
+## Install
 
-**Zen and unsigned permanent XPI:** Zen inherits Firefox signature rules. Temporary loading via `about:debugging` is the supported dev path ([Extension Workshop](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)). Whether Zen honors `xpinstall.signatures.required=false` for **Install Add-on From File** is **unverified** here — community reports conflict ([zen-browser/desktop#138](https://github.com/zen-browser/desktop/issues/138), [discussion #8961](https://github.com/zen-browser/desktop/discussions/8961)).
+### Firefox and Zen
 
-## Load unpacked (Chrome)
+- Firefox Add-ons listing: coming soon
+- Temporary load: open `about:debugging`, choose **This Firefox**, click **Load Temporary Add-on**, and select `manifest.json` in this repository root. The add-on lasts until you remove it or restart the browser.
 
-1. Clone this repository and check out the branch you want to test.
-2. Open `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked**.
-5. Choose the repository root folder (the folder that contains `manifest.json`).
+### Chromium (Chrome and Edge)
 
-Chrome may log a warning about unknown `browser_specific_settings.gecko` keys. Loading must still succeed.
+Enable **Developer mode** on the browser extensions page (`chrome://extensions` or `edge://extensions`), click **Load unpacked**, and select this repository root (the folder that contains `manifest.json`).
 
-## Load unpacked (Microsoft Edge)
+Store packages built by `npm run package` are zip archives under `dist/` for submission workflows. They contain only runtime extension files, not this README. Local unpacked loading uses the repository root, not the zip contents.
 
-1. Clone this repository and check out the branch you want to test.
-2. Open `edge://extensions`.
-3. Turn on **Developer mode** (left sidebar).
-4. Click **Load unpacked**.
-5. Choose the repository root folder (the folder that contains `manifest.json`).
+## How it works
 
-## Visual reference
+On `https://grok.com/*`, the extension registers content scripts at `document_start` that inject static stylesheets (`src/rainy-glass.css`, `src/selectors.css`). Companion scripts at `document_start` and `document_idle` read `storage.sync`, set CSS custom properties on the page, and react to storage changes. The popup writes the same keys to `storage.sync`.
 
-See [docs/reference-rainy-glass-ui.jpg](docs/reference-rainy-glass-ui.jpg) for the target mood board.
+Declared permissions: `storage` only. There are no host permissions. The extension does not perform network requests; the rain texture is loaded from packaged assets via `web_accessible_resources`.
 
-Fixture screenshots: [docs/fixture-chrome.png](docs/fixture-chrome.png), [docs/fixture-firefox.png](docs/fixture-firefox.png). These pages do not load the real extension; the owner checks the live `moz-extension://` texture in Zen.
-
-## Popup settings (PR 2)
-
-Click the extension toolbar icon to open the popup. Controls persist in `storage.sync` and apply live on grok.com tabs without reload.
-
-| Key | Range | Default | Meaning |
-|-----|-------|---------|---------|
-| `wgEnabled` | on/off | on | Master theme toggle |
-| `wgDensity` | 0.5–2 | 1 | Base cover opacity below 1; mirrored cover layer above 1 |
-| `wgBlur` | 8–32 px | 16 | Panel backdrop blur (8 px floor for contrast) |
-| `wgDarkness` | 0–1 | 0.72 | Panel tint strength |
-
-Turning the theme off clears all six `--wg-*` inline variables on `<html>` and sets `data-wg-enabled="false"`. The last enabled state is cached in grok.com `localStorage` as `grok-rainy-glass:enabled` so `document_start` can skip the theme flash when off.
-
-CSS custom properties on the page:
-
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `--wg-enabled` | `1` | `0` disables visual tokens (with `data-wg-enabled`) |
-| `--wg-density` | `1` | Droplet layer scale |
-| `--wg-blur` | `16px` | Panel backdrop blur |
-| `--wg-darkness` | `0.72` | Panel tint strength |
-
-## Local checks
+## Build (optional)
 
 ```bash
 npm install
-npm run checks
-npm run test:fixture-browsers   # writes docs/fixture-chrome.png and docs/fixture-firefox.png
-npm run test:popup-screenshots  # popup, density, and art-default screenshots
-npm run measure:texture-bright  # refresh src/texture-bright.json from assets/rainy-glass.webp
-npm run generate:icons          # optional regen from icon.svg (final PNGs are designer-provided)
+npm run package
 ```
 
-## Desktop app feasibility
+Artifacts are written to `dist/` as `grok-rainy-glass-web-theme-firefox-<version>.zip` and `grok-rainy-glass-web-theme-edge-<version>.zip`.
 
-See [docs/desktop-feasibility.md](docs/desktop-feasibility.md). Future exploration only; the browser extension is the main focus.
+## Privacy
+
+No usage data is collected. Nothing is sent to third-party servers.
+
+## Disclaimer
+
+Unofficial. Not affiliated with or endorsed by xAI.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
