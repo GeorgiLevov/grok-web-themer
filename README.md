@@ -45,7 +45,7 @@ Artifacts are written to `dist/` as `grok-web-themer-firefox-<version>.zip` and 
 
 ## Privacy
 
-No usage data is collected. Nothing is sent to third-party servers.
+See [docs/copy/privacy.md](docs/copy/privacy.md).
 
 ## Disclaimer
 

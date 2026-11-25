@@ -27,10 +27,22 @@
 
   let pendingWriteTimer = null;
 
+  function message(key, substitution) {
+    if (!ext || !ext.i18n || typeof ext.i18n.getMessage !== "function") {
+      return "";
+    }
+    if (substitution === undefined) {
+      return ext.i18n.getMessage(key);
+    }
+    return ext.i18n.getMessage(key, String(substitution));
+  }
+
   function updateLabels(vars) {
-    els.enabledVal.textContent = vars.wgEnabled ? "on" : "off";
-    els.blurVal.textContent = `${vars.wgBlur}px`;
-    els.darknessVal.textContent = vars.wgDarkness.toFixed(2);
+    els.enabledVal.textContent = vars.wgEnabled
+      ? message("popupEnabledOn")
+      : message("popupEnabledOff");
+    els.blurVal.textContent = message("popupBlurValue", vars.wgBlur);
+    els.darknessVal.textContent = message("popupDarknessValue", vars.wgDarkness.toFixed(2));
   }
 
   function syncUi(vars) {

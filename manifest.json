@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Grok Web Themer",
-  "short_name": "Grok Web Themer",
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
+  "short_name": "__MSG_extensionName__",
   "version": "0.2.3",
-  "description": "Firefox and Chromium theme for grok.com. Rain is the default skin. Custom backgrounds are planned (https://github.com/GeorgiLevov/grok-web-themer/issues/9).",
+  "description": "__MSG_extensionDescription__",
   "homepage_url": "https://github.com/GeorgiLevov/grok-web-themer",
   "icons": {
     "16": "assets/icons/icon-16.png",
@@ -23,7 +24,7 @@
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Grok Web Themer",
+    "default_title": "__MSG_extensionName__",
     "default_icon": {
       "16": "assets/icons/icon-16.png",
       "32": "assets/icons/icon-32.png",

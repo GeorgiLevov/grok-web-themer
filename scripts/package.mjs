@@ -119,6 +119,14 @@ function pathsFromHtml(htmlAbs, repoRoot) {
 export function collectRuntimeRelativePaths(repoRoot = root) {
   const manifestPath = path.join(repoRoot, "manifest.json");
   const paths = pathsFromManifest(manifestPath, repoRoot);
+  const localesDir = path.join(repoRoot, "_locales");
+  if (fs.existsSync(localesDir)) {
+    const localeFiles = [];
+    walkDir(localesDir, "_locales", localeFiles);
+    for (const rel of localeFiles) {
+      paths.add(rel);
+    }
+  }
   const list = [...paths].filter((p) => !PACKAGE_DENY.has(p)).sort();
   for (const denied of PACKAGE_DENY) {
     if (paths.has(denied)) {

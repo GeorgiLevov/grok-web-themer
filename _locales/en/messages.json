@@ -1,0 +1,42 @@
+{
+  "extensionName": {
+    "message": "Grok Web Themer",
+    "description": "Extension name: toolbar title, popup heading, and browser add-on name."
+  },
+  "extensionDescription": {
+    "message": "Firefox and Chromium theme for grok.com. Rain is the default skin. Custom backgrounds are planned (https://github.com/GeorgiLevov/grok-web-themer/issues/9).",
+    "description": "Extension description shown in the browser add-on details."
+  },
+  "popupSubtitle": {
+    "message": "Theme for grok.com",
+    "description": "Popup: line under the heading."
+  },
+  "popupThemeOn": {
+    "message": "Theme on",
+    "description": "Popup: label beside the on/off switch."
+  },
+  "popupBlur": {
+    "message": "Blur",
+    "description": "Popup: label above the blur slider."
+  },
+  "popupDarkness": {
+    "message": "Darkness",
+    "description": "Popup: label above the darkness slider."
+  },
+  "popupEnabledOn": {
+    "message": "on",
+    "description": "Popup: readout when the theme switch is on."
+  },
+  "popupEnabledOff": {
+    "message": "off",
+    "description": "Popup: readout when the theme switch is off."
+  },
+  "popupBlurValue": {
+    "message": "$1px",
+    "description": "Popup: blur slider readout. $1 is the blur in pixels."
+  },
+  "popupDarknessValue": {
+    "message": "$1",
+    "description": "Popup: darkness slider readout. $1 is the darkness number."
+  }
+}
