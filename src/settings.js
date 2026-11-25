@@ -65,7 +65,7 @@
 
   function rainOverlayAlpha(darkness) {
     const d = clampDarkness(darkness);
-    return Math.min(0.95, Math.max(0, 0.32 + 0.58 * d));
+    return 0.5 * d;
   }
 
   function shellBackgroundRgb(blur) {

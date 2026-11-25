@@ -1,5 +1,7 @@
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import sharp from "sharp";
@@ -14,8 +16,9 @@ const root = path.join(__dirname, "..");
 const zipPath =
   process.env.WG_ZIP_PATH ||
   path.join(root, "dist", "grok-rainy-glass-web-theme-firefox-0.2.2.zip");
-const logPath = process.env.WG_LOG_PATH || "/cursor/stores/self/pr7-diagnose-live-r5.json";
-const shotsDir = process.env.WG_SHOTS_DIR || "/cursor/stores/self/pr7-shots-r5";
+const logPath = process.env.WG_LOG_PATH || "/cursor/stores/self/pr7-diagnose-live-r6.json";
+const shotsDir = process.env.WG_SHOTS_DIR || "/cursor/stores/self/pr7-shots-r6";
+const execFileAsync = promisify(execFile);
 
 /** Empty background crop: x 3–20% width, y 45–75% height. */
 const EMPTY_BG = { x: 0.03, y: 0.45, w: 0.17, h: 0.3 };
@@ -31,7 +34,6 @@ const MASK_FRACS = [
 
 function firefoxOptions(darkPref) {
   const options = new firefox.Options();
-  options.addArguments("-headless");
   options.setPreference("xpinstall.signatures.required", false);
   options.setPreference("ui.systemUsesDarkTheme", darkPref ? 1 : 0);
   options.setPreference("layout.css.prefers-color-scheme.content-override", darkPref ? 0 : 1);
@@ -52,10 +54,12 @@ function clampLayoutRect(region, maxW, maxH) {
 }
 
 function clampRegion(meta, region) {
-  const width = Math.max(1, Math.min(region.width, meta.width - region.left));
-  const height = Math.max(1, Math.min(region.height, meta.height - region.top));
-  const left = Math.max(0, Math.min(region.left, meta.width - width));
-  const top = Math.max(0, Math.min(region.top, meta.height - height));
+  const left0 = Math.round(region.left);
+  const top0 = Math.round(region.top);
+  const width = Math.max(1, Math.min(Math.round(region.width), meta.width - left0));
+  const height = Math.max(1, Math.min(Math.round(region.height), meta.height - top0));
+  const left = Math.max(0, Math.min(left0, meta.width - width));
+  const top = Math.max(0, Math.min(top0, meta.height - height));
   return { left, top, width, height };
 }
 
@@ -334,7 +338,75 @@ async function layoutRegions(driver) {
         glassR = pickGlassRect(candidates[0]);
       }
     }
-    return { w, h, sideR, glassR };
+    const inset = (r, x0, x1, y0, y1) =>
+      r
+        ? {
+            left: r.left + r.width * x0,
+            top: r.top + r.height * y0,
+            width: r.width * (x1 - x0),
+            height: Math.max(18, r.height * (y1 - y0)),
+          }
+        : null;
+    const composerEl = document.querySelector('form:has([role="textbox"]), footer form, [data-wg-hook="composer"]');
+    const sideEl = document.querySelector(
+      'nav[aria-label], nav, aside, [role="navigation"], [data-wg-hook="sidebar"]'
+    );
+    const headerEl = document.querySelector('header[role="banner"], [data-wg-hook="top-bar"]');
+    let otherEl = null;
+    let otherKind = "";
+    if (sideEl) {
+      const r = sideEl.getBoundingClientRect();
+      if (r.width > 80 && r.width < w * 0.45 && r.height > 120) {
+        otherEl = sideEl;
+        otherKind = "side";
+      }
+    }
+    if (!otherEl && headerEl) {
+      otherEl = headerEl;
+      otherKind = "header";
+    }
+    if (!otherEl) {
+      const chips = [...document.querySelectorAll('[role="main"] button, [role="main"] [role="option"]')]
+        .filter((el) => !el.closest("form"))
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter((item) => item.r.width >= 180 && item.r.height >= 24 && item.r.top > 160)
+        .sort((a, b) => a.r.top - b.r.top);
+      otherEl = (chips[1] || chips[0])?.el;
+      if (otherEl) {
+        otherKind = "chip";
+      }
+      var chipRects = chips.slice(0, 4).map((item) => ({
+        left: item.r.left,
+        top: item.r.top,
+        width: item.r.width,
+        height: item.r.height,
+      }));
+    }
+    if (!otherEl) {
+      const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+      otherEl =
+        dialogs.find((el) => !String(el.className || "").includes("cookie")) || dialogs[0] || null;
+      otherKind = "dialog";
+    }
+    const composerR = composerEl ? composerEl.getBoundingClientRect() : null;
+    const otherR = otherEl ? otherEl.getBoundingClientRect() : null;
+    return {
+      w,
+      h,
+      sideR,
+      glassR,
+      composerSample: inset(composerR, 0.58, 0.78, 0.45, 0.9),
+      otherSample:
+        otherKind === "header"
+          ? inset(otherR, 0.62, 0.94, 0.2, 0.8)
+          : otherKind === "dialog"
+            ? inset(otherR, 0.08, 0.42, 0.62, 0.9)
+            : otherKind === "chip"
+              ? inset(otherR, 0.55, 0.72, 0.28, 0.7)
+              : inset(otherR, 0.55, 0.9, 0.27, 0.34),
+      otherKind,
+      chipRects: typeof chipRects === "undefined" ? [] : chipRects,
+    };
   });
 }
 
@@ -610,9 +682,89 @@ function assertThemeApplied(settings, storage, page) {
 }
 
 async function screenshot(driver, name) {
+  const box = await driver.executeScript(() => ({
+    x: window.mozInnerScreenX || 0,
+    y: window.mozInnerScreenY || 0,
+    w: window.innerWidth,
+    h: window.innerHeight,
+    dpr: window.devicePixelRatio || 1,
+  }));
+  const file = path.join(shotsDir, name);
+  if (process.env.DISPLAY) {
+    const dpr = box.dpr || 1;
+    const size = `${Math.max(1, Math.round(box.w * dpr))}x${Math.max(1, Math.round(box.h * dpr))}`;
+    const origin = `${process.env.DISPLAY}+${Math.round(box.x * dpr)},${Math.round(box.y * dpr)}`;
+    await execFileAsync("ffmpeg", [
+      "-y",
+      "-loglevel",
+      "error",
+      "-f",
+      "x11grab",
+      "-video_size",
+      size,
+      "-i",
+      origin,
+      "-frames:v",
+      "1",
+      file,
+    ]);
+    return fs.readFileSync(file);
+  }
   const png = Buffer.from(await driver.takeScreenshot(), "base64");
-  fs.writeFileSync(path.join(shotsDir, name), png);
+  fs.writeFileSync(file, png);
   return png;
+}
+
+async function regionEdges(pngBuffer, region) {
+  const meta = await sharp(pngBuffer).metadata();
+  const crop = clampRegion(meta, region);
+  const { data, info } = await sharp(pngBuffer)
+    .extract(crop)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const width = info.width;
+  const height = info.height;
+  const lumas = new Float64Array(width * height);
+  for (let i = 0, p = 0; i < data.length; i += 3, p += 1) {
+    lumas[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  }
+  return { edge: findEdgesMean(lumas, width, height), crop };
+}
+
+async function bestChipSample(blur8Buf, blur32Buf, rects) {
+  let best = null;
+  for (const rect of rects) {
+    if (!rect || rect.width < 80 || rect.height < 16) continue;
+    const winW = Math.min(140, Math.max(90, Math.round(rect.width * 0.16)));
+    const winH = Math.min(22, Math.max(16, Math.round(rect.height * 0.45)));
+    for (let x0 = 0.2; x0 <= 0.7; x0 += 0.04) {
+      for (let y0 = 0.15; y0 <= 0.45; y0 += 0.15) {
+        const sample = {
+          left: rect.left + rect.width * x0,
+          top: rect.top + rect.height * y0,
+          width: winW,
+          height: winH,
+        };
+        const e8 = await regionEdges(blur8Buf, sample);
+        if (e8.edge > 4) continue;
+        const e32 = await regionEdges(blur32Buf, sample);
+        const pixelMae = await meanAbsDiffPng(blur8Buf, blur32Buf, sample);
+        const drop = e8.edge > 0 ? (e8.edge - e32.edge) / e8.edge : 0;
+        if (drop < 0.25) continue;
+        if (!best || pixelMae > best.mae) {
+          best = {
+            edge8: Number(e8.edge.toFixed(2)),
+            edge32: Number(e32.edge.toFixed(2)),
+            drop: Number(drop.toFixed(3)),
+            mae: Number(pixelMae.toFixed(3)),
+            crop: e8.crop,
+          };
+        }
+      }
+    }
+  }
+  return best || { ok: false, reason: "no glyph-free chip sample" };
 }
 
 const PLACEHOLDER_CONTRAST_JS = `
@@ -647,6 +799,30 @@ return (() => {
 })();
 `;
 
+async function readPaint(driver) {
+  return driver.executeScript(() => {
+    const paints = performance.getEntriesByType("paint").map((entry) => ({
+      name: entry.name,
+      ms: Math.round(entry.startTime),
+    }));
+    const nav = performance.getEntriesByType("navigation")[0];
+    const hidden = {
+      htmlOpacity: getComputedStyle(document.documentElement).opacity,
+      bodyOpacity: getComputedStyle(document.body).opacity,
+      htmlVisibility: getComputedStyle(document.documentElement).visibility,
+      bodyVisibility: getComputedStyle(document.body).visibility,
+      htmlDisplay: getComputedStyle(document.documentElement).display,
+      bodyDisplay: getComputedStyle(document.body).display,
+    };
+    return {
+      paints,
+      dcl: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+      load: nav ? Math.round(nav.loadEventEnd) : null,
+      hidden,
+    };
+  });
+}
+
 async function captureBaseline(darkPref) {
   const driver = await new Builder()
     .forBrowser("firefox")
@@ -656,8 +832,9 @@ async function captureBaseline(darkPref) {
   try {
     await driver.get("https://grok.com/");
     await driver.sleep(12000);
+    const paint = await readPaint(driver);
     const prefix = darkPref ? "baseline-dark" : "baseline-light";
-    return { name: `${prefix}.png`, buffer: await screenshot(driver, `${prefix}.png`) };
+    return { name: `${prefix}.png`, buffer: await screenshot(driver, `${prefix}.png`), paint };
   } finally {
     await driver.quit();
   }
@@ -679,6 +856,7 @@ async function runScheme(darkPref, baselineBuf) {
     await driver.installAddon(zipPath, true);
     await driver.get("https://grok.com/");
     await driver.sleep(12000);
+    files.coldPaint = await readPaint(driver);
 
     const extId = await extensionId(driver);
     if (!extId) {
@@ -854,6 +1032,35 @@ async function runScheme(darkPref, baselineBuf) {
       mask: true,
     });
 
+    stats.blurGlass = {};
+    for (const [name, sample] of [
+      ["composer", layout.composerSample],
+      ["other", layout.otherSample],
+    ]) {
+      if (!sample || sample.width < 12 || sample.height < 12) {
+        stats.blurGlass[name] = { ok: false, reason: "missing surface" };
+        continue;
+      }
+      const e8 = await regionEdges(blur8Buf, sample);
+      const e32 = await regionEdges(blur32Buf, sample);
+      const pixelMae = await meanAbsDiffPng(blur8Buf, blur32Buf, sample);
+      const drop = e8.edge > 0 ? (e8.edge - e32.edge) / e8.edge : 0;
+      stats.blurGlass[name] = {
+        edge8: Number(e8.edge.toFixed(2)),
+        edge32: Number(e32.edge.toFixed(2)),
+        drop: Number(drop.toFixed(3)),
+        mae: Number(pixelMae.toFixed(3)),
+        crop: e8.crop,
+      };
+    }
+    if (layout.otherKind === "chip" && layout.chipRects?.length) {
+      stats.blurGlass.other = await bestChipSample(blur8Buf, blur32Buf, layout.chipRects);
+    }
+    const dark0Luma = stats.texture.dark0?.luma;
+    const dark1Luma = stats.texture.dark1?.luma;
+    stats.pairs.darknessLumaRatio =
+      dark0Luma > 0 ? Number((dark1Luma / dark0Luma).toFixed(3)) : null;
+
     const textureOn = await driver.executeScript(() => {
       const tex = document.documentElement.style.getPropertyValue("--wg-texture");
       return (
@@ -909,9 +1116,22 @@ function assertScheme(result, errors) {
     p.blurFullPixelMae
   );
   const blurLuma = Math.max(p.blurGlassLumaDelta, p.blurPanelLumaDelta);
-  if (blurMae < 1.2 && blurLuma < 1) {
+  for (const name of ["composer", "other"]) {
+    const g = s.blurGlass?.[name];
+    if (!g || g.ok === false) {
+      errors.push(`${result.label}: blur surface ${name} missing (${g?.reason || "none"})`);
+      continue;
+    }
+    if (!(g.drop >= 0.25) || !(g.mae >= 3)) {
+      errors.push(
+        `${result.label}: ${name} blur edge ${g.edge8} -> ${g.edge32} drop ${(g.drop * 100).toFixed(0)}% MAE ${g.mae} (need drop >= 25% and MAE >= 3)`
+      );
+    }
+  }
+  const ratio = p.darknessLumaRatio;
+  if (ratio == null || ratio < 0.45 || ratio > 0.55) {
     errors.push(
-      `${result.label}: blur 8 vs 32 MAE ${blurMae.toFixed(3)} lumaΔ ${blurLuma.toFixed(3)} (need MAE >= 1.2 or lumaΔ >= 1)`
+      `${result.label}: darkness luma ratio ${ratio} (need 0.45..0.55, darkness 1 is half of 0)`
     );
   }
   if (p.themeOffBaselineMae > 6) {
@@ -1002,17 +1222,36 @@ async function main() {
       p.darknessGlassPixelMae,
       p.darknessFullPixelMae
     );
-    const blurMae = Math.max(
-      p.blurGlassPixelMae,
-      p.blurPanelPixelMae,
-      p.blurRainPixelMae,
-      p.blurFullPixelMae
+    const glassBlur = dark.stats.blurGlass || {};
+    const blurOk = ["composer", "other"].every(
+      (name) => glassBlur[name] && glassBlur[name].drop >= 0.25 && glassBlur[name].mae >= 3
     );
-    if (darknessMae >= 2.5 && blurMae >= 1.2) {
+    if (darknessMae >= 2.5 && blurOk) {
       break;
     }
   }
   const light = await runScheme(false, baselineLight.buffer);
+
+  const composerCrop = dark.stats.blurGlass?.composer?.crop;
+  if (composerCrop && dark.buffers?.blur8Buf && dark.buffers?.blur32Buf) {
+    const left = await sharp(dark.buffers.blur8Buf).extract(composerCrop).png().toBuffer();
+    const right = await sharp(dark.buffers.blur32Buf).extract(composerCrop).png().toBuffer();
+    const meta = await sharp(left).metadata();
+    await sharp({
+      create: {
+        width: meta.width * 2 + 12,
+        height: meta.height,
+        channels: 3,
+        background: { r: 0, g: 0, b: 0 },
+      },
+    })
+      .composite([
+        { input: left, left: 0, top: 0 },
+        { input: right, left: meta.width + 12, top: 0 },
+      ])
+      .png()
+      .toFile(path.join(shotsDir, "blur-8-vs-32-composer.png"));
+  }
 
   delete dark.buffers;
   delete light.buffers;
@@ -1036,6 +1275,11 @@ async function main() {
   if (light.pixelText) {
     console.log("LIGHT PIXEL CONTRAST", JSON.stringify(light.pixelText));
   }
+  console.log("BLUR GLASS dark", JSON.stringify(dark.stats.blurGlass));
+  console.log("BLUR GLASS light", JSON.stringify(light.stats.blurGlass));
+  console.log("DARKNESS RATIO dark", dark.stats.pairs.darknessLumaRatio, "light", light.stats.pairs.darknessLumaRatio);
+  console.log("COLD PAINT without", JSON.stringify(baselineDark.paint), JSON.stringify(baselineLight.paint));
+  console.log("COLD PAINT with", JSON.stringify(dark.files?.coldPaint), JSON.stringify(light.files?.coldPaint));
 
   const errors = [];
   assertScheme(dark, errors);

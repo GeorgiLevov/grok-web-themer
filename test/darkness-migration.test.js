@@ -48,7 +48,8 @@ async function testRainBrightnessPreservesAtOldMax() {
   const v1Bright = rainBrightnessV1(oldAtMax);
   const overlayAtNew0 = rainOverlayAlpha(newMapped);
   assert.equal(v1Bright, 0.75, "old max maps to 0.75 filter brightness");
-  assert.equal(overlayAtNew0, 0.25, "new 0 uses 0.25 rain overlay (former max dim)");
+  assert.equal(overlayAtNew0, 0, "darkness 0 overlay alpha is 0");
+  assert.equal(rainOverlayAlpha(1), 0.5, "darkness 1 overlay alpha is 0.5");
 }
 
 function testSchemaConstants() {

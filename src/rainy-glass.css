@@ -22,8 +22,8 @@ html {
     0.98
   );
   --wg-texture: none;
-  /* Rain darken overlay: 0 → 0.25 alpha (former max dim), 1 → 0.5 (double). */
-  --wg-rain-overlay: clamp(0, calc(0.32 + 0.58 * var(--wg-darkness, 0)), 0.95);
+  /* One black overlay. Alpha = 0.5 × darkness, so darkness 1 is half the luma of 0. */
+  --wg-rain-overlay: calc(0.5 * var(--wg-darkness, 0));
   /* Panel fill: lower at min blur so backdrop-filter reads visibly. */
   --wg-glass-fill: clamp(0.36, calc(0.42 + 0.024 * var(--wg-blur-num, 16)), 0.84);
 }
@@ -39,16 +39,8 @@ html[data-wg-enabled="true"] {
      so backdrop-filter on chrome blurs the rain instead of a filtered group. */
   filter: none !important;
   background-color: #12141a;
-  background-image:
-    linear-gradient(
-      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46)),
-      rgba(0, 0, 0, clamp(0.14, calc(0.16 + 0.26 * var(--wg-darkness, 0)), 0.46))
-    ),
-    var(--wg-texture);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  /* Rain is painted once, on html::after, so the overlay is the only visible layer. */
+  background-image: none;
 }
 
 html[data-wg-enabled="true"] body {
