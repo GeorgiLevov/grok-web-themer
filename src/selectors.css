@@ -24,21 +24,31 @@ html[data-wg-enabled="true"] body {
   background-color: transparent !important;
 }
 
-/* TARGET: Top-level React/Next shell wrappers (sidebar + main columns).
-   STABLE: Tailwind group names (sidebar-wrapper, pane-card) survive builds. */
-html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
+/* TARGET: Main column wrappers (not sidebar — sidebar gets frosted glass below).
+   STABLE: Tailwind group names survive builds. */
 html[data-wg-enabled="true"] [class*="bg-surface-base"],
 html[data-wg-enabled="true"] [data-wg-glass="viewport"] {
   background: transparent !important;
   background-color: transparent !important;
 }
 
+/* TARGET: Live grok left sidebar column shell.
+   STABLE: sidebar-wrapper utility hook. */
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.94)) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.18) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.18) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+}
+
 /* TARGET: Hydration-injected full-width opaque shells (lab()/rgb fills).
    STABLE: data-wg-glass applied by the content script surface guard. */
 html[data-wg-enabled="true"] [data-wg-glass="shell"] {
-  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.88)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12);
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12);
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.9)) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12) !important;
 }
 
 /* TARGET: Primary chat column card (opaque #191919 layer over rain).
@@ -46,8 +56,8 @@ html[data-wg-enabled="true"] [data-wg-glass="shell"] {
 html[data-wg-enabled="true"] [class*="pane-card"],
 html[data-wg-enabled="true"] [data-wg-glass="panel"] {
   background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.92)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
 }
@@ -72,11 +82,11 @@ html[data-wg-enabled="true"]::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  opacity: calc(0.9 * min(var(--wg-density, 1), 1));
-  filter: brightness(calc(0.75 + 0.25 * (1 - var(--wg-darkness, 0.72))));
+  opacity: 0.9;
+  filter: brightness(calc(0.75 - 0.25 * var(--wg-darkness, 0)));
 }
 
-/* Second cover layer when density > 1 (mirrored; no tiling). */
+/* Second cover layer (fixed density 2.0 coverage — mirrored; no tiling). */
 html[data-wg-enabled="true"]::after {
   content: "";
   position: fixed;
@@ -88,8 +98,8 @@ html[data-wg-enabled="true"]::after {
   background-position: center;
   background-repeat: no-repeat;
   transform: scaleX(-1);
-  opacity: max(var(--wg-density, 1) - 1, 0);
-  filter: brightness(calc(0.75 + 0.25 * (1 - var(--wg-darkness, 0.72))));
+  opacity: 1;
+  filter: brightness(calc(0.75 - 0.25 * var(--wg-darkness, 0)));
 }
 
 /* TARGET: Keep grok root above the texture.
@@ -107,9 +117,9 @@ html[data-wg-enabled="true"] body > div:first-child {
 html[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] aside[role="complementary"],
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
-  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.969)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
+  background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.97)) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 18px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
@@ -119,11 +129,18 @@ html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
    STABLE: Descendant selectors under the nav landmark. */
 html[data-wg-enabled="true"] nav[aria-label] a,
 html[data-wg-enabled="true"] nav[aria-label] button,
+html[data-wg-enabled="true"] nav[aria-label] span,
 html[data-wg-enabled="true"] aside[role="complementary"] a,
 html[data-wg-enabled="true"] aside[role="complementary"] button,
+html[data-wg-enabled="true"] aside[role="complementary"] span,
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] a,
-html[data-wg-enabled="true"] [data-wg-hook="sidebar"] button {
-  color: #e8eaed !important;
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] button,
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] span,
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] a,
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] button,
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span {
+  color: #f5f5f5 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 /* --- Main chat column --- */
@@ -150,8 +167,8 @@ html[data-wg-enabled="true"] [data-message-author="user"],
 html[data-wg-enabled="true"] article[aria-label*="You" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
   background: rgba(28, 30, 38, calc(var(--wg-alpha-scale) * 1.031)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85));
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85));
+  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85)) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 22px !important;
   color: #f5f5f5 !important;
@@ -166,11 +183,11 @@ html[data-wg-enabled="true"] article[aria-label*="Grok" i],
 html[data-wg-enabled="true"] article[aria-label*="Assistant" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
   background: rgba(24, 26, 34, calc(var(--wg-alpha-scale) * 1)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px));
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px));
+  backdrop-filter: blur(var(--wg-blur, 16px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 20px !important;
-  color: #ececec !important;
+  color: #f5f5f5 !important;
   box-shadow: 0 6px 28px rgba(0, 0, 0, 0.22);
 }
 
@@ -181,8 +198,8 @@ html[data-wg-enabled="true"] footer form,
 html[data-wg-enabled="true"] form[role="search"],
 html[data-wg-enabled="true"] [data-wg-hook="composer"] {
   background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * 1.075)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px));
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px));
+  backdrop-filter: blur(var(--wg-blur, 16px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 999px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
@@ -207,8 +224,8 @@ html[data-wg-enabled="true"] [role="textbox"]::placeholder {
 html[data-wg-enabled="true"] header[role="banner"],
 html[data-wg-enabled="true"] [data-wg-hook="top-bar"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.846)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7));
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7));
+  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7)) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #e0e0e0 !important;
 }
@@ -242,4 +259,44 @@ html[data-wg-enabled="true"] .tiptap.ProseMirror {
   color: #f0f0f0 !important;
   background: transparent !important;
   caret-color: #ffffff;
+}
+
+/* TARGET: Faint new-chat suggestion rows on the hero pane.
+   STABLE: Radix role=option / button inside main. */
+html[data-wg-enabled="true"] [role="main"] [role="option"],
+html[data-wg-enabled="true"] [role="main"] button[class*="rounded"] {
+  background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * 0.95)) !important;
+  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.75)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.75)) !important;
+  color: #f0f0f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* --- Light mode: keep dark frosted glass (grok defaults composer/popups to white). --- */
+/* TARGET: Grok light theme root class.
+   STABLE: html.light / html.dark toggles on grok.com. */
+html.light[data-wg-enabled="true"] footer form,
+html.light[data-wg-enabled="true"] [role="search"],
+html[data-wg-enabled="true"].light footer form,
+html[data-theme="light"][data-wg-enabled="true"] footer form,
+html[data-wg-enabled="true"] [data-theme="light"] footer form,
+html.light[data-wg-enabled="true"] [role="dialog"],
+html[data-wg-enabled="true"].light [role="dialog"],
+html[data-theme="light"][data-wg-enabled="true"] [role="dialog"],
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper],
+html.light[data-wg-enabled="true"] [class*="sidebar-wrapper"],
+html[data-theme="light"][data-wg-enabled="true"] [class*="sidebar-wrapper"] {
+  background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * 1.05)) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  color: #f5f5f5 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.light[data-wg-enabled="true"] [role="textbox"],
+html[data-theme="light"][data-wg-enabled="true"] [role="textbox"],
+html.light[data-wg-enabled="true"] textarea,
+html[data-theme="light"][data-wg-enabled="true"] textarea {
+  color: #f5f5f5 !important;
+  background: transparent !important;
 }

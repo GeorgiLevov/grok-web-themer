@@ -4,21 +4,22 @@
  * Toggle: set html data-wg-enabled="true" (done by src/content.js) or set
  * --wg-enabled to 0. When data-wg-enabled is not "true", selector rules do not
  * match and grok.com keeps its native theme.
+ *
+ * Darkness (v2): slider 0 = former max rain dim (brightness 0.75); 1 = twice as dark (0.5).
  */
 
 html {
   --wg-enabled: 1;
-  --wg-density: 1;
   --wg-blur: 16px;
-  --wg-darkness: 0.72;
+  --wg-darkness: 0;
   --wg-text-primary: #f5f5f5;
-  --wg-text-secondary: #e0e0e0;
+  --wg-text-secondary: #e8eaed;
   --wg-panel-alpha: 0.65;
-  /* Alpha follows darkness; floor 0.45, ceiling 0.85. Default darkness ≈ 0.65 scale. */
+  /* Panel tint rises with darkness; floor matches former d=1.0 alpha (~0.728). */
   --wg-alpha-scale: clamp(
     0.45,
-    calc(0.45 + 0.278 * var(--wg-darkness, 0.72)),
-    0.85
+    calc(0.728 + 0.222 * var(--wg-darkness, 0)),
+    0.95
   );
   --wg-texture: none;
 }

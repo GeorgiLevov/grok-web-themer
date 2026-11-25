@@ -60,7 +60,6 @@ function testCachedFalseSkipsTheme() {
     runtime: { getURL: (p) => `moz-extension://x/${p}` },
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "false");
-  assert.equal(props["--wg-density"], undefined);
   assert.equal(props["--wg-texture"], undefined);
 }
 
@@ -69,7 +68,7 @@ function testNoCacheBootstraps() {
     runtime: { getURL: (p) => `moz-extension://x/${p}` },
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
-  assert.equal(props["--wg-density"], "1");
+  assert.equal(props["--wg-darkness"], "0");
   assert.match(props["--wg-texture"], /moz-extension/);
 }
 

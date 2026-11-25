@@ -1,5 +1,5 @@
 /**
- * Shared panel alpha and contrast math for CSS and tests.
+ * Shared panel alpha, rain brightness, and contrast math for CSS and tests.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -10,21 +10,48 @@ const textureBright = JSON.parse(
   fs.readFileSync(path.join(__dirname, "texture-bright.json"), "utf8")
 );
 
-export const DEFAULT_DARKNESS = 0.72;
+export const DEFAULT_DARKNESS = 0;
 export const MIN_DARKNESS = 0;
-export const PANEL_ALPHA_BASE = 0.65;
+export const MAX_DARKNESS = 1;
+export const PANEL_ALPHA_BASE = 0.728;
 
-/** @param {number} darkness */
+/** @param {number} darkness v2 slider 0..1 */
 export function alphaScale(darkness) {
-  const raw = 0.45 + 0.278 * darkness;
-  return Math.min(0.85, Math.max(0.45, raw));
+  const raw = 0.728 + 0.222 * darkness;
+  return Math.min(0.95, Math.max(0.45, raw));
+}
+
+/** Rain layer brightness at v2 darkness (0 → 0.75, 1 → 0.5). */
+export function rainBrightness(darkness) {
+  return 0.75 - 0.25 * darkness;
+}
+
+/** Legacy v1 brightness for migration tests. */
+export function rainBrightnessV1(darkness) {
+  return 0.75 + 0.25 * (1 - darkness);
+}
+
+/**
+ * v1 → v2 darkness migration (mirrors src/settings.js).
+ * @param {number} oldDarkness
+ */
+export function migrateDarknessOldToNew(oldDarkness) {
+  const n = Number(oldDarkness);
+  if (!Number.isFinite(n)) {
+    return DEFAULT_DARKNESS;
+  }
+  if (n < 1) {
+    return 0;
+  }
+  return Math.min(MAX_DARKNESS, Math.max(MIN_DARKNESS, n - 1));
 }
 
 export const SURFACES = {
-  sidebar: { rgb: [22, 24, 30], text: [232, 234, 237], multiplier: 0.969 },
-  assistant: { rgb: [24, 26, 34], text: [236, 236, 236], multiplier: 1 },
-  user: { rgb: [28, 30, 38], text: [245, 245, 245], multiplier: 1.031 },
-  composer: { rgb: [20, 22, 28], text: [240, 240, 240], multiplier: 1.075 },
+  sidebar: { rgb: [18, 20, 26], text: [245, 245, 245], multiplier: 0.97 },
+  assistant: { rgb: [22, 24, 32], text: [245, 245, 245], multiplier: 1.02 },
+  user: { rgb: [26, 28, 36], text: [245, 245, 245], multiplier: 1.05 },
+  composer: { rgb: [16, 18, 24], text: [245, 245, 245], multiplier: 1.08 },
+  suggestion: { rgb: [20, 22, 28], text: [232, 234, 237], multiplier: 0.95 },
 };
 
 /** 99.9th-percentile brightest pixel on rainy-glass.webp after 8px blur (see scripts/measure-texture-bright.mjs). */

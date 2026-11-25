@@ -5,12 +5,11 @@
 (function () {
   const ext = wgExt;
   const ROOT = document.documentElement;
-  const { STORAGE_KEYS, mapFromStorage, cacheEnabledOnPage } = wgSettings;
+  const { STORAGE_KEYS, mapFromStorage, cacheEnabledOnPage, runSchemaMigration } = wgSettings;
 
   const INLINE_VARS = [
     "--wg-texture",
     "--wg-enabled",
-    "--wg-density",
     "--wg-blur",
     "--wg-darkness",
     "--wg-panel-alpha",
@@ -36,7 +35,7 @@
     if (!ROOT.style.getPropertyValue("--wg-texture")) {
       return false;
     }
-    if (String(ROOT.style.getPropertyValue("--wg-density")) !== String(vars.wgDensity)) {
+    if (String(ROOT.style.getPropertyValue("--wg-darkness")) !== String(vars.wgDarkness)) {
       return false;
     }
     return true;
@@ -51,7 +50,6 @@
     }
     ROOT.setAttribute("data-wg-enabled", "true");
     ROOT.style.setProperty("--wg-enabled", "1");
-    ROOT.style.setProperty("--wg-density", String(vars.wgDensity));
     ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);
     ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
     ROOT.style.setProperty("--wg-panel-alpha", "0.65");
@@ -132,7 +130,8 @@
       applyVars(mapFromStorage({}));
       return;
     }
-    Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+    Promise.resolve(runSchemaMigration(ext.storage.sync))
+      .then(() => ext.storage.sync.get(STORAGE_KEYS))
       .then((items) => applyVars(mapFromStorage(items)))
       .catch(() => applyVars(mapFromStorage({})));
   }
