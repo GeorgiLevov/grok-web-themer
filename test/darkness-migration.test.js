@@ -57,7 +57,7 @@ function testSchemaConstants() {
   assert.equal(s.SCHEMA_VERSION, 2);
   assert.equal(s.SCHEMA_KEY, "wgSchema");
   assert.deepEqual([...s.STORAGE_KEYS], ["wgEnabled", "wgBlur", "wgDarkness", "wgSchema"]);
-  assert.deepEqual({ ...s.DEFAULTS }, { wgEnabled: true, wgBlur: 16, wgDarkness: 0 });
+  assert.deepEqual({ ...s.DEFAULTS }, { wgEnabled: true, wgBlur: 0, wgDarkness: 0 });
 }
 
 async function main() {

@@ -230,7 +230,7 @@ async function testCatchAppliesDefaults() {
   await drainPromises();
 
   assert.equal(root.getAttribute("data-wg-enabled"), "true");
-  assert.equal(root.style.getPropertyValue("--wg-blur"), "16px");
+  assert.equal(root.style.getPropertyValue("--wg-blur"), "0px");
   assert.equal(root.style.getPropertyValue("--wg-darkness"), "0");
 }
 
@@ -260,7 +260,7 @@ async function testClampsOnRead() {
     },
   });
   await drainPromises();
-  assert.equal(root.style.getPropertyValue("--wg-blur"), "8px");
+  assert.equal(root.style.getPropertyValue("--wg-blur"), "1px");
   assert.equal(root.style.getPropertyValue("--wg-darkness"), "1");
 }
 

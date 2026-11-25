@@ -20,7 +20,7 @@ function testDefaults() {
   const s = loadWgSettings();
   assert.deepEqual(s.DEFAULTS, {
     wgEnabled: true,
-    wgBlur: 16,
+    wgBlur: 0,
     wgDarkness: 0,
   });
   assert.deepEqual(s.STORAGE_KEYS, ["wgEnabled", "wgBlur", "wgDarkness", "wgSchema"]);
@@ -28,7 +28,10 @@ function testDefaults() {
 
 function testClamps() {
   const s = loadWgSettings();
-  assert.equal(s.clampBlur(3), 8, "blur floor 8px");
+  assert.equal(s.MIN_BLUR, 0);
+  assert.equal(s.clampBlur(0), 0, "blur 0 is allowed");
+  assert.equal(s.clampBlur(3), 3, "blur below the old floor stays");
+  assert.equal(s.clampBlur(-1), 0);
   assert.equal(s.clampBlur(100), 32);
   assert.equal(s.clampDarkness(-1), 0);
   assert.equal(s.clampDarkness(2), 1);
@@ -43,7 +46,7 @@ function testMapFromStorageClamps() {
     wgSchema: 2,
   });
   assert.equal(mapped.wgEnabled, false);
-  assert.equal(mapped.wgBlur, 8);
+  assert.equal(mapped.wgBlur, 2);
   assert.equal(mapped.wgDarkness, 1);
 }
 
@@ -60,13 +63,23 @@ function testMapForStorageWrite() {
     wgBlur: 7.2,
     wgDarkness: -0.5,
   });
-  assert.equal(out.wgBlur, 8);
+  assert.equal(out.wgBlur, 7);
   assert.equal(out.wgDarkness, 0);
 }
 
 function testEmptyStorageUsesDefaults() {
   const s = loadWgSettings();
   assert.deepEqual(s.mapFromStorage({}), s.DEFAULTS);
+  assert.equal(s.mapFromStorage({}).wgBlur, 0);
+  assert.equal(s.mapFromStorage({ wgBlur: 16, wgSchema: 2 }).wgBlur, 16);
+}
+
+function testBlurZeroAcceptedAndSavedStays() {
+  const s = loadWgSettings();
+  assert.equal(s.mapFromStorage({ wgBlur: 0, wgSchema: 2 }).wgBlur, 0);
+  assert.equal(s.clampBlur(0), 0);
+  assert.equal(s.mapFromStorage({ wgBlur: 12, wgSchema: 2 }).wgBlur, 12);
+  assert.equal(s.mapForStorage({ wgEnabled: true, wgBlur: 12, wgDarkness: 0 }).wgBlur, 12);
 }
 
 [
@@ -76,6 +89,7 @@ function testEmptyStorageUsesDefaults() {
   testMapFromStorageV1DarknessMigrate,
   testMapForStorageWrite,
   testEmptyStorageUsesDefaults,
+  testBlurZeroAcceptedAndSavedStays,
 ].forEach((fn) => fn());
 
 console.log("storage-settings.test.js: all checks passed");

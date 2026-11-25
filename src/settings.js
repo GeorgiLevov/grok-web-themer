@@ -2,7 +2,7 @@
  * Shared storage keys, defaults, clamp helpers, and read-time v1 darkness mapping (content + popup).
  */
 (function () {
-  const MIN_BLUR = 8;
+  const MIN_BLUR = 0;
   const MAX_BLUR = 32;
   const MIN_DARKNESS = 0;
   const MAX_DARKNESS = 1;
@@ -11,7 +11,7 @@
 
   const DEFAULTS = {
     wgEnabled: true,
-    wgBlur: 16,
+    wgBlur: 0,
     wgDarkness: 0,
   };
 
