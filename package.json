@@ -1,8 +1,14 @@
 {
-  "name": "grok-rainy-glass-web-theme",
-  "version": "0.2.2",
+  "name": "grok-web-themer",
+  "version": "0.2.3",
   "private": true,
-  "description": "Zen/Firefox/Chromium MV3 rainy-glass theme for grok.com",
+  "description": "Firefox and Chromium theme for grok.com. Rain is the default skin.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GeorgiLevov/grok-web-themer.git"
+  },
+  "homepage": "https://github.com/GeorgiLevov/grok-web-themer",
+  "bugs": "https://github.com/GeorgiLevov/grok-web-themer/issues",
   "scripts": {
     "test:manifest": "node test/manifest.test.js",
     "test:selectors": "node test/selectors.test.js",

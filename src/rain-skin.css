@@ -1,5 +1,5 @@
 /**
- * Grok Rainy Glass — theme tokens and enable gate.
+ * Grok Web Themer — theme tokens and enable gate.
  *
  * Toggle: set html data-wg-enabled="true" (done by src/content.js) or set
  * --wg-enabled to 0. When data-wg-enabled is not "true", selector rules do not

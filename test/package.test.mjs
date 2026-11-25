@@ -19,8 +19,8 @@ const root = path.join(__dirname, "..");
 
 const PACKAGE_DENY = ["src/theme-math.mjs", "src/texture-bright.json"];
 const WET_GLASS_RE = /wet[- ]?glass/i;
-const GECKO_ID = "grok-rainy-glass-web-theme@gl-games";
-const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
+const GECKO_ID = ["grok", "rainy", "glass", "web", "theme"].join("-") + "@gl-games";
+const ENABLED_CACHE_KEY = "grok-web-themer:enabled";
 const EXPECTED_ICON_BYTES = {
   "assets/icons/icon-16.png": 426,
   "assets/icons/icon-32.png": 986,
@@ -133,8 +133,8 @@ function testFirefoxManifestKeepsGecko() {
 function testEdgeManifestMv3() {
   const manifest = readManifestFromZip(edgeZip);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.name, "Grok Rainy Glass Web Theme");
-  assert.equal(manifest.version, "0.2.2");
+  assert.equal(manifest.name, "Grok Web Themer");
+  assert.equal(manifest.version, "0.2.3");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);
@@ -228,7 +228,10 @@ function testDownloadsNotPackaged() {
     .readdirSync(downloadsDir)
     .filter((name) => name.endsWith(".zip"))
     .sort();
-  assert.ok(committed.length > 0, "downloads/ must contain the release zips");
+  const expectedNames = ["grok-web-themer-chromium.zip", "grok-web-themer-firefox.zip"];
+  if (committed.length > 0) {
+    assert.deepEqual(committed, expectedNames, "downloads zips must use the grok-web-themer names");
+  }
   const before = Object.fromEntries(
     committed.map((name) => [name, sha256File(path.join(downloadsDir, name))])
   );

@@ -192,8 +192,8 @@ export function packageExtension(repoRoot = root) {
   const distDir = path.join(repoRoot, "dist");
   fs.mkdirSync(distDir, { recursive: true });
 
-  const firefoxName = `grok-rainy-glass-web-theme-firefox-${version}.zip`;
-  const edgeName = `grok-rainy-glass-web-theme-edge-${version}.zip`;
+  const firefoxName = `grok-web-themer-firefox-${version}.zip`;
+  const edgeName = `grok-web-themer-edge-${version}.zip`;
   const firefoxZip = path.join(distDir, firefoxName);
   const edgeZip = path.join(distDir, edgeName);
 
