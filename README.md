@@ -6,10 +6,8 @@ Firefox and Chromium theme for [grok.com](https://grok.com). Rain is the default
 
 ## Features
 
-- Rain glass background texture on grok.com (frosted panels and high-contrast type)
-- Toolbar popup with **Theme on** (master on/off)
-- **Blur** — panel backdrop blur (8–32 px)
-- **Darkness** — rain dimming (0 = former max; 1 = twice as dark)
+- Full rain photo on grok.com, cover, centered, and mirrored
+- Toolbar popup: **Theme on** (on/off), **Blur** (0–32, default 0), **Darkness** (0–1, default 0), and **Reset to defaults**
 
 Settings persist in browser sync storage and apply to open grok.com tabs without a full page reload.
 
@@ -28,7 +26,7 @@ Store packages built by `npm run package` are zip archives under `dist/` for sub
 
 ## How it works
 
-On `https://grok.com/*`, content scripts at `document_start` inject `src/rain-skin.css` and `src/selectors.css`. A fixed full-viewport rain layer on `html::before` and a mirrored `::after` cover sit behind the app (fixed density). After hydration, high-specificity CSS makes grok.com shell layers translucent (blur and tint). `src/surface-guard.js` tags stable shell hooks on DOM changes; full opaque scans run at start, after `window` load, at +1s/+3s/+6s, on route change, and on resize (idle-scheduled), not on every chat mutation. `src/content.js` re-applies root `data-wg-enabled` and `--wg-*` if hydration clears them, and migrates legacy settings to schema v2 (darkness rescale, removes density). Scripts at `document_idle` read `storage.sync`, set CSS custom properties, and react to popup changes. Turning **Theme on** off removes overrides and disconnects the observer so grok.com returns to its stock theme.
+On `https://grok.com/*`, content scripts at `document_start` inject `src/rain-skin.css` and `src/selectors.css`. The rain photo is one full-viewport layer: cover, centered, and mirrored, behind the app. After hydration, high-specificity CSS makes grok.com shell layers translucent (blur and tint). `src/surface-guard.js` tags stable shell hooks on DOM changes; full opaque scans run at start, after `window` load, at +1s/+3s/+6s, on route change, and on resize (idle-scheduled), not on every chat mutation. `src/content.js` re-applies root `data-wg-enabled` and `--wg-*` if hydration clears them, and migrates legacy settings to schema v2 (darkness rescale, removes density). Scripts at `document_idle` read `storage.sync`, set CSS custom properties, and react to popup changes. Turning **Theme on** off removes overrides and disconnects the observer so grok.com returns to its stock theme.
 
 The popup writes the same keys to `storage.sync`.
 
