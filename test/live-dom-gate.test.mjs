@@ -33,6 +33,7 @@ async function enableTheme(page) {
     html.style.setProperty("--wg-blur", "16px");
     html.style.setProperty("--wg-blur-num", "16");
     html.style.setProperty("--wg-darkness", "0");
+    html.style.setProperty("--wg-rain-overlay", "0.25");
     html.style.setProperty("--wg-panel-alpha", "0.65");
   }, textureUrl());
 }
@@ -139,11 +140,16 @@ async function main() {
       `main opacity must be > 0, got ${sample.mainOpacity}`
     );
 
+  const rainBefore = await page.evaluate(() => {
+      const before = getComputedStyle(document.documentElement, "::before");
+      return { zIndex: before.zIndex, opacity: before.opacity };
+    });
   const rainAfter = await page.evaluate(() => {
       const after = getComputedStyle(document.documentElement, "::after");
       return { zIndex: after.zIndex, opacity: after.opacity };
     });
-    assert.equal(rainAfter.zIndex, "-1", "rain ::after must sit behind app");
+    assert.equal(rainAfter.zIndex, "0", "rain ::after z-index 0");
+    assert.equal(rainBefore.zIndex, "0", "rain ::before z-index 0");
 
     console.log("live-dom-gate.test.mjs: all checks passed");
   } finally {

@@ -144,6 +144,13 @@
     if (el.matches?.('[class*="pane-card"]')) {
       return false;
     }
+  const rect = el.getBoundingClientRect?.();
+  if (rect && typeof window !== "undefined") {
+    const vp = window.innerWidth * window.innerHeight;
+    if (vp > 0 && rect.width * rect.height >= vp * VIEWPORT_AREA_RATIO) {
+      return false;
+    }
+  }
     return true;
   }
 
@@ -196,7 +203,7 @@
 
   function shouldNotDescend(el) {
     const role = el.getAttribute?.("role");
-    if (role === "main" || role === "log") {
+    if (role === "log") {
       return true;
     }
     if (el.getAttribute("data-wg-glass-origin") === GLASS_ORIGIN_OPAQUE) {
@@ -209,13 +216,22 @@
   }
 
   function tagOpaqueElement(el) {
-    if (shouldSkipElement(el) || isInsideMainContent(el)) {
+    if (shouldSkipElement(el)) {
+      return;
+    }
+    const viewportArea = window.innerWidth * window.innerHeight;
+    if (viewportArea > 0) {
+      const rect = el.getBoundingClientRect();
+      const area = rect.width * rect.height;
+      if (isInsideMainContent(el) && area < viewportArea * PANEL_AREA_RATIO) {
+        return;
+      }
+    } else if (isInsideMainContent(el)) {
       return;
     }
     if (el.getAttribute("data-wg-glass-origin") === GLASS_ORIGIN_STABLE) {
       return;
     }
-    const viewportArea = window.innerWidth * window.innerHeight;
     if (viewportArea <= 0) {
       return;
     }

@@ -30,12 +30,24 @@ function makeDocumentElement() {
       return this._data[k] ?? null;
     },
   };
+  const classSet = new Set();
   return {
     attrs,
     props,
     localStorage,
     root: {
       attributes: attrs,
+      classList: {
+        add(n) {
+          classSet.add(n);
+        },
+        remove(n) {
+          classSet.delete(n);
+        },
+        contains(n) {
+          return classSet.has(n);
+        },
+      },
       style: {
         _props: props,
         setProperty(name, value) {
@@ -54,6 +66,9 @@ function makeDocumentElement() {
       getAttribute(name) {
         return attrs[name] ?? null;
       },
+      removeAttribute(name) {
+        delete attrs[name];
+      },
     },
   };
 }
@@ -68,6 +83,7 @@ function runContentScript(contextExtras) {
     ...contextExtras,
   };
   context.globalThis = context;
+  context.wgContentTestHooks = {};
   vm.createContext(context);
   context.wgExt = contextExtras.wgExt ?? contextExtras.browser ?? contextExtras.chrome;
   vm.runInContext(settingsSource, context);
@@ -83,7 +99,13 @@ function runContentScript(contextExtras) {
     };
   }
 
-  return { root: doc.root, listeners, localStorage: doc.localStorage, context };
+  return {
+    root: doc.root,
+    listeners,
+    localStorage: doc.localStorage,
+    context,
+    hooks: context.wgContentTestHooks,
+  };
 }
 
 async function drainPromises() {
@@ -165,7 +187,7 @@ async function testChromePromiseStorage() {
 
 async function testDisabledClearsAllVars() {
   const live = makeLiveStorage(schemaV2(), "firefox");
-  const { root } = runContentScript({ browser: live.ext });
+  const { root, hooks } = runContentScript({ browser: live.ext });
   await drainPromises();
 
   for (const name of VARS) {
@@ -176,7 +198,9 @@ async function testDisabledClearsAllVars() {
     );
   }
 
-  live.setAndNotify({ wgEnabled: false });
+  await live.ext.storage.sync.set({ wgEnabled: false });
+  await hooks.loadAndApply();
+  await drainPromises();
   await drainPromises();
 
   assert.equal(root.getAttribute("data-wg-enabled"), "false");

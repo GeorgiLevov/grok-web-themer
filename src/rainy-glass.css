@@ -25,7 +25,7 @@ html {
   /* Rain darken overlay: 0 → 0.25 alpha (former max dim), 1 → 0.5 (double). */
   --wg-rain-overlay: clamp(0, calc(0.25 + 0.25 * var(--wg-darkness, 0)), 0.95);
   /* Panel fill: lower at min blur so backdrop-filter reads visibly. */
-  --wg-glass-fill: clamp(0.5, calc(0.62 + 0.011 * var(--wg-blur-num, 16)), 0.88);
+  --wg-glass-fill: clamp(0.42, calc(0.5 + 0.018 * var(--wg-blur-num, 16)), 0.78);
 }
 
 /* No theme when explicitly disabled via attribute (content script default is on). */
@@ -35,11 +35,21 @@ html[data-wg-enabled="false"] {
 
 html[data-wg-enabled="true"] {
   color-scheme: dark;
-  isolation: isolate;
+  background-color: #12141a;
+  background-image:
+    linear-gradient(
+      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25)),
+      rgba(0, 0, 0, var(--wg-rain-overlay, 0.25))
+    ),
+    var(--wg-texture);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 html[data-wg-enabled="true"] body {
   min-height: 100vh;
   position: relative;
-  z-index: 0;
+  z-index: 1;
 }
