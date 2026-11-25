@@ -9,10 +9,54 @@
  */
 
 /* --- Full-page shell (landmark root) --- */
+/* TARGET: Root document paint grok.com sets on html after hydration.
+   STABLE: The html element is always present. */
+html[data-wg-enabled="true"],
+html[data-wg-enabled="true"]:root {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
 /* TARGET: Document body when the app shell is present.
    STABLE: The body element is always present. */
 html[data-wg-enabled="true"] body {
+  background: transparent !important;
   background-color: transparent !important;
+}
+
+/* TARGET: Top-level React/Next shell wrappers (sidebar + main columns).
+   STABLE: Tailwind group names (sidebar-wrapper, pane-card) survive builds. */
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
+html[data-wg-enabled="true"] [class*="bg-surface-base"],
+html[data-wg-enabled="true"] [data-wg-glass="viewport"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* TARGET: Hydration-injected full-width opaque shells (lab()/rgb fills).
+   STABLE: data-wg-glass applied by the content script surface guard. */
+html[data-wg-enabled="true"] [data-wg-glass="shell"] {
+  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.88)) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12);
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12);
+}
+
+/* TARGET: Primary chat column card (opaque #191919 layer over rain).
+   STABLE: group/pane-card utility hook. */
+html[data-wg-enabled="true"] [class*="pane-card"],
+html[data-wg-enabled="true"] [data-wg-glass="panel"] {
+  background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * 0.92)) !important;
+  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+}
+
+/* TARGET: Central content landmark (grok uses div role=main).
+   STABLE: role=main is a landmark. */
+html[data-wg-enabled="true"] [role="main"],
+html[data-wg-enabled="true"] div[role="main"] {
+  background: transparent !important;
 }
 
 /* --- Rainy-glass background layer --- */
@@ -176,4 +220,26 @@ html[data-wg-enabled="true"] article p,
 html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] p,
 html[data-wg-enabled="true"] [data-wg-hook="message-user"] p {
   color: #ececec !important;
+}
+
+/* TARGET: New-chat hero heading and sidebar chrome text.
+   STABLE: role=main landmark and nav descendants. */
+html[data-wg-enabled="true"] [role="main"] h1,
+html[data-wg-enabled="true"] [role="main"] h2,
+html[data-wg-enabled="true"] [class*="pane-card"] h1,
+html[data-wg-enabled="true"] nav a,
+html[data-wg-enabled="true"] nav button,
+html[data-wg-enabled="true"] aside a,
+html[data-wg-enabled="true"] aside button {
+  color: #ececec !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* TARGET: Composer on live grok (ProseMirror role=textbox).
+   STABLE: role=textbox with Message Grok label. */
+html[data-wg-enabled="true"] [role="textbox"][aria-label*="Message" i],
+html[data-wg-enabled="true"] .tiptap.ProseMirror {
+  color: #f0f0f0 !important;
+  background: transparent !important;
+  caret-color: #ffffff;
 }
