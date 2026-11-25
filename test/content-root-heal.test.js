@@ -13,8 +13,20 @@ const settingsSource = fs.readFileSync(path.join(root, "src", "settings.js"), "u
 function runScripts(contextExtras = {}) {
   const attrs = {};
   const props = {};
+  const classSet = new Set();
   const html = {
     attributes: attrs,
+    classList: {
+      add(n) {
+        classSet.add(n);
+      },
+      remove(n) {
+        classSet.delete(n);
+      },
+      contains(n) {
+        return classSet.has(n);
+      },
+    },
     style: {
       setProperty(name, value) {
         props[name] = value;
