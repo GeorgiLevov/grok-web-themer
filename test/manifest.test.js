@@ -33,8 +33,10 @@ function testNoRemoteCode() {
   assert.equal(manifest.background, undefined, "no background service worker");
   assert.ok(manifest.action?.default_popup, "action.default_popup required");
   assert.equal(manifest.action.default_popup, "popup/popup.html");
-  assert.equal(manifest.action.default_title, "Grok Web Themer");
-  assert.equal(manifest.name, "Grok Web Themer");
+  assert.equal(manifest.default_locale, "en");
+  assert.equal(manifest.action.default_title, "__MSG_extensionName__");
+  assert.equal(manifest.name, "__MSG_extensionName__");
+  assert.equal(manifest.description, "__MSG_extensionDescription__");
   for (const key of ["content_scripts", "web_accessible_resources"]) {
     const block = JSON.stringify(manifest[key]);
     assert.ok(

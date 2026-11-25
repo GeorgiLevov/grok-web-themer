@@ -3,38 +3,39 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Grok Web Themer</title>
+  <title data-i18n="extensionName"></title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <header class="wg-header">
-    <h1>Grok Web Themer</h1>
-    <p class="wg-sub">Theme for grok.com</p>
+    <h1 data-i18n="extensionName"></h1>
+    <p class="wg-sub" data-i18n="popupSubtitle"></p>
   </header>
 
   <div class="wg-row wg-toggle-row">
-    <span class="wg-label">Theme on</span>
+    <span class="wg-label" data-i18n="popupThemeOn"></span>
     <div class="wg-toggle-controls">
       <input type="checkbox" id="wg-enabled" checked aria-describedby="wg-enabled-val" />
-      <span class="wg-value" id="wg-enabled-val">on</span>
+      <span class="wg-value" id="wg-enabled-val" data-i18n="popupEnabledOn"></span>
     </div>
   </div>
 
   <label class="wg-row" for="wg-blur">
-    <span class="wg-label">Blur</span>
+    <span class="wg-label" data-i18n="popupBlur"></span>
     <input type="range" id="wg-blur" min="8" max="32" step="1" value="16" />
-    <span class="wg-value" id="wg-blur-val">16px</span>
+    <span class="wg-value" id="wg-blur-val"></span>
   </label>
 
   <label class="wg-row" for="wg-darkness">
-    <span class="wg-label">Darkness</span>
+    <span class="wg-label" data-i18n="popupDarkness"></span>
     <input type="range" id="wg-darkness" min="0" max="1" step="0.01" value="0" />
-    <span class="wg-value" id="wg-darkness-val">0</span>
+    <span class="wg-value" id="wg-darkness-val"></span>
   </label>
 
   <script src="../src/ext.js"></script>
   <script src="../src/settings.js"></script>
   <script src="../src/storage-migrate.js"></script>
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
