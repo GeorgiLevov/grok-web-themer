@@ -20,6 +20,8 @@ A reload paints the last Blur and Darkness on the first frame. The first load af
 
 The model picker and the Settings language list highlight the row under the pointer.
 
+The composer shows the dark glass from the first frame, before the text box loads.
+
 ## 0.2.4
 
 Avatar photo disks and bot marks keep their theme-off fill and color when the theme is on. The Primary Bot corner badge keeps its orange disk and white glyph. Working bot marks, which have no gaze mark, keep their color too. The empty status dot beside a Working mark keeps its fill, and the mark svg does not inherit the sidebar's light icon color.
