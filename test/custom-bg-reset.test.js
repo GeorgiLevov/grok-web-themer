@@ -135,6 +135,7 @@ function runContent({ local, message, scheme = "moz-extension:" }) {
   const props = {};
   const attrs = {};
   const listeners = [];
+  const layerNodes = [];
   const root = {
     style: {
       setProperty(name, value) {
@@ -156,9 +157,32 @@ function runContent({ local, message, scheme = "moz-extension:" }) {
     removeAttribute(name) {
       delete attrs[name];
     },
+    appendChild(el) {
+      el.parentNode = root;
+      layerNodes.push(el);
+    },
     classList: { add() {}, remove() {}, contains: () => false },
     className: "",
   };
+  function makeLayer() {
+    const elAttrs = {};
+    const el = {
+      parentNode: null,
+      style: { backgroundImage: "", backgroundSize: "", backgroundRepeat: "", backgroundPosition: "" },
+      setAttribute(name, value) {
+        elAttrs[name] = String(value);
+      },
+      getAttribute(name) {
+        return elAttrs[name] ?? null;
+      },
+      remove() {
+        el.parentNode = null;
+        const at = layerNodes.indexOf(el);
+        if (at >= 0) layerNodes.splice(at, 1);
+      },
+    };
+    return el;
+  }
   const context = {
     document: {
       documentElement: root,
@@ -166,7 +190,17 @@ function runContent({ local, message, scheme = "moz-extension:" }) {
         style: { setProperty() {}, removeProperty() {} },
         className: "",
       },
-      querySelectorAll: () => [],
+      createElement() {
+        return makeLayer();
+      },
+      querySelector(sel) {
+        if (sel !== "div[data-wg-bg-layer]") return null;
+        return layerNodes.find((el) => el.parentNode) || null;
+      },
+      querySelectorAll(sel) {
+        if (sel !== "div[data-wg-bg-layer]") return [];
+        return layerNodes.filter((el) => el.parentNode);
+      },
     },
     localStorage: { setItem() {}, getItem: () => null },
     console,
@@ -205,7 +239,7 @@ function runContent({ local, message, scheme = "moz-extension:" }) {
   vm.runInContext(settingsSource, context);
   vm.runInContext(guardSource, context);
   vm.runInContext(contentSource, context);
-  return { props, attrs, hooks: context.wgContentTestHooks, listeners };
+  return { props, attrs, hooks: context.wgContentTestHooks, listeners, document: context.document };
 }
 
 function testCssUsesSameLayer() {
@@ -248,7 +282,9 @@ async function testResetKeepsImageAndStillPaints() {
   });
   await drain();
   assert.equal(content.attrs["data-wg-bg"], "upload");
-  assert.match(content.props["--wg-bg-image"], /^url\("data:image\/png;base64,/);
+  assert.equal(content.props["--wg-bg-image"], undefined);
+  const layer = content.document.querySelector("div[data-wg-bg-layer]");
+  assert.match(layer.style.backgroundImage, /^url\("data:image\/png;base64,/);
   assert.match(content.props["--wg-texture"], /rain-texture\.webp/);
 }
 
@@ -299,13 +335,14 @@ async function testSliderChangeDoesNotRefetch() {
     },
   });
   await drain();
-  const image = content.props["--wg-bg-image"];
+  const layer = content.document.querySelector("div[data-wg-bg-layer]");
+  const image = layer.style.backgroundImage;
   const afterLoad = calls;
   content.listeners[0]({ wgBlur: { oldValue: 16, newValue: 8 } }, "sync");
   await drain();
   assert.equal(afterLoad, 1, "the first paint fetches the image once");
   assert.equal(calls, 1, "a slider change refetched the image (" + calls + ")");
-  assert.equal(content.props["--wg-bg-image"], image, "the painted image stays");
+  assert.equal(content.document.querySelector("div[data-wg-bg-layer]").style.backgroundImage, image, "the painted image stays");
 }
 
 async function testFirefoxPaintsDataUrl() {
@@ -318,10 +355,12 @@ async function testFirefoxPaintsDataUrl() {
     },
   });
   await drain();
+  const layer = content.document.querySelector("div[data-wg-bg-layer]");
+  assert.equal(content.props["--wg-bg-image"], undefined, "Firefox does not put the image in a CSS variable");
   assert.equal(
-    content.props["--wg-bg-image"],
+    layer.style.backgroundImage,
     `url("data:image/png;base64,${PNG_B64}")`,
-    "Firefox paints a data URL"
+    "Firefox paints a data URL on the layer element"
   );
 }
 
@@ -335,6 +374,7 @@ async function testChromiumPaintsBlob() {
     },
   });
   await drain();
+  assert.equal(content.document.querySelector("div[data-wg-bg-layer]"), null);
   assert.match(content.props["--wg-bg-image"], /^url\("blob:/, "Chromium paints a blob URL");
 }
 

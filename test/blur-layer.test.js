@@ -47,8 +47,11 @@ const BLUR_VAR = /var\(\s*--wg-blur(-num)?\b/;
 
 // 1. The rain layer: the rule that paints var(--wg-texture).
 const rainLayers = ALL.filter((r) => /background(-image)?\s*:[^;]*var\(\s*--wg-texture/.test(r.body));
+const uploadLayers = ALL.filter((r) => /\[data-wg-bg-layer\]/.test(r.selector));
+assert.equal(uploadLayers.length, 1, "Firefox upload layer rule missing");
+const blurLayers = rainLayers.concat(uploadLayers);
 assert.ok(rainLayers.length >= 1, "no rule paints var(--wg-texture)");
-for (const layer of rainLayers) {
+for (const layer of blurLayers) {
   const d = decls(layer.body);
   const filter = d.find((x) => x.prop === "filter");
   assert.ok(
@@ -68,10 +71,10 @@ for (const layer of rainLayers) {
 // 2. The blur variable feeds NOTHING except the rain layer filter/inset.
 const offenders = [];
 for (const r of ALL) {
-  const isRain = rainLayers.includes(r);
+  const isLayer = blurLayers.includes(r);
   for (const d of decls(r.body)) {
     if (!BLUR_VAR.test(d.value)) continue;
-    if (isRain && (d.prop === "filter" || d.prop === "inset")) continue;
+    if (isLayer && (d.prop === "filter" || d.prop === "inset")) continue;
     if (d.prop === "--wg-blur" || d.prop === "--wg-blur-num") continue; // token default
     offenders.push(`${r.file}: ${r.selector.slice(0, 70)} { ${d.prop}: ${d.value.slice(0, 60)} }`);
   }

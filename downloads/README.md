@@ -2,8 +2,8 @@
 
 Version 0.2.5
 
-- grok-web-themer-firefox.zip sha256 d30380fae8673cee15c61b6b90a0e26191a00215420c16f559bdcf2804f2475d
-- grok-web-themer-chromium.zip sha256 239376792a5dc98d3c6e9cd30122af04edea3334602933a1d9f651e0ba34e638
+- grok-web-themer-firefox.zip sha256 bd8da41e7838ef1a36e588a40e315b03f221290444e893fad5f6d6008d284188
+- grok-web-themer-chromium.zip sha256 caebf2a73e445dbaa6e20f458488ab39a25d52c43df25955f0dfa7751c32d96d
 
 ## Install
 

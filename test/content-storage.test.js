@@ -77,7 +77,11 @@ function runContentScript(contextExtras) {
   const doc = makeDocumentElement();
   const listeners = [];
   const context = {
-    document: { documentElement: doc.root },
+    document: {
+      documentElement: doc.root,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    },
     localStorage: doc.localStorage,
     console,
     ...contextExtras,

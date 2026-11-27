@@ -110,6 +110,29 @@ html[data-wg-enabled="true"][data-wg-bg="upload"]::after {
   transform: none;
 }
 
+/* Firefox paints the upload on its own element. ::after keeps only the darkness gradient. */
+html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"]::after {
+  background-image: linear-gradient(
+    rgba(0, 0, 0, var(--wg-rain-overlay, 0)),
+    rgba(0, 0, 0, var(--wg-rain-overlay, 0))
+  );
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: none;
+}
+
+html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[data-wg-bg-layer] {
+  position: fixed !important;
+  inset: calc(-2 * var(--wg-blur, 0px)) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  filter: blur(var(--wg-blur, 0px)) !important;
+  background-size: var(--wg-bg-size, cover);
+  background-position: var(--wg-bg-position, center);
+  background-repeat: var(--wg-bg-repeat, no-repeat);
+}
+
 /* TARGET: App shell above rain (stacking context on body).
    STABLE: role=application is a common top-level app landmark. */
 html[data-wg-enabled="true"] [role="application"],

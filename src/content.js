@@ -47,11 +47,27 @@
   }
 
   let paintedRev = null;
+  let paintedImage = null;
+  let layerMeta = { bgMode: "cover", bgTile: 32 };
+
+  function findBgLayer() {
+    return document.querySelector("div[data-wg-bg-layer]");
+  }
+
+  function clearBgLayer() {
+    const nodes = document.querySelectorAll("div[data-wg-bg-layer]");
+    for (let i = 0; i < nodes.length; i += 1) {
+      nodes[i].remove();
+    }
+  }
 
   function clearCustomLayer() {
     revokeBgObjectUrl();
     paintedRev = null;
+    paintedImage = null;
     ROOT.removeAttribute("data-wg-bg");
+    ROOT.removeAttribute("data-wg-bg-host");
+    clearBgLayer();
     ROOT.style.removeProperty("--wg-bg-image");
     ROOT.style.removeProperty("--wg-bg-size");
     ROOT.style.removeProperty("--wg-bg-repeat");
@@ -74,11 +90,55 @@
     );
   }
 
+  function applyLayerBox(el, meta) {
+    if (!el) return;
+    if (meta && meta.bgMode === "repeat") {
+      const tile = Math.min(1024, Math.max(32, Math.round(Number(meta.bgTile) || 32)));
+      el.style.backgroundSize = `${tile}px auto`;
+      el.style.backgroundRepeat = "repeat";
+      el.style.backgroundPosition = "0 0";
+    } else {
+      el.style.backgroundSize = "cover";
+      el.style.backgroundRepeat = "no-repeat";
+      el.style.backgroundPosition = "center";
+    }
+  }
+
+  function ensureBgLayer(meta) {
+    const nodes = document.querySelectorAll("div[data-wg-bg-layer]");
+    for (let i = 1; i < nodes.length; i += 1) nodes[i].remove();
+    let el = nodes[0];
+    if (!el) {
+      el = document.createElement("div");
+      el.setAttribute("data-wg-bg-layer", "");
+      el.setAttribute("aria-hidden", "true");
+      ROOT.appendChild(el);
+    }
+    applyLayerBox(el, meta);
+    return el;
+  }
+
   function customLayerPainted() {
     if (isGecko()) {
-      return ROOT.style.getPropertyValue("--wg-bg-image").startsWith('url("data:');
+      const el = findBgLayer();
+      if (!el || !paintedImage) return false;
+      return (
+        el.getAttribute("data-wg-bg-rev") === String(paintedRev) &&
+        el.style.backgroundImage === paintedImage
+      );
     }
     return Boolean(bgObjectUrl);
+  }
+
+  function healBgLayer() {
+    if (!isGecko() || ROOT.getAttribute("data-wg-bg") !== "upload" || !paintedImage) return;
+    const el = findBgLayer();
+    if (el && el.getAttribute("data-wg-bg-rev") === String(paintedRev) && el.style.backgroundImage === paintedImage) {
+      return;
+    }
+    const node = ensureBgLayer(layerMeta);
+    node.style.backgroundImage = paintedImage;
+    node.setAttribute("data-wg-bg-rev", String(paintedRev));
   }
 
   function paintCustom(meta, payload) {
@@ -87,11 +147,19 @@
       return;
     }
     revokeBgObjectUrl();
+    layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
     ROOT.setAttribute("data-wg-bg", "upload");
     if (isGecko()) {
       const mime = payload.mime || "application/octet-stream";
-      ROOT.style.setProperty("--wg-bg-image", `url("data:${mime};base64,${payload.base64}")`);
+      ROOT.style.removeProperty("--wg-bg-image");
+      ROOT.setAttribute("data-wg-bg-host", "gecko");
+      paintedImage = `url("data:${mime};base64,${payload.base64}")`;
+      const el = ensureBgLayer(meta);
+      el.style.backgroundImage = paintedImage;
+      el.setAttribute("data-wg-bg-rev", String(meta.bgRev));
     } else {
+      ROOT.removeAttribute("data-wg-bg-host");
+      clearBgLayer();
       const bytes = bytesFromBase64(payload.base64);
       const blob = new Blob([bytes], { type: payload.mime || "application/octet-stream" });
       bgObjectUrl = URL.createObjectURL(blob);
@@ -149,7 +217,9 @@
           return null;
         }
         if (meta.bgRev === paintedRev && customLayerPainted()) {
+          layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
           placeCustom(meta);
+          if (isGecko()) applyLayerBox(findBgLayer(), meta);
           return null;
         }
         return fetchCustomPayload().then((payload) => paintCustom(meta, payload));
@@ -244,13 +314,17 @@
     if (rootHealObserver || typeof MutationObserver !== "function") {
       return;
     }
-    rootHealObserver = new MutationObserver(() => {
+    rootHealObserver = new MutationObserver((records) => {
       if (!rootHealing) {
         ensureRootState();
+      }
+      if (records.some((record) => record.type === "childList")) {
+        healBgLayer();
       }
     });
     rootHealObserver.observe(ROOT, {
       attributes: true,
+      childList: true,
       attributeFilter: ["class", "style", "data-wg-enabled"],
     });
     if (document.body) {

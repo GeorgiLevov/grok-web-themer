@@ -222,12 +222,19 @@ try {
     if (!String(next.frame.url).includes("127.0.0.1")) continue;
     layer = await evalIn(
       next.frame.consoleActor,
-      `document.documentElement.style.getPropertyValue("--wg-bg-image") || ""`
+      `(() => {
+        const node = document.querySelector("div[data-wg-bg-layer]");
+        const image = node ? node.style.backgroundImage : "";
+        const html = document.documentElement.getAttribute("style") || "";
+        return JSON.stringify({ image, htmlHasData: html.includes("base64") });
+      })()`
     );
   }
-  console.log("firefox content layer", layer.slice(0, 80));
-  assert.match(layer, /^url\("data:image\/png;base64,/);
-  assert.ok(layer.includes(PNG_B64), "content script paints the stored PNG");
+  const painted = JSON.parse(layer || "{}");
+  console.log("firefox content layer", String(painted.image || "").slice(0, 80));
+  assert.match(painted.image || "", /^url\("data:image\/png;base64,/);
+  assert.ok((painted.image || "").includes(PNG_B64), "content script paints the stored PNG");
+  assert.equal(painted.htmlHasData, false, "the data URL is not in the html style");
   console.log("firefox-background.test.mjs: pass");
 } finally {
   if (client) client.disconnect();
