@@ -14,6 +14,8 @@ Firefox loads the upload helper before the background script, so an image upload
 
 Remove image stays hidden until an image is stored. A later slider edit is not replaced by an older storage read.
 
+Sidebar rows use a solid hover and focus fill so the row stands out from the row at rest. The active row keeps its own fill. The New chat pill is unchanged.
+
 ## 0.2.4
 
 Avatar photo disks and bot marks keep their theme-off fill and color when the theme is on. The Primary Bot corner badge keeps its orange disk and white glyph. Working bot marks, which have no gaze mark, keep their color too. The empty status dot beside a Working mark keeps its fill, and the mark svg does not inherit the sidebar's light icon color.

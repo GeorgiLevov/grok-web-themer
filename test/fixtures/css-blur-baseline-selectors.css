@@ -744,8 +744,11 @@ html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-labe
   background-image: none !important;
   color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a, [role="button"]):is(:hover, :focus-visible, [aria-current="page"], [data-active]) {
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a, [role="button"]):is([aria-current="page"], [data-active]) {
   background-color: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a, [role="button"]):is(:hover, :focus-visible) {
+  background-color: #66717d !important;
 }
 /* New chat = first sidebar button with a keyboard shortcut. Give it a visible glass pill. */
 html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) button[aria-keyshortcuts]:has([data-sidebar-item-label]) {
