@@ -812,7 +812,7 @@ html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrus
   background-color: transparent !important;
   background-image: none !important;
 }
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has([role="menu"]:not([aria-label="Model"])) {
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has([role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"])) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   background-image: none !important;
   backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
@@ -821,19 +821,53 @@ html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-p
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
 }
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header) {
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   background-image: none !important;
   color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button, span, p) {
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button, span, p) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   background-color: transparent !important;
   background-image: none !important;
 }
 /* /wg-opaque-glass */
+
+/* --- Settings dialog fixed glass --- */
+/* TARGET: Settings dialog root, its content shell, and the nav column.
+   STABLE: role=dialog with data-open, nav inside it, data-settings-shell and data-settings-scroll-viewport.
+   Blur is fixed. The user --wg-blur var stays on the composer and the sidebar.
+   OneTrust is excluded. */
+/* wg-settings-glass */
+html[data-wg-enabled="true"] [role="dialog"][data-open]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-wg-enabled="true"] [role="dialog"][data-open]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(nav, section, [role="region"], [data-settings-shell], [data-settings-scroll-viewport]) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+}
+/* /wg-settings-glass */
+
+/* --- Account menu fixed glass --- */
+/* TARGET: Base UI account menu popups and the positioner that wraps them.
+   STABLE: role=menu with data-open, or a direct wrapper around that menu.
+   The conversation title menu and the model menu keep their own rules. OneTrust is excluded. */
+/* wg-profile-glass */
+html[data-wg-enabled="true"] [role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-wg-enabled="true"] [role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header),
+html[data-wg-enabled="true"] div:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"])) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+}
+/* /wg-profile-glass */
 
 /* --- Chat title trigger --- */
 /* TARGET: The near-white conversation title pill and the menu it opens.
