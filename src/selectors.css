@@ -835,6 +835,18 @@ html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#one
   outline: 2px solid #f5f6f8 !important;
   outline-offset: 2px !important;
 }
+/* The content title is a nav[aria-label] inside header. The sidebar nav rule
+   (border 1px solid) was drawing that box. Clear it. Focus stays on :focus-visible buttons. */
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) header,
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) header :is(nav, h1, h2, h3, ol, li) {
+  border-style: none !important;
+  outline-style: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"] {
   background-color: #787e8a !important;
   color: #f5f6f8 !important;
@@ -847,57 +859,29 @@ html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#one
 }
 /* /wg-settings-glass */
 
-/* --- Account menu fixed glass --- */
-/* TARGET: The account menu only, and the positioner that wraps it.
-   STABLE: role=menu whose aria-label starts with "Account menu".
-   Ring and radius are on the menu root. OneTrust is excluded. */
-/* wg-profile-menu: aria-label starts with Account menu */
-/* wg-profile-glass */
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-label^="Account menu"]),
-html[data-wg-enabled="true"] div:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-label^="Account menu"]) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  backdrop-filter: blur(24px) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
-  color: #f5f6f8 !important;
-}
-html[data-wg-enabled="true"] [role="menu"][aria-label^="Account menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  backdrop-filter: blur(24px) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
-  color: #f5f6f8 !important;
-  border-radius: 12px !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
-}
-html[data-wg-enabled="true"] [role="menu"][aria-label^="Account menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
-  box-shadow: none !important;
-}
-html[data-wg-enabled="true"] [role="menu"][aria-label^="Account menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]),
-html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]),
-html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]) {
+/* wg-title-item */
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]) {
   background-color: transparent !important;
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] [role="menu"][aria-label^="Account menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]),
-html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]),
-html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]) {
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]) {
   background-color: #636e7a !important;
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] [role="menu"][aria-label^="Account menu"] button:focus-visible,
-html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"] button:focus-visible,
-html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]) button:focus-visible {
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"] button:focus-visible {
   outline: 2px solid #f5f6f8 !important;
   outline-offset: 2px !important;
 }
-/* /wg-profile-glass */
+/* /wg-title-item */
 
-/* wg-actions-menu */
-/* TARGET: The conversation actions menu opened from the top-right "..." button.
+/* all base-ui menus */
+/* TARGET: Base UI menus whose name comes from aria-labelledby, including the account menu,
+   the conversation actions menu, sidebar row menus, and the composer "+" menu.
    STABLE: role=menu with aria-labelledby and no aria-label.
-   The model menu has aria-label=Model. The conversation-title-menu has its test id.
-   Both stay off this rule. OneTrust is excluded. */
+   Excluded: the Model picker (aria-label=Model), OneTrust, and conversation-title-menu. */
+/* wg-actions-menu */
 html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"])) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   backdrop-filter: blur(24px) saturate(1.25) !important;
@@ -916,6 +900,20 @@ html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):no
 html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
   box-shadow: none !important;
 }
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]) {
+  background-color: transparent !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]) button:focus-visible {
+  outline: 2px solid #f5f6f8 !important;
+  outline-offset: 2px !important;
+}
 /* /wg-actions-menu */
 
 /* --- Chat title trigger --- */
@@ -925,7 +923,9 @@ html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):no
    The ring is two bands: white against dark rain, near-black against bright droplets.
    No backdrop-filter on the trigger. The header and the conversation-title node stay transparent. */
 /* wg-title-trigger */
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] {
+/* Grok utilities use :not(#\#) three times (three IDs). Match that or their
+   background, rim, and hover gradient win over this rule. */
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:not(#\#):not(#\#):not(#\#) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   background-image: none !important;
   color: #f5f6f8 !important;
@@ -933,17 +933,18 @@ html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] {
   border-radius: 999px !important;
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #080a0e !important;
 }
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]) {
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]):not(#\#):not(#\#):not(#\#) {
   background-color: #e4e9f2 !important;
+  background-image: none !important;
   color: #12141a !important;
   -webkit-text-fill-color: #12141a !important;
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #080a0e !important;
 }
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] :is(span, [data-sidebar-item-label]) {
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:not(#\#):not(#\#):not(#\#) :is(span, [data-sidebar-item-label]) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]) :is(span, [data-sidebar-item-label]) {
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]):not(#\#):not(#\#):not(#\#) :is(span, [data-sidebar-item-label]) {
   color: #12141a !important;
   -webkit-text-fill-color: #12141a !important;
 }
