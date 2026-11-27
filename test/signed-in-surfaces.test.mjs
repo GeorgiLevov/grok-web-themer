@@ -15,6 +15,7 @@ const TITLE = path.join(FIX, "chat-title-redacted.html");
 const TITLE_MENU = path.join(FIX, "conversation-title-menu-synthetic.html");
 const MENU = path.join(FIX, "model-menu-redacted.html");
 const SETTINGS = path.join(FIX, "settings-dialog-synthetic.html");
+const SETTINGS_CAPTURE = path.join(FIX, "settings-redacted.html");
 const PROFILE = path.join(FIX, "profile-menu-synthetic.html");
 
 process.env.EXT_DIR = ROOT;
@@ -31,6 +32,9 @@ const MARK_START = "/* wg-opaque-glass */";
 const MARK_END = "/* /wg-opaque-glass */";
 const TRIGGER_START = "/* wg-title-trigger */";
 const TRIGGER_END = "/* /wg-title-trigger */";
+const SETTINGS_START = "/* wg-settings-glass */";
+const SETTINGS_END = "/* /wg-settings-glass */";
+const PROFILE_SEL = '[role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"])';
 const TRIGGER = 'button[data-testid="conversation-title-trigger"]';
 
 function alphaOf(color) {
@@ -148,6 +152,8 @@ async function testProfileMenu() {
   const menu = await bgOf(page, '[role="menu"][aria-label="Account"]');
   assert.ok(alphaOf(wrap) >= 0.92, `popper alpha ${wrap}`);
   assert.ok(alphaOf(menu) >= 0.92, `menu alpha ${menu}`);
+  const menuBlur = await page.locator('[role="menu"][aria-label="Account"]').evaluate((el) => getComputedStyle(el).backdropFilter);
+  assert.ok(blurPx(menuBlur) >= 24, `profile blur ${menuBlur}`);
   const empty = await page.locator("#menu-empty").boundingBox();
   const shown = await edgeEnergy(await page.screenshot({ clip: empty }));
   await page.evaluate(() => {
@@ -160,15 +166,79 @@ async function testProfileMenu() {
   assert.ok(contrast.ratio >= 4.5, `profile contrast ${contrast.ratio.toFixed(2)}`);
   console.log(`profile-menu contrast ${contrast.ratio.toFixed(2)}:1 bg rgb(${contrast.bg.join(",")})`);
 
-  await page.evaluate(({ start, end }) => {
-    for (const el of document.querySelectorAll("style[data-wg-ext]")) {
-      const i = el.textContent.indexOf(start);
-      const j = el.textContent.indexOf(end);
-      if (i >= 0 && j > i) el.textContent = el.textContent.slice(0, i) + el.textContent.slice(j + end.length);
-    }
-  }, { start: MARK_START, end: MARK_END });
+  await stripMarker(page, MARK_START, MARK_END);
+  await stripMarker(page, "/* wg-profile-glass */", "/* /wg-profile-glass */");
   const stripped = await bgOf(page, '[role="menu"][aria-label="Account"]');
   assert.ok(alphaOf(stripped) < 0.92, `removing the fix must drop menu alpha, got ${stripped}`);
+  await browser.close();
+}
+
+function blurPx(filter) {
+  const m = String(filter).match(/blur\(([0-9.]+)px\)/);
+  return m ? Number(m[1]) : 0;
+}
+
+async function testSettingsCapture() {
+  const { browser, page } = await withTheme(SETTINGS_CAPTURE);
+  await page.evaluate(() => {
+    const bleed = document.createElement("div");
+    bleed.id = "bleed";
+    bleed.textContent = "CHAT TEXT ".repeat(120);
+    bleed.style.cssText = "position:fixed;inset:0;z-index:0;background:#fff;color:#111;font:700 42px/1.05 sans-serif;padding:16px";
+    document.body.prepend(bleed);
+    const dialog = document.querySelector('[role="dialog"][data-open]');
+    dialog.style.position = "relative";
+    dialog.style.zIndex = "2";
+  });
+  const surfaces = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"][data-open]');
+    const nav = [...dialog.querySelectorAll("nav")].sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+    const panel = dialog.querySelector("[data-settings-scroll-viewport]");
+    const read = (el) => {
+      const c = getComputedStyle(el);
+      return { bg: c.backgroundColor, bf: c.backdropFilter };
+    };
+    return { root: read(dialog), nav: read(nav), panel: read(panel) };
+  });
+  for (const [name, row] of Object.entries(surfaces)) {
+    assert.ok(alphaOf(row.bg) >= 0.92, `${name} alpha ${row.bg}`);
+    assert.ok(blurPx(row.bf) >= 24, `${name} blur ${row.bf}`);
+    assert.ok(!String(row.bf).includes("var("), `${name} still uses the blur var`);
+  }
+  await page.locator('[role="dialog"] h1').evaluate((el) => el.scrollIntoView({ block: "center", inline: "center" }));
+  const contrast = await contrastAgainstSurface(page, '[role="dialog"] h1', '[role="dialog"] h1');
+  assert.ok(contrast.ratio >= 4.5, `settings label contrast ${contrast.ratio.toFixed(2)}`);
+  console.log(`settings-capture contrast ${contrast.ratio.toFixed(2)}:1 bg rgb(${contrast.bg.join(",")})`);
+
+  const crop = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"][data-open]');
+    const candidates = [...dialog.querySelectorAll("div, nav, section")];
+    for (const el of candidates) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 80 || r.height < 36) continue;
+      if (r.x < 0 || r.y < 0 || r.y > innerHeight - 40 || r.x > innerWidth - 90) continue;
+      if ((el.innerText || "").trim()) continue;
+      return {
+        x: Math.max(0, r.x + 8),
+        y: Math.max(0, r.y + 8),
+        width: Math.min(72, r.width - 16, innerWidth - r.x - 8),
+        height: Math.min(28, r.height - 16, innerHeight - r.y - 8),
+      };
+    }
+    const nav = [...dialog.querySelectorAll("nav")].sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+    const r = nav.getBoundingClientRect();
+    return { x: Math.max(0, r.right - 18), y: Math.max(0, r.y + 24), width: 12, height: 20 };
+  });
+  const shown = await edgeEnergy(await page.screenshot({ clip: crop }));
+  await page.evaluate(() => { document.getElementById("bleed").style.color = "#fff"; });
+  const hidden = await edgeEnergy(await page.screenshot({ clip: crop }));
+  console.log(`settings edge energy with chat text ${shown.toFixed(2)} empty behind ${hidden.toFixed(2)}`);
+  assert.ok(shown < 8, `settings bleed energy ${shown.toFixed(2)}`);
+  assert.ok(shown < hidden * 1.35 + 2, `settings text still bleeds ${shown.toFixed(2)} vs ${hidden.toFixed(2)}`);
+
+  await stripMarker(page, SETTINGS_START, SETTINGS_END);
+  const dropped = await page.evaluate(() => getComputedStyle(document.querySelector('[role="dialog"][data-open]')).backdropFilter);
+  assert.ok(blurPx(dropped) < 1, `removing the settings fix must drop the fixed blur, got ${dropped}`);
   await browser.close();
 }
 
@@ -258,6 +328,12 @@ async function testConversationTitleMenu() {
   const menu = await bgOf(page, '[role="menu"][data-testid="conversation-title-menu"]');
   assert.ok(alphaOf(menu) >= 0.92, `title menu alpha ${menu}`);
   assert.match(menu, /rgba?\(\s*18,\s*20,\s*26/);
+  const titleState = await page.locator('[data-testid="conversation-title-menu"]').evaluate((el, sel) => ({
+    matches: el.matches(sel),
+    bf: getComputedStyle(el).backdropFilter,
+  }), PROFILE_SEL);
+  assert.equal(titleState.matches, false, "profile rule must not match the title menu");
+  assert.ok(blurPx(titleState.bf) < 1, `title menu blur changed by the profile rule: ${titleState.bf}`);
   const empty = await page.locator("#menu-empty").boundingBox();
   const shown = await edgeEnergy(await page.screenshot({ clip: empty }));
   await page.evaluate(() => { document.getElementById("behind").style.color = "#fff"; });
@@ -277,7 +353,7 @@ async function testCookieDialogNotRestyled() {
   await injectExtension(page);
   await setTheme(page, { enabled: false });
   const off = await page.evaluate(() => {
-    const pick = (el) => el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color } : null;
+    const pick = (el) => el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, bf: getComputedStyle(el).backdropFilter } : null;
     return {
       pc: pick(document.querySelector("#onetrust-pc-sdk")),
       consent: pick(document.querySelector("#onetrust-consent-sdk")),
@@ -286,7 +362,7 @@ async function testCookieDialogNotRestyled() {
   });
   await setTheme(page, { blur: 0, dark: 0 });
   const on = await page.evaluate((sels) => {
-    const pick = (el) => el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color } : null;
+    const pick = (el) => el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, bf: getComputedStyle(el).backdropFilter } : null;
     const dialog = document.querySelector('#onetrust-pc-sdk [role="dialog"], #onetrust-consent-sdk [role="dialog"]');
     return {
       pc: pick(document.querySelector("#onetrust-pc-sdk")),
@@ -314,10 +390,13 @@ async function testModelMenuUnchanged() {
   });
   assert.equal(popper, false);
   assert.match(menu, /rgba?\(\s*16,\s*18,\s*24,\s*0\.8\)/, `model menu changed: ${menu}`);
+  const modelBlur = await page.locator('[role="menu"][aria-label="Model"]').evaluate((el) => getComputedStyle(el).backdropFilter);
+  assert.ok(blurPx(modelBlur) < 1, `model menu blur changed: ${modelBlur}`);
   await browser.close();
 }
 
 await testSettingsDialog();
+await testSettingsCapture();
 await testProfileMenu();
 await testChatTitleTrigger();
 await testConversationTitleMenu();
