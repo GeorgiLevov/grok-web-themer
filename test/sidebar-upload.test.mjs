@@ -87,6 +87,7 @@ try {
     chromium: { sidebarStd: +crSide.toFixed(1), mainStd: +crMain.toFixed(1) },
     firefox: { sidebarStd: +ffSide.toFixed(1), mainStd: +ffMain.toFixed(1) },
   }));
+  assert.equal(rainBg, "rgba(16, 18, 24, 0.145)", "sidebar glass alpha");
   assert.equal(chromiumBg, rainBg, `Chromium sidebar with an upload ${chromiumBg} must match the rain glass ${rainBg}`);
   assert.ok(crMain > 60, `Chromium upload must paint in the main area (std ${crMain})`);
   assert.ok(crSide >= 0.75 * crMain, `Chromium upload must show through the sidebar: std ${crSide.toFixed(1)} vs main ${crMain.toFixed(1)}`);

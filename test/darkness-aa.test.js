@@ -1,7 +1,7 @@
 "use strict";
 
-// Item 9: text contrast at the new darkness steps. Sidebar glass stays 0.08.
-// A white upload at the new 0.00 is measured. No extra sidebar tint is added.
+// Sidebar text must clear 4.5:1 at every darkness step, and 4.6:1 on a white
+// upload at darkness 0. The alpha is the sidebar glass rule.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -21,6 +21,12 @@ function loadSettings() {
 }
 
 const settings = loadSettings();
+const alphaMatch = css.match(
+  /html\[data-wg-enabled="true"\] :is\(\s*nav,\s*aside,[\s\S]*?background-color:\s*rgba\(16,\s*18,\s*24,\s*([0-9.]+)\)/
+);
+assert.ok(alphaMatch, "sidebar glass alpha");
+const SIDEBAR_ALPHA = Number(alphaMatch[1]);
+assert.ok(SIDEBAR_ALPHA <= 0.2, "sidebar alpha cap is 0.20, got " + SIDEBAR_ALPHA);
 const TEXT = [245, 246, 248];
 const GLASS = [16, 18, 24];
 const STEPS = [0, 0.25, 0.5, 0.75, 1];
@@ -61,7 +67,7 @@ for (const [name, image] of Object.entries(IMAGES)) {
   report[name] = {};
   for (const step of STEPS) {
     const base = underlay(image, step);
-    const sidebar = over(GLASS, 0.08, base);
+    const sidebar = over(GLASS, SIDEBAR_ALPHA, base);
     const card = over(GLASS, name === "rain" ? 0.42 : 0.92, base);
     const sidebarRatio = ratio(TEXT, sidebar);
     const cardRatio = ratio(TEXT, card);
@@ -70,8 +76,9 @@ for (const [name, image] of Object.entries(IMAGES)) {
       card: +cardRatio.toFixed(2),
     };
     lowest = Math.min(lowest, cardRatio);
-    if (!(name === "white" && step === 0)) {
-      assert.ok(sidebarRatio >= 4.5, `${name} sidebar text at ${step} is ${sidebarRatio.toFixed(2)}`);
+    assert.ok(sidebarRatio >= 4.5, `${name} sidebar text at ${step} is ${sidebarRatio.toFixed(2)}`);
+    if (name === "white" && step === 0) {
+      assert.ok(sidebarRatio >= 4.6, `white upload at 0.00 is ${sidebarRatio.toFixed(2)}`);
     }
     assert.ok(cardRatio >= 3, `${name} card text at ${step} is ${cardRatio.toFixed(2)}`);
     assert.ok(cardRatio >= 4.5, `${name} card text at ${step} is ${cardRatio.toFixed(2)}`);
@@ -82,14 +89,5 @@ const sidebarWhite = report.white[0].sidebar;
 const uploadRule = css.slice(css.indexOf("data-wg-bg=\"upload\"] :is"));
 assert.equal(uploadRule.includes("\n  aside,"), false, "sidebar must not gain a tint");
 assert.equal(uploadRule.includes("[data-wg-hook=\"sidebar\"]"), false);
-console.log("darkness-aa", JSON.stringify({ sidebarWhiteAt0: sidebarWhite, lowestCard: +lowest.toFixed(2), report }));
-if (sidebarWhite < 4.5) {
-  console.log(
-    "SIDEBAR_WHITE_BELOW_AA",
-    sidebarWhite,
-    "at new darkness 0.00 on a white upload. No sidebar tint added."
-  );
-} else {
-  assert.ok(sidebarWhite >= 4.5);
-}
+console.log("darkness-aa", JSON.stringify({ alpha: SIDEBAR_ALPHA, sidebarWhiteAt0: sidebarWhite, lowestCard: +lowest.toFixed(2), report }));
 console.log("darkness-aa.test.js: pass");

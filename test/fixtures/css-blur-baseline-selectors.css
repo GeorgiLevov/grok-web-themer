@@ -545,7 +545,7 @@ html[data-wg-enabled="true"] :is(
   [class*="sidebar"]:not([class*="sidebar-wrapper"]),
   [role="listbox"]
 ) {
-  background-color: rgba(16, 18, 24, 0.08) !important;
+  background-color: rgba(16, 18, 24, 0.145) !important;
   background-image: none !important;
   /* Inset ring, not a border: a 1px border on a collapsed aside is a 2px flex item. */
   border-style: none;

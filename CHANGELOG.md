@@ -22,7 +22,7 @@ The model picker and the Settings language list highlight the row under the poin
 
 The composer shows the dark glass from the first frame, before the text box loads.
 
-With an uploaded image, the sidebar uses the same glass as it does over the rain, so the image shows through it. The message cards and the composer keep their dark tint.
+With an uploaded image, the sidebar uses the same glass as it does over the rain, so the image shows through it. That glass is a little darker so the sidebar text stays readable on a white image. The message cards and the composer keep their dark tint.
 
 Background controls are in the popup. Open Background, choose an image, then Cover or Repeat. Tile size appears only for Repeat. Remove image appears only while an image is stored. There is no separate options page.
 
