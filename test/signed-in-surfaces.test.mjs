@@ -39,7 +39,7 @@ const TRIGGER_END = "/* /wg-title-trigger */";
 const SETTINGS_START = "/* wg-settings-glass */";
 const SETTINGS_END = "/* /wg-settings-glass */";
 const PROFILE_SEL = '[role="menu"][aria-label="Account"][data-open]';
-const TAB_FILL = "rgb(90, 100, 120)";
+const TAB_FILL = "rgb(99, 110, 122)";
 const HOVER_FILL = "rgb(100, 110, 130)";
 const OFF_TRACK = "rgb(120, 126, 138)";
 const ON_TRACK = "rgb(236, 242, 236)";
@@ -397,6 +397,13 @@ async function testConversationTitleMenu() {
     matches: el.matches(sel),
     bf: getComputedStyle(el).backdropFilter,
   }), PROFILE_SEL);
+  const titleRest = await bgOf(page, '[role="menuitem"]');
+  assert.ok(alphaOf(titleRest) === 0, `title menu rest fill ${titleRest}`);
+  await page.locator('[role="menuitem"]').nth(1).evaluate((el) => el.setAttribute("data-highlighted", ""));
+  const titleHot = await bgOf(page, '[role="menuitem"][data-highlighted]');
+  assert.notEqual(titleHot, menu);
+  const titleHotContrast = await contrastAgainstSurface(page, '[role="menuitem"][data-highlighted]', '[role="menuitem"][data-highlighted]');
+  assert.ok(titleHotContrast.ratio >= 4.5, `title menu highlight contrast ${titleHotContrast.ratio.toFixed(2)}`);
   assert.equal(titleState.matches, false, "profile rule must not match the title menu");
   assert.ok(blurPx(titleState.bf) < 1, `title menu blur changed by the profile rule: ${titleState.bf}`);
   const titleChrome = await page.locator("#menu-empty").evaluate((el) => {
@@ -501,7 +508,7 @@ async function testSettingsControlsKeepFill() {
   assert.equal(on.thumbOn.bg, THUMB_FILL);
   assert.equal(on.thumbOff.bg, THUMB_FILL);
   assert.equal(on.shot.image, off.shot.image);
-  assert.match(on.shot.image, /rain-texture/);
+  assert.match(on.shot.image, /svg/);
   const triggerCss = fs.readFileSync(path.join(ROOT, "src", "selectors.css"), "utf8");
   const block = triggerCss.slice(triggerCss.indexOf(TRIGGER_START), triggerCss.indexOf(TRIGGER_END));
   assert.doesNotMatch(block, /padding|margin|display|position|width|height|backdrop-filter/);
@@ -567,9 +574,10 @@ async function assertNoDescendantRings(page, rootSel) {
   const hits = await page.locator(rootSel).evaluate((root) => {
     const out = [];
     for (const el of root.querySelectorAll("*")) {
+      if (el.closest("[role='switch']")) continue;
       const c = getComputedStyle(el);
-      if (c.boxShadow !== "none" || c.outlineStyle !== "none") {
-        out.push(`${el.tagName}#${el.id}.${el.getAttribute("role") || ""} shadow=${c.boxShadow} outline=${c.outlineStyle}`);
+      if (c.boxShadow !== "none") {
+        out.push(`${el.tagName}#${el.id}.${el.getAttribute("role") || ""} shadow=${c.boxShadow}`);
       }
     }
     return out.slice(0, 6);
@@ -595,13 +603,62 @@ async function testSwitchActiveTabAndRings() {
   for (const sel of ['[aria-current="true"]', '[aria-selected="true"]', '[data-active="true"]', '[data-selected="true"]']) {
     assert.equal(await bgOf(page, sel), TAB_FILL, sel);
   }
-  assert.notEqual(await bgOf(page, '[data-settings-tab="data"]'), TAB_FILL);
-  const tabContrast = await contrastAgainstSurface(page, '[aria-current="true"]', '[aria-current="true"]');
+  const idle = await bgOf(page, '[data-settings-tab="data"]');
+  assert.notEqual(idle, TAB_FILL);
+  const active = await bgOf(page, 'nav [aria-current="true"]');
+  const panelRgb = parseRgb(panel);
+  assert.ok(ratio(parseRgb(active), parseRgb(idle)) >= 3, `active vs idle ${ratio(parseRgb(active), parseRgb(idle)).toFixed(2)}`);
+  assert.ok(ratio(parseRgb(active), panelRgb) >= 3, `active vs panel ${ratio(parseRgb(active), panelRgb).toFixed(2)}`);
+  const tabContrast = await contrastAgainstSurface(page, 'nav [aria-current="true"]', 'nav [aria-current="true"]');
+  const idleContrast = await contrastAgainstSurface(page, '[data-settings-tab="data"]', '[data-settings-tab="data"]');
   assert.ok(tabContrast.ratio >= 4.5, `active tab contrast ${tabContrast.ratio.toFixed(2)}`);
+  assert.ok(idleContrast.ratio >= 4.5, `idle tab contrast ${idleContrast.ratio.toFixed(2)}`);
+  console.log(`active tab vs idle ${ratio(parseRgb(active), parseRgb(idle)).toFixed(2)}:1 vs panel ${ratio(parseRgb(active), panelRgb).toFixed(2)}:1 text ${tabContrast.ratio.toFixed(2)}:1`);
+  const panelSelected = await bgOf(page, "#panel-selected");
+  assert.notEqual(panelSelected, TAB_FILL, "content aria-selected must keep its own fill");
+  assert.match(panelSelected, /29,\s*107,\s*79/);
+  const thumbShadow = await page.locator("#thumb-on").evaluate((el) => getComputedStyle(el).boxShadow);
+  const thumbOffShadow = await page.locator("#thumb-off").evaluate((el) => getComputedStyle(el).boxShadow);
+  assert.match(thumbShadow, /2px/, `nested on thumb shadow cleared: ${thumbShadow}`);
+  assert.match(thumbOffShadow, /2px/, `nested off thumb shadow cleared: ${thumbOffShadow}`);
+  await page.locator("#filled").evaluate((el) => el.focus({ focusVisible: true }));
+  const focusOutline = await page.locator("#filled").evaluate((el) => getComputedStyle(el).outlineStyle);
+  assert.notEqual(focusOutline, "none", "settings focus outline");
+  const scrolled = await page.evaluate(() => {
+    const panel = document.getElementById("settings-panel");
+    panel.style.overflow = "auto";
+    panel.style.maxHeight = "80px";
+    const tall = document.createElement("div");
+    tall.id = "tall-row";
+    tall.textContent = "end of settings";
+    tall.style.height = "240px";
+    panel.appendChild(tall);
+    panel.scrollTop = panel.scrollHeight;
+    const dialogOverflow = getComputedStyle(document.querySelector('[role="dialog"]')).overflow;
+    return { scrollTop: panel.scrollTop, dialogOverflow, client: panel.clientHeight, scroll: panel.scrollHeight };
+  });
+  assert.equal(scrolled.dialogOverflow, "hidden");
+  assert.ok(scrolled.scrollTop > 0, `dialog overflow clips the settings scroller ${JSON.stringify(scrolled)}`);
+  console.log(`settings dialog overflow ${scrolled.dialogOverflow}; inner scrollTop ${scrolled.scrollTop}`);
   await assertNoDescendantRings(page, '[role="dialog"]');
   await browser.close();
 
   const menus = await withTheme(PROFILE);
+  const rest = await bgOf(menus.page, "#item-rest");
+  const hot = await bgOf(menus.page, "#item-hot");
+  const root = await bgOf(menus.page, '[role="menu"][aria-label="Account"]');
+  const chip = await bgOf(menus.page, "#chip");
+  assert.ok(alphaOf(rest) === 0, `menu rest fill ${rest}`);
+  assert.notEqual(hot, root, "highlight matches the menu root");
+  assert.match(chip, /180,\s*83,\s*9/, `badge fill lost ${chip}`);
+  const restContrast = await contrastAgainstSurface(menus.page, "#item-rest", "#item-rest");
+  const hotContrast = await contrastAgainstSurface(menus.page, "#item-hot", "#item-hot");
+  assert.ok(restContrast.ratio >= 4.5, `rest item contrast ${restContrast.ratio.toFixed(2)}`);
+  assert.ok(hotContrast.ratio >= 4.5, `highlight item contrast ${hotContrast.ratio.toFixed(2)}`);
+  console.log(`menu rest ${restContrast.ratio.toFixed(2)}:1 highlight ${hotContrast.ratio.toFixed(2)}:1`);
+  await menus.page.locator("#item-rest").evaluate((el) => el.focus({ focusVisible: true }));
+  const menuOutline = await menus.page.locator("#item-rest").evaluate((el) => getComputedStyle(el).outlineStyle);
+  assert.notEqual(menuOutline, "none", "menu focus outline");
   await assertNoDescendantRings(menus.page, '[role="menu"][aria-label="Account"]');
   const rootShadow = await menus.page.locator('[role="menu"][aria-label="Account"]').evaluate((el) => getComputedStyle(el).boxShadow);
   assert.match(rootShadow, /inset/);
@@ -638,13 +695,23 @@ async function testConversationActionsMenu() {
   };
   const matches = await page.locator('[role="menu"]').evaluate((el, sel) => el.matches(sel), PROFILE_SEL);
   assert.equal(matches, false);
+  assert.ok(alphaOf(current.item.backgroundColor) === 0, `actions rest fill ${current.item.backgroundColor}`);
+  await page.locator('[role="menuitem"]').nth(1).evaluate((el) => el.setAttribute("data-highlighted", ""));
+  const hot = await bgOf(page, '[role="menuitem"][data-highlighted]');
+  assert.notEqual(hot, current.menu.backgroundColor);
+  const hotContrast = await contrastAgainstSurface(page, '[role="menuitem"][data-highlighted]', '[role="menuitem"][data-highlighted]');
+  assert.ok(hotContrast.ratio >= 4.5, `actions highlight contrast ${hotContrast.ratio.toFixed(2)}`);
+  await page.locator('[role="menuitem"]').nth(1).evaluate((el) => el.removeAttribute("data-highlighted"));
   await useBaseline(page);
   const baseline = {
     menu: await pickStyle(page, '[role="menu"][aria-label="Conversation Actions"]'),
     badge: await pickStyle(page, "#badge"),
     item: await pickStyle(page, '[role="menuitem"]'),
   };
-  assert.deepEqual(current, baseline);
+  assert.deepEqual(current.menu, baseline.menu);
+  assert.equal(current.badge.color, baseline.badge.color);
+  assert.match(current.badge.backgroundColor, /180,\s*83,\s*9/);
+  assert.equal(current.item.color, baseline.item.color);
   await browser.close();
 }
 

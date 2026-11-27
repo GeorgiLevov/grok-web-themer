@@ -27,11 +27,12 @@
         <label>Birth Year</label>
         <label>Language</label>
         <button id="filled" type="button" style="background:#1d6b4f;color:#fff">Save</button>
-        <button id="sw-on" type="button" role="switch" aria-checked="true" data-checked style="background:transparent"><span id="thumb-on" style="display:inline-block;width:16px;height:16px;background:transparent"> </span></button>
-        <button id="sw-off" type="button" role="switch" aria-checked="false" data-unchecked style="background:transparent"><span id="thumb-off" style="display:inline-block;width:16px;height:16px;background:transparent"> </span></button>
+        <button id="panel-selected" type="button" aria-selected="true" style="background:#1d6b4f;color:#fff">Row</button>
+        <button id="sw-on" type="button" role="switch" aria-checked="true" data-checked style="background:transparent;width:44px;height:24px;padding:0;border:0"><span style="display:inline-block"><span id="thumb-on" data-thumb style="display:inline-block;width:16px;height:16px;background:transparent;box-shadow:0 0 0 2px rgb(8, 10, 14)"> </span></span></button>
+        <button id="sw-off" type="button" role="switch" aria-checked="false" data-unchecked style="background:transparent;width:44px;height:24px;padding:0;border:0"><span style="display:inline-block"><span id="thumb-off" data-thumb style="display:inline-block;width:16px;height:16px;background:transparent;box-shadow:0 0 0 2px rgb(8, 10, 14)"> </span></span></button>
         <input id="check" type="checkbox" checked>
         <span id="badge" style="background:#b45309;color:#fff">3</span>
-        <div id="shot" style="width:48px;height:48px;background-image:url('https://grok.com/__wg/rain-texture.webp')"></div>
+        <div id="shot" style="width:48px;height:48px;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22%3E%3Crect width=%2248%22 height=%2248%22 fill=%22%23888888%22/%3E%3C/svg%3E')"></div>
         <div id="settings-empty" style="height:120px"></div>
       </div>
     </div>
