@@ -124,4 +124,105 @@ assert.notEqual(on.tabSvg.fill, off.tabSvg.fill);
 assert.equal(on.connect.color, "rgb(245, 246, 248)", "non-avatar sidebar control stays light");
 assert.notEqual(on.connect.color, off.connect.color);
 
+const STATES = path.join(FIX, "sidebar-bot-states-synthetic.html");
+const statePaint = () => {
+  const read = (el) => {
+    const c = getComputedStyle(el);
+    return {
+      bg: c.backgroundColor,
+      bi: c.backgroundImage,
+      color: c.color,
+      fill: c.fill,
+      stroke: c.stroke,
+      webkit: c.webkitTextFillColor,
+    };
+  };
+  const nameOf = (el) => {
+    const bits = [el.tagName.toLowerCase()];
+    for (const attr of ["role", "aria-label", "data-bot-gaze-mark", "data-bot-mark-mirror", "data-icon-size-owner"]) {
+      if (el.hasAttribute(attr)) bits.push(attr + "=" + (el.getAttribute(attr) || "").slice(0, 24));
+    }
+    const href = el.getAttribute("href");
+    if (href) bits.push(href.slice(0, 40));
+    return bits.join(" ");
+  };
+  const rows = [...document.querySelectorAll("#app-sidebar :is(button, a):has([data-sidebar-item-label])")];
+  return {
+    working: rows.filter((row) => row.querySelector('[role="img"][aria-label="Working"]')).length,
+    current: rows.filter((row) => row.getAttribute("aria-current") === "page").length,
+    rows: rows.map((row) => {
+      const owner = row.querySelector(":scope > [data-icon-size-owner]");
+      const nodes = owner ? [...owner.querySelectorAll("span, svg, path, circle, use, g, img, [role=img]")] : [];
+      return {
+        row: row.getAttribute("data-row"),
+        nodes: nodes.map((el) => ({ name: nameOf(el), ...read(el) })),
+      };
+    }),
+    pin: read(document.querySelector('#app-sidebar [data-slot="sidebar-item-trailing"]')),
+  };
+};
+const diffRows = (left, right) => {
+  const fails = [];
+  for (let i = 0; i < left.rows.length; i++) {
+    const a = left.rows[i];
+    const b = right.rows[i];
+    const bits = [];
+    for (let n = 0; n < a.nodes.length; n++) {
+      for (const key of ["bg", "bi", "color", "fill", "stroke", "webkit"]) {
+        if (a.nodes[n][key] !== b.nodes[n][key]) bits.push(a.nodes[n].name + " " + key + " ON " + b.nodes[n][key] + " OFF " + a.nodes[n][key]);
+      }
+    }
+    if (bits.length) fails.push(a.row + ": " + bits.join(" | "));
+  }
+  return fails;
+};
+const named = (row, pred) => (row.nodes || []).find(pred);
+
+const opened = await openFixture(STATES, { scheme: "light" });
+await injectExtension(opened.page);
+await setTheme(opened.page, { enabled: false, blur: 0, dark: 0 });
+const stateOff = await opened.page.evaluate(statePaint);
+await setTheme(opened.page, { enabled: true, blur: 16, dark: 0 });
+const stateOn = await opened.page.evaluate(statePaint);
+const hoverIds = ["idle-hover", "working-hover"];
+const hoverOff = [];
+const hoverOn = [];
+for (const id of hoverIds) {
+  await opened.page.hover('#app-sidebar [data-row="' + id + '"]');
+  await setTheme(opened.page, { enabled: false, blur: 0, dark: 0 });
+  hoverOff.push((await opened.page.evaluate(statePaint)).rows.find((row) => row.row === id));
+  await setTheme(opened.page, { enabled: true, blur: 16, dark: 0 });
+  hoverOn.push((await opened.page.evaluate(statePaint)).rows.find((row) => row.row === id));
+}
+await opened.browser.close();
+
+assert.ok(stateOff.working >= 1, "fixture has no Working row");
+assert.ok(stateOff.current >= 1, "fixture has no current-page row");
+const restOff = { rows: stateOff.rows.filter((row) => !hoverIds.includes(row.row)) };
+const restOn = { rows: stateOn.rows.filter((row) => !hoverIds.includes(row.row)) };
+const restFails = diffRows(restOff, restOn);
+const hoverFails = diffRows({ rows: hoverOff }, { rows: hoverOn });
+const stateFails = restFails.concat(hoverFails);
+const watched = stateOff.rows.filter((row) => row.row && row.row.startsWith("working"));
+assert.ok(watched.length >= 1, "fixture has no Working row");
+for (let i = 0; i < watched.length; i++) {
+  const offRow = watched[i];
+  const onRow = [...stateOn.rows, ...hoverOn].find((row) => row.row === offRow.row);
+  const dotOff = named(offRow, (node) => node.name === "span");
+  const dots = offRow.nodes.filter((node) => node.name === "span" && node.bg === "rgb(32, 192, 96)");
+  assert.ok(dots.length === 1, offRow.row + " missing the 6x6 status dot");
+  const dotOn = onRow.nodes[offRow.nodes.indexOf(dots[0])];
+  if (dotOn.bg !== dots[0].bg) stateFails.push(offRow.row + " status-dot bg ON " + dotOn.bg + " OFF " + dots[0].bg);
+  const svgOff = named(offRow, (node) => node.name === "svg");
+  const svgOn = onRow.nodes[offRow.nodes.indexOf(svgOff)];
+  if (!svgOff || svgOn.color === "rgb(245, 245, 245)" || svgOn.color !== svgOff.color) {
+    stateFails.push(offRow.row + " working-svg color ON " + (svgOn && svgOn.color) + " OFF " + (svgOff && svgOff.color));
+  }
+}
+console.log("sidebar-bot-states rows", stateOff.rows.length, "failing", stateFails.length);
+for (const line of stateFails) console.log("state-fail", line);
+assert.equal(stateFails.length, 0, stateFails.join("\n"));
+assert.notEqual(stateOn.pin.color, stateOff.pin.color, "Pinned icon must stay recolored");
+assert.match(stateOn.pin.color, /rgb\(245, 24[56], 24[568]\)/, "Pinned icon stays light, got " + stateOn.pin.color);
+
 console.log("avatar-parity.test.mjs: pass");
