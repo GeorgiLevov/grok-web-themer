@@ -135,7 +135,7 @@ function testEdgeManifestMv3() {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "__MSG_extensionName__");
   assert.equal(manifest.default_locale, "en");
-  assert.equal(manifest.version, "0.2.4");
+  assert.equal(manifest.version, "0.2.5");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);

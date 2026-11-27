@@ -9,7 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 function testManifestVersion() {
   assert.equal(manifest.manifest_version, 3, "manifest_version must be 3");
-  assert.equal(manifest.version, "0.2.4");
+  assert.equal(manifest.version, "0.2.5");
 }
 
 function testMatches() {
