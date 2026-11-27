@@ -91,6 +91,10 @@ input[type="checkbox"] {
   flex-shrink: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .wg-reset {
   display: block;
   width: 100%;

@@ -28,6 +28,9 @@
   };
 
   let pendingWriteTimer = null;
+  // Bumped on every user edit. A storage read or write that started
+  // before the latest edit must not repaint the controls.
+  let uiSeq = 0;
 
   function message(key, substitution) {
     if (!ext || !ext.i18n || typeof ext.i18n.getMessage !== "function") {
@@ -64,19 +67,29 @@
       syncUi(mapFromStorage({}));
       return;
     }
+    const seq = uiSeq;
     Promise.resolve(runSchemaMigration(ext.storage.sync))
       .then(() => ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => syncUi(mapFromStorage(items)))
-      .catch(() => syncUi(mapFromStorage({})));
+      .then((items) => {
+        if (seq === uiSeq) syncUi(mapFromStorage(items));
+      })
+      .catch(() => {
+        if (seq === uiSeq) syncUi(mapFromStorage({}));
+      });
   }
 
   function persistAfterWriteFailure() {
     if (!ext || !ext.storage || !ext.storage.sync) {
       return;
     }
+    const seq = uiSeq;
     Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => syncUi(mapFromStorage(items)))
-      .catch(() => syncUi(mapFromStorage({})));
+      .then((items) => {
+        if (seq === uiSeq) syncUi(mapFromStorage(items));
+      })
+      .catch(() => {
+        if (seq === uiSeq) syncUi(mapFromStorage({}));
+      });
   }
 
   function writeToSync(vars) {
@@ -84,8 +97,11 @@
       syncUi(vars);
       return;
     }
+    const seq = uiSeq;
     Promise.resolve(ext.storage.sync.set(vars))
-      .then(() => syncUi(vars))
+      .then(() => {
+        if (seq === uiSeq) syncUi(vars);
+      })
       .catch(() => persistAfterWriteFailure());
   }
 
@@ -110,6 +126,7 @@
   }
 
   function resetToDefaults() {
+    uiSeq += 1;
     cancelPendingWrite();
     const vars = mapForStorage(DEFAULTS);
     syncUi(vars);
@@ -158,11 +175,13 @@
   }
 
   function onControlInput() {
+    uiSeq += 1;
     updateLabels(readUi());
     schedulePersist();
   }
 
   function onControlChange() {
+    uiSeq += 1;
     updateLabels(readUi());
     persistNow();
   }

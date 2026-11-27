@@ -27,6 +27,8 @@
     "test:content-start": "node test/content-start.test.js",
     "test:fixture-toggle": "node test/fixture-toggle.test.mjs",
     "test:popup-storage": "node test/popup-storage.test.js",
+    "test:popup-remove-hidden": "node test/popup-remove-hidden.test.mjs",
+    "test:popup-race": "node test/popup-race.test.js",
     "test:icons": "node test/icons.test.js",
     "test:popup-screenshots": "node scripts/popup-screenshots.mjs",
     "measure:texture-bright": "node scripts/measure-texture-bright.mjs",
@@ -52,7 +54,7 @@
     "test:live-firefox": "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 xvfb-run -a node scripts/live-firefox-gate.mjs",
     "fixtures:grok-shell": "node scripts/build-grok-fixture.mjs",
     "test:edge-load": "xvfb-run -a node scripts/edge-load-screenshot.mjs",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:rain-stack && npm run test:blur-layer && npm run test:panel-alpha && npm run test:contrast && npm run test:darkness-migration && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:content-script-policy && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:icons && npm run test:fixture-toggle && npm run test:live-dom-gate && npm run test:signed-in-fixture && npm run test:signed-in-surfaces && npm run test:avatars && npm run test:bot-cards && npm run test:i18n && npm run test:bg-validate && npm run test:custom-bg-reset && npm run test:bg-baseline && npm run test:svg-sanitize && npm run test:package && npm run test:firefox-background && npm run test:firefox-bg-paint",
+    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:rain-stack && npm run test:blur-layer && npm run test:panel-alpha && npm run test:contrast && npm run test:darkness-migration && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:content-storage && npm run test:content-script-policy && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:popup-remove-hidden && npm run test:popup-race && npm run test:icons && npm run test:fixture-toggle && npm run test:live-dom-gate && npm run test:signed-in-fixture && npm run test:signed-in-surfaces && npm run test:avatars && npm run test:bot-cards && npm run test:i18n && npm run test:bg-validate && npm run test:custom-bg-reset && npm run test:bg-baseline && npm run test:svg-sanitize && npm run test:package && npm run test:firefox-background && npm run test:firefox-bg-paint",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
     "checks": "npm run lint && npm run lint:firefox && npm run package && npm run test && npm run lint:zip && npm run test:edge-load"
