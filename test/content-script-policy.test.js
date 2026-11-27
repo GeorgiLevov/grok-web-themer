@@ -68,7 +68,7 @@ function testContentScriptsNeverWriteSync() {
 }
 
 function testPackagedZipsHaveNoForbiddenSignals() {
-  const zipPath = path.join(root, "dist", "grok-web-themer-firefox-0.2.3.zip");
+  const zipPath = path.join(root, "dist", `grok-web-themer-firefox-${manifest.version}.zip`);
   assert.ok(fs.existsSync(zipPath), `run npm run package first: ${zipPath}`);
   const entries = execFileSync("unzip", ["-l", zipPath], { encoding: "utf8" })
     .split("\n")
