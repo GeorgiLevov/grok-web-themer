@@ -6,6 +6,6 @@
   ],
   "percentile": 99.9,
   "blurSigma": 8,
-  "source": "assets/rainy-glass.webp",
+  "source": "assets/rain-texture.webp",
   "measuredAt": "2026-11-24"
 }

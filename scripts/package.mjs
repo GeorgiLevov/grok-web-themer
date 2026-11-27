@@ -119,6 +119,14 @@ function pathsFromHtml(htmlAbs, repoRoot) {
 export function collectRuntimeRelativePaths(repoRoot = root) {
   const manifestPath = path.join(repoRoot, "manifest.json");
   const paths = pathsFromManifest(manifestPath, repoRoot);
+  const localesDir = path.join(repoRoot, "_locales");
+  if (fs.existsSync(localesDir)) {
+    const localeFiles = [];
+    walkDir(localesDir, "_locales", localeFiles);
+    for (const rel of localeFiles) {
+      paths.add(rel);
+    }
+  }
   const list = [...paths].filter((p) => !PACKAGE_DENY.has(p)).sort();
   for (const denied of PACKAGE_DENY) {
     if (paths.has(denied)) {
@@ -192,8 +200,8 @@ export function packageExtension(repoRoot = root) {
   const distDir = path.join(repoRoot, "dist");
   fs.mkdirSync(distDir, { recursive: true });
 
-  const firefoxName = `grok-rainy-glass-web-theme-firefox-${version}.zip`;
-  const edgeName = `grok-rainy-glass-web-theme-edge-${version}.zip`;
+  const firefoxName = `grok-web-themer-firefox-${version}.zip`;
+  const edgeName = `grok-web-themer-edge-${version}.zip`;
   const firefoxZip = path.join(distDir, firefoxName);
   const edgeZip = path.join(distDir, edgeName);
 

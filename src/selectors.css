@@ -1,5 +1,5 @@
 /**
- * Grok Rainy Glass — DOM hooks for grok.com
+ * Grok Web Themer — DOM hooks for grok.com
  *
  * Class names on grok.com are hashed and unstable. This file lists every
  * selector the theme uses. Each rule has a comment that explains the target
@@ -11,7 +11,7 @@
 /* --- Full-page shell (landmark root) --- */
 /* TARGET: Root document paint grok.com sets on html after hydration.
    STABLE: The html element is always present. */
-/* Keep html paint from rainy-glass.css (texture + overlay); transparent html
+/* Keep html paint from rain-skin.css (texture + overlay); transparent html
    lets prefers-color-scheme: light show the white canvas behind rain. */
 html[data-wg-enabled="true"],
 html[data-wg-enabled="true"]:root {
@@ -38,8 +38,8 @@ html[data-wg-enabled="true"] [data-wg-glass="viewport"] {
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.18) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.18) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.18) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.18) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
 }
@@ -48,8 +48,8 @@ html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
    STABLE: data-wg-glass applied by the content script surface guard. */
 html[data-wg-enabled="true"] [data-wg-glass="shell"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.12) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.12) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.12) !important;
 }
 
 /* TARGET: Primary chat column card (opaque #191919 layer over rain).
@@ -57,8 +57,8 @@ html[data-wg-enabled="true"] [data-wg-glass="shell"] {
 html[data-wg-enabled="true"] [class*="pane-card"],
 html[data-wg-enabled="true"] [data-wg-glass="panel"] {
   background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
 }
@@ -70,7 +70,7 @@ html[data-wg-enabled="true"] div[role="main"] {
   background: transparent !important;
 }
 
-/* --- Rainy-glass background layer (behind app; never on top of body) --- */
+/* --- Rain texture background layer (behind app; never on top of body) --- */
 /* TARGET: Primary rain texture layer.
    STABLE: ::before on html is extension-owned, not grok markup. */
 html[data-wg-enabled="true"]::before {
@@ -83,7 +83,7 @@ html[data-wg-enabled="true"]::before {
   opacity: 1;
 }
 
-/* TARGET: Mirrored rain cover (fixed density 2.0, does not paint above body).
+/* TARGET: Mirrored rain cover (full photo, cover, centered, mirrored, does not paint above body).
    STABLE: ::after on html. */
 html[data-wg-enabled="true"]::after {
   content: "";
@@ -97,8 +97,8 @@ html[data-wg-enabled="true"]::after {
       rgba(0, 0, 0, var(--wg-rain-overlay, 0))
     ),
     var(--wg-texture);
-  background-size: var(--wg-rain-size, 360vw) auto;
-  background-position: var(--wg-rain-x, 54%) var(--wg-rain-y, 15%);
+  background-size: cover;
+  background-position: center;
   background-repeat: no-repeat;
   transform: scaleX(-1);
   opacity: 1;
@@ -150,8 +150,8 @@ html[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] aside[role="complementary"],
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 18px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
@@ -161,16 +161,16 @@ html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
    STABLE: Descendant selectors under the nav landmark. */
 html[data-wg-enabled="true"] nav[aria-label] a,
 html[data-wg-enabled="true"] nav[aria-label] button,
-html[data-wg-enabled="true"] nav[aria-label] span,
+html[data-wg-enabled="true"] nav[aria-label] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)):not([data-icon-size-owner]:has([data-bot-gaze-mark])):not([data-icon-size-owner]:has([data-bot-gaze-mark]) *):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"])):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) *):not([style*="--x---fg"]):not([style*="--x---fg"] *):not([data-bot-mark-mirror]):not([data-bot-mark-mirror] *),
 html[data-wg-enabled="true"] aside[role="complementary"] a,
 html[data-wg-enabled="true"] aside[role="complementary"] button,
-html[data-wg-enabled="true"] aside[role="complementary"] span,
+html[data-wg-enabled="true"] aside[role="complementary"] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)):not([data-icon-size-owner]:has([data-bot-gaze-mark])):not([data-icon-size-owner]:has([data-bot-gaze-mark]) *):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"])):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) *):not([style*="--x---fg"]):not([style*="--x---fg"] *):not([data-bot-mark-mirror]):not([data-bot-mark-mirror] *),
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] a,
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] button,
-html[data-wg-enabled="true"] [data-wg-hook="sidebar"] span,
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)):not([data-icon-size-owner]:has([data-bot-gaze-mark])):not([data-icon-size-owner]:has([data-bot-gaze-mark]) *):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"])):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) *):not([style*="--x---fg"]):not([style*="--x---fg"] *):not([data-bot-mark-mirror]):not([data-bot-mark-mirror] *),
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] a,
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] button,
-html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span {
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)):not([data-icon-size-owner]:has([data-bot-gaze-mark])):not([data-icon-size-owner]:has([data-bot-gaze-mark]) *):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"])):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) *):not([style*="--x---fg"]):not([style*="--x---fg"] *):not([data-bot-mark-mirror]):not([data-bot-mark-mirror] *) {
   color: #f5f5f5 !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
@@ -199,8 +199,8 @@ html[data-wg-enabled="true"] [data-message-author="user"],
 html[data-wg-enabled="true"] article[aria-label*="You" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
   background: rgba(28, 30, 38, calc(var(--wg-alpha-scale) * 1.031)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.85)) !important;
+  backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.85)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.85)) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 22px !important;
   color: #f5f5f5 !important;
@@ -215,8 +215,8 @@ html[data-wg-enabled="true"] article[aria-label*="Grok" i],
 html[data-wg-enabled="true"] article[aria-label*="Assistant" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
   background: rgba(24, 26, 34, calc(var(--wg-alpha-scale) * 1)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 20px !important;
   color: #f5f5f5 !important;
@@ -230,8 +230,8 @@ html[data-wg-enabled="true"] footer form,
 html[data-wg-enabled="true"] form[role="search"],
 html[data-wg-enabled="true"] [data-wg-hook="composer"] {
   background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 999px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
@@ -256,8 +256,8 @@ html[data-wg-enabled="true"] [role="textbox"]::placeholder {
 html[data-wg-enabled="true"] header[role="banner"],
 html[data-wg-enabled="true"] [data-wg-hook="top-bar"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.846)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.7)) !important;
+  backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.7)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.7)) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #e0e0e0 !important;
 }
@@ -298,8 +298,8 @@ html[data-wg-enabled="true"] .tiptap.ProseMirror {
 html[data-wg-enabled="true"] [role="main"] [role="option"],
 html[data-wg-enabled="true"] [role="main"] button[class*="rounded"] {
   background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * 0.95)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.75)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 16px) * 0.75)) !important;
+  backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.75)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.75)) !important;
   color: #f0f0f0 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
@@ -346,15 +346,15 @@ html.light[data-wg-enabled="true"] [role="search"],
 html[data-wg-enabled="true"].light footer form,
 html[data-theme="light"][data-wg-enabled="true"] footer form,
 html[data-wg-enabled="true"] [data-theme="light"] footer form,
-html.light[data-wg-enabled="true"] [role="dialog"],
-html[data-wg-enabled="true"].light [role="dialog"],
-html[data-theme="light"][data-wg-enabled="true"] [role="dialog"],
+html.light[data-wg-enabled="true"] [role="dialog"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-wg-enabled="true"].light [role="dialog"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-theme="light"][data-wg-enabled="true"] [role="dialog"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
 html[data-wg-enabled="true"] [data-radix-popper-content-wrapper],
 html.light[data-wg-enabled="true"] [class*="sidebar-wrapper"],
 html[data-theme="light"][data-wg-enabled="true"] [class*="sidebar-wrapper"] {
   background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * 1.05)) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
   color: #f5f5f5 !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
@@ -377,7 +377,7 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
   }
 
   /* Grok light landing: full-viewport lab() washes (often outside role=main). */
-  html[data-wg-enabled="true"] :where(body *:not([data-wg-glass]):not([role="dialog"]):not(
+  html[data-wg-enabled="true"] :where(body *:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):not([data-wg-glass]):not([role="dialog"]):not(
       [data-radix-popper-content-wrapper]
     ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
       form
@@ -385,9 +385,9 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
       [data-wg-hook="message-user"]
     ):not([data-wg-hook="message-user"] *):not(
       [data-wg-hook="sidebar"]
-    ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="listbox"]):not(
+    ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="menu"] *):not([role="listbox"]):not(
       [role="navigation"]
-    )) {
+    ):not(header span:has(> [data-testid="conversation-title"])):not([data-account-trigger] span:has(> img)):not([data-account-trigger] img):not([data-settings-row] span:has(> img)):not([data-settings-row] img):not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"]):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] *):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"])):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) *)) {
     background-color: transparent !important;
     background-image: none !important;
   }
@@ -404,8 +404,8 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
   html[data-wg-enabled="true"] [role="search"],
   html[data-wg-enabled="true"] form[role="search"] {
     background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * 1.05)) !important;
-    backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
-    -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+    backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+    -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
     color: #f5f5f5 !important;
     border-color: rgba(255, 255, 255, 0.16) !important;
   }
@@ -413,8 +413,8 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
   html[data-wg-enabled="true"] [class*="pane-card"],
   html[data-wg-enabled="true"] [class*="sidebar-wrapper"] {
     background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-    backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
-    -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.15) !important;
+    backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+    -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
     color: #f5f5f5 !important;
   }
 }
@@ -425,7 +425,7 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
    Full-viewport sidebar-wrapper is the app shell, not a sidebar column — a
    fill there is a flat veil over the rain. Droplets stay sharp on empty
    background. Backdrop blur is only on composer, pane, and nav. */
-html[data-wg-enabled="true"] :where(body *:not([data-wg-glass]):not([role="dialog"]):not(
+html[data-wg-enabled="true"] :where(body *:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):not([data-wg-glass]):not([role="dialog"]):not(
     [data-radix-popper-content-wrapper]
   ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
     form
@@ -433,9 +433,9 @@ html[data-wg-enabled="true"] :where(body *:not([data-wg-glass]):not([role="dialo
       [data-wg-hook="message-user"]
     ):not([data-wg-hook="message-user"] *):not(
     [data-wg-hook="sidebar"]
-  ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="listbox"]):not(
+  ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="menu"] *):not([role="listbox"]):not(
     [role="navigation"]
-  )) {
+  ):not(header span:has(> [data-testid="conversation-title"])):not([data-account-trigger] span:has(> img)):not([data-account-trigger] img):not([data-settings-row] span:has(> img)):not([data-settings-row] img):not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"]):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] *):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"])):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) *)) {
   background-color: transparent !important;
   background-image: none !important;
 }
@@ -466,8 +466,8 @@ html.light[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] nav[aria-label] {
   background: rgba(16, 18, 24, 0.08) !important;
   background-image: none !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -483,16 +483,16 @@ html[data-wg-enabled="true"] [role="textbox"] [data-placeholder]::before {
 
 /* TARGET: Cookie / consent dialog copy and actions.
    STABLE: #cookie-banner-desc and the dialog whose class names the consent banner. */
-html[data-wg-enabled="true"] [role="dialog"][class*="cookie"],
+html[data-wg-enabled="true"] [role="dialog"][class*="cookie"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
 html[data-wg-enabled="true"] #cookie-banner-desc,
 html[data-wg-enabled="true"] #cookie-banner-desc :is(a, span),
-html[data-wg-enabled="true"] [role="dialog"][class*="cookie"] :is(p, a, button, span) {
+html[data-wg-enabled="true"] [role="dialog"][class*="cookie"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(p, a, button, span) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   opacity: 1 !important;
 }
 
-html[data-wg-enabled="true"] [role="dialog"][class*="cookie"] button {
+html[data-wg-enabled="true"] [role="dialog"][class*="cookie"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) button {
   background-color: #14161c !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
@@ -542,17 +542,26 @@ html[data-wg-enabled="true"] :is(
   [role="navigation"],
   [data-wg-hook="sidebar"],
   [class*="sidebar"]:not([class*="sidebar-wrapper"]),
-  [role="menu"],
-  [role="listbox"],
-  [role="dialog"]:not([class*="cookie"])
+  [role="listbox"]
 ) {
   background-color: rgba(16, 18, 24, 0.08) !important;
   background-image: none !important;
   /* Inset ring, not a border: a 1px border on a collapsed aside is a 2px flex item. */
   border-style: none;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+}
+
+html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+  background-color: rgba(16, 18, 24, 0.08) !important;
+  background-image: none !important;
+  border-style: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -596,8 +605,8 @@ html[data-wg-enabled="true"] [data-wg-hook="composer"] {
   background-color: rgba(16, 18, 24, 0.42) !important;
   background-image: none !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -613,8 +622,8 @@ html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
   background-image: none !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 22px !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
   color: #f5f6f8 !important;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
@@ -622,9 +631,11 @@ html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
 /* --- Sidebar controls in light mode --- */
 /* TARGET: New chat, account, and other controls in the left column.
    STABLE: nav, role=navigation, and a sidebar column that is not the full-page wrapper.
-   Dark fill and light text. This does not paint controls white. */
-html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a),
-html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a) {
+   Dark fill and light text. This does not paint controls white.
+   Avatar skips: a photo img, the span that wraps that img, and a bot-gaze svg.
+   Those hooks are in the redacted captures. Non-avatar buttons stay on this fill. */
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a):not(:has(img)),
+html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a):not(:has(img)) {
   background-color: #1c1e26 !important;
   background-image: none !important;
   color: #f5f6f8 !important;
@@ -632,10 +643,43 @@ html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) 
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
-html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a) svg,
-html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a) svg {
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a):not(:has(img)) svg:not([data-bot-gaze-mark] svg):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] svg):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) svg):not([style*="--x---fg"] svg),
+html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a):not(:has(img)) svg:not([data-bot-gaze-mark] svg):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] svg):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) svg):not([style*="--x---fg"] svg) {
   color: #f5f6f8 !important;
   fill: currentColor !important;
+}
+
+/* TARGET: Avatar disks and bot marks. They must match theme off.
+   STABLE: data-account-trigger img, data-settings-row img, data-bot-gaze-mark.
+   The photo span keeps grok's elevated fill. The bot keeps --x-color. */
+html[data-wg-enabled="true"] [data-account-trigger] span:has(> img),
+html[data-wg-enabled="true"] [data-settings-row] span:has(> img) {
+  color: var(--grok-text-primary) !important;
+  -webkit-text-fill-color: var(--grok-text-primary) !important;
+  background-color: var(--grok-bg-elevated) !important;
+  background-image: none !important;
+}
+html[data-wg-enabled="true"] [data-account-trigger] span:has(> img) img,
+html[data-wg-enabled="true"] [data-settings-row] span:has(> img) img {
+  color: var(--grok-text-primary) !important;
+  -webkit-text-fill-color: var(--grok-text-primary) !important;
+}
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span:has(> [data-bot-gaze-mark]),
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) span:has(> [data-bot-gaze-mark]) {
+  color: var(--x-color) !important;
+  -webkit-text-fill-color: var(--x-color) !important;
+}
+html[data-wg-enabled="true"] :is(button, a) [data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) {
+  color: var(--grok-text-primary) !important;
+  -webkit-text-fill-color: var(--grok-text-primary) !important;
+}
+html[data-wg-enabled="true"] [data-icon-size-owner] [style*="--x---fg"] {
+  color: var(--x-color) !important;
+  -webkit-text-fill-color: var(--x-color) !important;
+}
+html[data-wg-enabled="true"] :is(button, a) [data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) [role="img"],
+html[data-wg-enabled="true"] button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] {
+  -webkit-text-fill-color: currentColor !important;
 }
 
 /* --- Backdrop roots on the composer and suggestion chain --- */
@@ -676,8 +720,8 @@ html[data-wg-enabled="true"] :is([data-testid="user-message"], [data-user-messag
   /* Inset ring, not a border: grok sets an inline measured width on the bubble, so a border wraps the text. */
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
   color: #f5f6f8 !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.2) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
 }
 /* The transcript scroller carries a fade mask -> it is a backdrop root, so the bubble
    can only blur what is inside the log (nothing). Drop the fade mask while themed. */
@@ -707,32 +751,38 @@ html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-labe
   background-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
 }
-html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) svg { color: currentColor !important; }
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) svg:not([data-bot-gaze-mark] svg):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] svg):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) svg):not([style*="--x---fg"] svg) { color: currentColor !important; }
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) [style*="--x---fg"] svg {
+  color: var(--x-color) !important;
+}
 
 /* F5. Chips: scoped glass only. */
 html[data-wg-enabled="true"] :is([data-slot="composer-pill-row"] > * > button, [role="list"] > [role="listitem"] > button) {
   background-color: rgba(16, 18, 24, 0.42) !important;
-  backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 16px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
   color: #f5f6f8 !important;
 }
 
 /* F6. Menus, listboxes, dialogs: 0.08 fill is see-through; raise it for AA, and force item text
    (menuitem rows keep grok's light-mode dark text colour). */
-html[data-wg-enabled="true"] :is([role="menu"], [role="listbox"], [role="dialog"]:not([class*="cookie"])) {
+html[data-wg-enabled="true"] [role="listbox"],
+html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
   background-color: rgba(16, 18, 24, 0.80) !important;
 }
-html[data-wg-enabled="true"] :is([role="menu"], [role="listbox"]) :is([role^="menuitem"], [role="option"], [role^="menuitem"] *, [role="option"] *, a, span, div) {
+html[data-wg-enabled="true"] [role="listbox"] :is([role^="menuitem"], [role="option"], [role^="menuitem"] *, [role="option"] *, a, span, div),
+html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role^="menuitem"], [role="option"], [role^="menuitem"] *, [role="option"] *, a, span, div) {
   color: #f5f6f8 !important;
 }
 /* Dialogs: grok light surfaces inside stay white because dialog subtrees are excluded from the
    transparent rule, while bare `h1` / sidebar rules paint the heading white. Clear inner fills
    and lift text; keep form controls readable. */
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :where(div, section, header, nav, aside, main, ul, li, form, fieldset) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :where(div, section, header, nav, aside, main, ul, li, form, fieldset):where(:not([role="switch"]):not([role="switch"] *):not([data-checked]):not([data-unchecked]):not([data-checked] *):not([data-unchecked] *)) {
   background-color: transparent !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(h1, h2, h3, h4, p, span, label, a, button, li, div) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(h1, h2, h3, h4, p, span, label, a, button, li, div):not([data-settings-row] span:has(> img)):not([data-settings-row] img):not([data-account-trigger] span:has(> img)):not([data-account-trigger] img):not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *) {
   color: #f5f6f8 !important;
 }
 
@@ -740,21 +790,21 @@ html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(h1, h2, 
    The dialog text rule sets button { color }, but the control is an SVG whose fill/stroke
    come from grok's light-mode tokens (dark gray). On the new dark dialog that glyph has
    ~1:1 contrast. Force currentColor on dialog button icons, including Close. */
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(button, a, [role="button"]) svg {
   color: #f5f6f8 !important;
   opacity: 1 !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg:not([fill="none"]) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(button, a, [role="button"]) svg:not([fill="none"]) {
   fill: currentColor !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg [fill]:not([fill="none"]) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(button, a, [role="button"]) svg [fill]:not([fill="none"]) {
   fill: currentColor !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(button, a, [role="button"]) svg [stroke]:not([stroke="none"]) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(button, a, [role="button"]) svg [stroke]:not([stroke="none"]) {
   stroke: currentColor !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) button[aria-label="Close" i],
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) button[aria-label*="Close" i] {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) button[aria-label="Close" i],
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) button[aria-label*="Close" i] {
   color: #f5f6f8 !important;
   opacity: 1 !important;
   visibility: visible !important;
@@ -763,14 +813,221 @@ html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) button[aria-
 /* F8. Dialog fields and placeholders. The F6 text list omitted input/textarea, so the
    settings Search ::placeholder kept grok's light-mode muted token (live: Chrome 1.17:1,
    Firefox 3.19:1). Typed text would also stay dark. */
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(input, textarea, select, [role="searchbox"]) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(input, textarea, select, [role="searchbox"]) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   caret-color: #ffffff !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) :is(input, textarea, [role="searchbox"])::placeholder,
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) [data-placeholder]::before {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(input, textarea, [role="searchbox"])::placeholder,
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [data-placeholder]::before {
   color: #c5cad3 !important;
   -webkit-text-fill-color: #c5cad3 !important;
   opacity: 1 !important;
 }
+
+/* --- Opaque signed-in shells --- */
+/* Settings and the account menu have their own blocks below.
+   Other dialogs stay on the F6 root fill. Other menus stay on the F6 menu fill. */
+/* wg-opaque-glass */
+/* /wg-opaque-glass */
+
+/* --- Settings dialog fixed glass --- */
+/* TARGET: The Settings dialog only: its root, nav, and content shell.
+   STABLE: a dialog that contains [data-settings-shell], from the signed-in capture.
+   Ring and radius sit on the root. Overflow clips the right panel to that radius.
+   Blur is fixed. Children keep their own background images. OneTrust is excluded. */
+/* wg-settings-glass */
+html[data-wg-enabled="true"] [role="dialog"][data-open]:has([data-settings-shell]):not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden !important;
+}
+html[data-wg-enabled="true"] [role="dialog"][data-open]:has([data-settings-shell]):not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(nav, section, [role="region"], [data-settings-shell], [data-settings-scroll-viewport]) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) *:not([role="switch"]):not([role="switch"] *) {
+  box-shadow: none !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) nav :is(
+  button[aria-current="true"],
+  button[aria-current="page"],
+  [aria-selected="true"],
+  [data-active]:not([data-active="false"]),
+  [data-selected]:not([data-selected="false"])
+) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) button:focus-visible {
+  outline: 2px solid #f5f6f8 !important;
+  outline-offset: 2px !important;
+}
+/* The content title is a nav[aria-label] inside header. The sidebar nav rule
+   (border 1px solid) was drawing that box. Clear it. Focus stays on :focus-visible buttons. */
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) header,
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) header :is(nav, h1, h2, h3, ol, li) {
+  border-style: none !important;
+  outline-style: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"] {
+  background-color: #787e8a !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"]:is([aria-checked="true"], [data-checked]) {
+  background-color: #ecf2ec !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"] :is(span, [data-thumb]) {
+  background-color: #080a0e !important;
+}
+/* /wg-settings-glass */
+
+/* wg-title-item */
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]) {
+  background-color: transparent !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"] button:focus-visible {
+  outline: 2px solid #f5f6f8 !important;
+  outline-offset: 2px !important;
+}
+/* /wg-title-item */
+
+/* all base-ui menus */
+/* TARGET: Base UI menus whose name comes from aria-labelledby, including the account menu,
+   the conversation actions menu, sidebar row menus, and the composer "+" menu.
+   STABLE: role=menu with aria-labelledby and no aria-label.
+   Excluded: the Model picker (aria-label=Model), OneTrust, and conversation-title-menu. */
+/* wg-actions-menu */
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"])) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
+  box-shadow: none !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]) {
+  background-color: transparent !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]) button:focus-visible {
+  outline: 2px solid #f5f6f8 !important;
+  outline-offset: 2px !important;
+}
+/* /wg-actions-menu */
+
+/* --- Chat title trigger --- */
+/* TARGET: The conversation title pill.
+   STABLE: button[data-testid=conversation-title-trigger] on the 1472 capture, and
+   header span:has(> [data-testid=conversation-title]) when that button is absent.
+   Rest stays dark with a two-band ring. Hover and open switch to a light fill with dark text.
+   The header element and the conversation-title node stay transparent. */
+/* wg-title-trigger */
+/* Grok utilities use :not(#\#) three times (three IDs). Match that or their
+   background, rim, and hover gradient win over this rule. */
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:not(#\#):not(#\#):not(#\#) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #080a0e !important;
+}
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]):not(#\#):not(#\#):not(#\#) {
+  background-color: #e4e9f2 !important;
+  background-image: none !important;
+  color: #12141a !important;
+  -webkit-text-fill-color: #12141a !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #080a0e !important;
+}
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:not(#\#):not(#\#):not(#\#) :is(span, [data-sidebar-item-label]) {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]):not(#\#):not(#\#):not(#\#) :is(span, [data-sidebar-item-label]) {
+  color: #12141a !important;
+  -webkit-text-fill-color: #12141a !important;
+}
+/* /wg-title-trigger */
+
+/* wg-title-pill */
+/* Live pill is the span that directly wraps [data-testid=conversation-title].
+   Open attributes are not on that chain. :hover is the live hook.
+   :has([aria-expanded=true]), [data-state=open], and [data-popup-open] are guesses. */
+html[data-wg-enabled="true"] header span:has(> [data-testid="conversation-title"]):not(:has(button[data-testid="conversation-title-trigger"])):not(#\#):not(#\#):not(#\#) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #080a0e !important;
+}
+html[data-wg-enabled="true"] header span:has(> [data-testid="conversation-title"]):not(:has(button[data-testid="conversation-title-trigger"])):is(:hover, :has([aria-expanded="true"]), [data-state="open"], [data-popup-open]):not(#\#):not(#\#):not(#\#) {
+  background-color: #e4e9f2 !important;
+  background-image: none !important;
+  color: #12141a !important;
+  -webkit-text-fill-color: #12141a !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #080a0e !important;
+}
+html[data-wg-enabled="true"] header [data-testid="conversation-title"]:not(:has(button[data-testid="conversation-title-trigger"])):not(#\#):not(#\#):not(#\#),
+html[data-wg-enabled="true"] header [data-testid="conversation-title"]:not(:has(button[data-testid="conversation-title-trigger"])):not(#\#):not(#\#):not(#\#) span {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] header span:has(> [data-testid="conversation-title"]):not(:has(button[data-testid="conversation-title-trigger"])):is(:hover, :has([aria-expanded="true"]), [data-state="open"], [data-popup-open]):not(#\#):not(#\#):not(#\#) :is([data-testid="conversation-title"], span) {
+  color: #12141a !important;
+  -webkit-text-fill-color: #12141a !important;
+}
+/* /wg-title-pill */
+
+/* wg-title-menu */
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  color: #f5f6f8 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+}
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
+  box-shadow: none !important;
+}
+/* /wg-title-menu */

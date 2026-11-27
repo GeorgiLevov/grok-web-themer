@@ -7,7 +7,7 @@ import puppeteer from "puppeteer";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const fixture = path.join(root, "test", "fixtures", "grok-live-shell.html");
-const texPath = path.join(root, "assets", "rainy-glass.webp");
+const texPath = path.join(root, "assets", "rain-texture.webp");
 
 function textureUrl() {
   return `url("${pathToFileURLForHtml(texPath)}")`;

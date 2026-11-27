@@ -2,7 +2,7 @@
  * Shared storage keys, defaults, clamp helpers, and read-time v1 darkness mapping (content + popup).
  */
 (function () {
-  const MIN_BLUR = 8;
+  const MIN_BLUR = 0;
   const MAX_BLUR = 32;
   const MIN_DARKNESS = 0;
   const MAX_DARKNESS = 1;
@@ -11,13 +11,15 @@
 
   const DEFAULTS = {
     wgEnabled: true,
-    wgBlur: 16,
+    wgBlur: 0,
     wgDarkness: 0,
   };
 
   const STORAGE_KEYS = ["wgEnabled", "wgBlur", "wgDarkness", SCHEMA_KEY];
   const MIGRATION_REMOVE_KEYS = ["wgDensity"];
-  const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
+  const ENABLED_CACHE_KEY = "grok-web-themer:enabled";
+  // Previous on/off flag, read once so an upgrade keeps the saved setting.
+  const LEGACY_ENABLED_CACHE_KEY = ["grok", "rainy", "glass"].join("-") + ":enabled";
 
   /**
    * Map pre-v2 wgDarkness (0–1, default 0.72) onto the v2 scale where
@@ -68,10 +70,9 @@
     return 0.5 * d;
   }
 
-  function shellBackgroundRgb(blur) {
-    const b = clampBlur(blur);
-    const channel = 4 + Math.round((b - 8) * 1.45);
-    return { r: channel, g: channel + 2, b: channel + 6 };
+  function shellBackgroundRgb() {
+    // Page tint behind the rain. Matches html background #12141a and does not follow blur.
+    return { r: 18, g: 20, b: 26 };
   }
 
   function clampEnabled(value) {
@@ -120,7 +121,21 @@
 
   function readEnabledCache() {
     try {
-      return localStorage.getItem(ENABLED_CACHE_KEY);
+      const current = localStorage.getItem(ENABLED_CACHE_KEY);
+      if (current === "true" || current === "false") {
+        return current;
+      }
+      const legacy = localStorage.getItem(LEGACY_ENABLED_CACHE_KEY);
+      if (legacy === "true" || legacy === "false") {
+        try {
+          localStorage.setItem(ENABLED_CACHE_KEY, legacy);
+          localStorage.removeItem(LEGACY_ENABLED_CACHE_KEY);
+        } catch {
+          /* The saved flag still applies even if the page blocks the rewrite. */
+        }
+        return legacy;
+      }
+      return current;
     } catch {
       return null;
     }
@@ -137,6 +152,7 @@
     STORAGE_KEYS,
     MIGRATION_REMOVE_KEYS,
     ENABLED_CACHE_KEY,
+    LEGACY_ENABLED_CACHE_KEY,
     migrateDarknessOldToNew,
     clampBlur,
     clampDarkness,

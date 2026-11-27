@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>conversation actions menu synthetic</title>
+</head>
+<body>
+  <div id="behind" style="position:fixed;inset:0;z-index:0;background:#fff;color:#111;font:700 28px/1.1 sans-serif;padding:16px">
+    Chat line behind the menu. Chat line behind the menu. Chat line behind the menu.
+  </div>
+  <span id="actions-label">Conversation actions</span>
+  <button type="button" data-testid="conversation-actions-trigger" aria-haspopup="menu" aria-expanded="true" style="position:fixed;top:8px;right:16px">...</button>
+  <div role="menu" data-open aria-labelledby="actions-label" style="position:fixed;right:16px;top:40px;min-width:180px;padding:8px;z-index:2">
+    <button id="item-rest" type="button" role="menuitem" style="display:block;width:100%;text-align:left;border:0;background:transparent">Rename</button>
+    <button id="item-hot" type="button" role="menuitem" data-highlighted style="display:block;width:100%;text-align:left;border:0;background:transparent">Delete</button>
+    <span id="badge" style="background:#b45309;color:#fff">K</span>
+    <div id="menu-empty" style="height:28px"></div>
+  </div>
+</body>
+</html>
