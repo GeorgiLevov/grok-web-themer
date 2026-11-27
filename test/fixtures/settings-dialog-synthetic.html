@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>settings dialog synthetic</title>
+</head>
+<body>
+  <div id="bleed" style="position:fixed;inset:0;z-index:0;background:#fff;color:#111;font:700 42px/1.05 sans-serif;padding:24px">
+    Transcript line behind the dialog. Transcript line behind the dialog.
+    Transcript line behind the dialog. Transcript line behind the dialog.
+    Transcript line behind the dialog. Transcript line behind the dialog.
+    Transcript line behind the dialog. Transcript line behind the dialog.
+    Transcript line behind the dialog. Transcript line behind the dialog.
+  </div>
+  <div role="dialog" aria-modal="true" aria-label="Settings" style="position:fixed;left:220px;top:70px;width:760px;height:500px;z-index:2;display:flex">
+    <nav aria-label="Settings" style="width:200px;display:flex;flex-direction:column;gap:8px;padding:16px">
+      <button type="button">Account</button>
+      <button type="button">Appearance</button>
+    </nav>
+    <div id="settings-panel" style="flex:1;padding:28px 32px">
+      <h2>Account</h2>
+      <p>Sample</p>
+      <label>Birth Year</label>
+      <label>Language</label>
+      <div id="settings-empty" style="height:200px"></div>
+    </div>
+  </div>
+</body>
+</html>
