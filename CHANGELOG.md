@@ -16,6 +16,8 @@ Remove image stays hidden until an image is stored. A later slider edit is not r
 
 Sidebar rows use a solid hover and focus fill so the row stands out from the row at rest. The active row keeps its own fill. The New chat pill is unchanged.
 
+A reload paints the last Blur and Darkness on the first frame. The first load after install shows the defaults until the page finishes loading.
+
 ## 0.2.4
 
 Avatar photo disks and bot marks keep their theme-off fill and color when the theme is on. The Primary Bot corner badge keeps its orange disk and white glyph. Working bot marks, which have no gaze mark, keep their color too. The empty status dot beside a Working mark keeps its fill, and the mark svg does not inherit the sidebar's light icon color.

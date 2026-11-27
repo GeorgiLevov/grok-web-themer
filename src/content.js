@@ -9,6 +9,7 @@
     STORAGE_KEYS,
     mapFromStorage,
     cacheEnabledOnPage,
+    cacheVarsOnPage,
     alphaScale,
     glassFill,
     rainOverlayAlpha,
@@ -364,6 +365,7 @@
     }
 
     lastEnabledVars = { ...vars };
+    cacheVarsOnPage(vars);
     paintRootState(vars);
     loadCustomBackground();
     startRootHealObserver();

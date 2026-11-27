@@ -18,6 +18,8 @@
   const STORAGE_KEYS = ["wgEnabled", "wgBlur", "wgDarkness", SCHEMA_KEY];
   const MIGRATION_REMOVE_KEYS = ["wgDensity"];
   const ENABLED_CACHE_KEY = "grok-web-themer:enabled";
+  // Last applied Blur and Darkness, so document_start can paint them on the first frame.
+  const VARS_CACHE_KEY = "grok-web-themer:vars";
   // Previous on/off flag, read once so an upgrade keeps the saved setting.
   const LEGACY_ENABLED_CACHE_KEY = ["grok", "rainy", "glass"].join("-") + ":enabled";
 
@@ -118,6 +120,26 @@
     }
   }
 
+  function cacheVarsOnPage(vars) {
+    try {
+      localStorage.setItem(
+        VARS_CACHE_KEY,
+        JSON.stringify({ wgBlur: clampBlur(vars.wgBlur), wgDarkness: clampDarkness(vars.wgDarkness) })
+      );
+    } catch {
+      /* grok.com may block storage in edge cases */
+    }
+  }
+
+  function readVarsCache() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VARS_CACHE_KEY) || "{}") || {};
+      return { wgBlur: clampBlur(raw.wgBlur), wgDarkness: clampDarkness(raw.wgDarkness) };
+    } catch {
+      return { wgBlur: DEFAULTS.wgBlur, wgDarkness: DEFAULTS.wgDarkness };
+    }
+  }
+
   function readEnabledCache() {
     try {
       const current = localStorage.getItem(ENABLED_CACHE_KEY);
@@ -151,6 +173,7 @@
     STORAGE_KEYS,
     MIGRATION_REMOVE_KEYS,
     ENABLED_CACHE_KEY,
+    VARS_CACHE_KEY,
     LEGACY_ENABLED_CACHE_KEY,
     migrateDarknessOldToNew,
     clampBlur,
@@ -164,5 +187,7 @@
     mapForStorage,
     cacheEnabledOnPage,
     readEnabledCache,
+    cacheVarsOnPage,
+    readVarsCache,
   };
 })();

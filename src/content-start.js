@@ -1,11 +1,13 @@
 /**
  * Runs at document_start to avoid a flash of the native grok.com theme.
- * Reads wgEnabled cache first; applies optimistic defaults when enabled.
+ * Reads the on/off cache and the last Blur and Darkness.
+ * A missing or bad cache uses the defaults. Theme off still wins.
  */
 (function () {
   const {
     DEFAULTS,
     readEnabledCache,
+    readVarsCache,
     alphaScale,
     glassFill,
     rainOverlayAlpha,
@@ -27,13 +29,14 @@
     );
   }
 
+  const vars = readVarsCache();
   ROOT.setAttribute("data-wg-enabled", "true");
   ROOT.style.setProperty("--wg-enabled", "1");
-  ROOT.style.setProperty("--wg-blur", `${DEFAULTS.wgBlur}px`);
-  ROOT.style.setProperty("--wg-blur-num", String(DEFAULTS.wgBlur));
-  ROOT.style.setProperty("--wg-darkness", String(DEFAULTS.wgDarkness));
-  ROOT.style.setProperty("--wg-rain-overlay", String(rainOverlayAlpha(DEFAULTS.wgDarkness)));
-  ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(DEFAULTS.wgDarkness)));
+  ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);
+  ROOT.style.setProperty("--wg-blur-num", String(vars.wgBlur));
+  ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
+  ROOT.style.setProperty("--wg-rain-overlay", String(rainOverlayAlpha(vars.wgDarkness)));
+  ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(vars.wgDarkness)));
   ROOT.style.setProperty("--wg-glass-fill", String(glassFill()));
   ROOT.style.setProperty("--wg-panel-alpha", "0.65");
   const shell = shellBackgroundRgb(DEFAULTS.wgBlur);
