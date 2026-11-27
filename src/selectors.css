@@ -161,16 +161,16 @@ html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
    STABLE: Descendant selectors under the nav landmark. */
 html[data-wg-enabled="true"] nav[aria-label] a,
 html[data-wg-enabled="true"] nav[aria-label] button,
-html[data-wg-enabled="true"] nav[aria-label] span,
+html[data-wg-enabled="true"] nav[aria-label] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)),
 html[data-wg-enabled="true"] aside[role="complementary"] a,
 html[data-wg-enabled="true"] aside[role="complementary"] button,
-html[data-wg-enabled="true"] aside[role="complementary"] span,
+html[data-wg-enabled="true"] aside[role="complementary"] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)),
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] a,
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] button,
-html[data-wg-enabled="true"] [data-wg-hook="sidebar"] span,
+html[data-wg-enabled="true"] [data-wg-hook="sidebar"] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)),
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] a,
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] button,
-html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span {
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span:not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *):not(:has(> [data-bot-gaze-mark])):not([data-account-trigger] span:has(> img)):not([data-settings-row] span:has(> img)) {
   color: #f5f5f5 !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
@@ -387,7 +387,7 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
       [data-wg-hook="sidebar"]
     ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="menu"] *):not([role="listbox"]):not(
       [role="navigation"]
-    ):not(header span:has(> [data-testid="conversation-title"]))) {
+    ):not(header span:has(> [data-testid="conversation-title"])):not([data-account-trigger] span:has(> img)):not([data-account-trigger] img):not([data-settings-row] span:has(> img)):not([data-settings-row] img):not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *)) {
     background-color: transparent !important;
     background-image: none !important;
   }
@@ -435,7 +435,7 @@ html[data-wg-enabled="true"] :where(body *:not(#onetrust-pc-sdk):not(#onetrust-p
     [data-wg-hook="sidebar"]
   ):not([data-wg-hook="composer"]):not([role="menu"]):not([role="menu"] *):not([role="listbox"]):not(
     [role="navigation"]
-  ):not(header span:has(> [data-testid="conversation-title"]))) {
+  ):not(header span:has(> [data-testid="conversation-title"])):not([data-account-trigger] span:has(> img)):not([data-account-trigger] img):not([data-settings-row] span:has(> img)):not([data-settings-row] img):not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *)) {
   background-color: transparent !important;
   background-image: none !important;
 }
@@ -631,9 +631,11 @@ html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
 /* --- Sidebar controls in light mode --- */
 /* TARGET: New chat, account, and other controls in the left column.
    STABLE: nav, role=navigation, and a sidebar column that is not the full-page wrapper.
-   Dark fill and light text. This does not paint controls white. */
-html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a),
-html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a) {
+   Dark fill and light text. This does not paint controls white.
+   Avatar skips: a photo img, the span that wraps that img, and a bot-gaze svg.
+   Those hooks are in the redacted captures. Non-avatar buttons stay on this fill. */
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a):not(:has(img)),
+html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a):not(:has(img)) {
   background-color: #1c1e26 !important;
   background-image: none !important;
   color: #f5f6f8 !important;
@@ -641,10 +643,31 @@ html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) 
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
-html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a) svg,
-html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a) svg {
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) :is(button, a):not(:has(img)) svg:not([data-bot-gaze-mark] svg),
+html[data-wg-enabled="true"] [class*="sidebar"]:not([class*="sidebar-wrapper"]) :is(button, a):not(:has(img)) svg:not([data-bot-gaze-mark] svg) {
   color: #f5f6f8 !important;
   fill: currentColor !important;
+}
+
+/* TARGET: Avatar disks and bot marks. They must match theme off.
+   STABLE: data-account-trigger img, data-settings-row img, data-bot-gaze-mark.
+   The photo span keeps grok's elevated fill. The bot keeps --x-color. */
+html[data-wg-enabled="true"] [data-account-trigger] span:has(> img),
+html[data-wg-enabled="true"] [data-settings-row] span:has(> img) {
+  color: var(--grok-text-primary) !important;
+  -webkit-text-fill-color: var(--grok-text-primary) !important;
+  background-color: var(--grok-bg-elevated) !important;
+  background-image: none !important;
+}
+html[data-wg-enabled="true"] [data-account-trigger] span:has(> img) img,
+html[data-wg-enabled="true"] [data-settings-row] span:has(> img) img {
+  color: var(--grok-text-primary) !important;
+  -webkit-text-fill-color: var(--grok-text-primary) !important;
+}
+html[data-wg-enabled="true"] [class*="sidebar-wrapper"] span:has(> [data-bot-gaze-mark]),
+html[data-wg-enabled="true"] :is(nav, [role="navigation"], aside[role="complementary"]) span:has(> [data-bot-gaze-mark]) {
+  color: var(--x-color) !important;
+  -webkit-text-fill-color: var(--x-color) !important;
 }
 
 /* --- Backdrop roots on the composer and suggestion chain --- */
@@ -716,7 +739,7 @@ html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-labe
   background-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
 }
-html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) svg { color: currentColor !important; }
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) svg:not([data-bot-gaze-mark] svg) { color: currentColor !important; }
 
 /* F5. Chips: scoped glass only. */
 html[data-wg-enabled="true"] :is([data-slot="composer-pill-row"] > * > button, [role="list"] > [role="listitem"] > button) {
@@ -744,7 +767,7 @@ html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-p
 html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :where(div, section, header, nav, aside, main, ul, li, form, fieldset):where(:not([role="switch"]):not([role="switch"] *):not([data-checked]):not([data-unchecked]):not([data-checked] *):not([data-unchecked] *)) {
   background-color: transparent !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(h1, h2, h3, h4, p, span, label, a, button, li, div) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(h1, h2, h3, h4, p, span, label, a, button, li, div):not([data-settings-row] span:has(> img)):not([data-settings-row] img):not([data-account-trigger] span:has(> img)):not([data-account-trigger] img):not([data-bot-gaze-mark]):not([data-bot-gaze-mark] *) {
   color: #f5f6f8 !important;
 }
 

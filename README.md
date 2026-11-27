@@ -1,5 +1,7 @@
 # Grok Web Themer
 
+Version 0.2.4.
+
 Firefox and Chromium theme for [grok.com](https://grok.com). Rain is the default skin. Custom backgrounds are planned (https://github.com/GeorgiLevov/grok-web-themer/issues/9).
 
 <!-- Screenshot: docs/screenshot.png (to be added) -->
