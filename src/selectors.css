@@ -628,8 +628,10 @@ html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
 /* --- Composer and suggestion glass --- */
 /* TARGET: Prompt form and the suggestion row buttons under the main landmark.
    STABLE: role=textbox inside the form, and button or role=option under role=main.
-   Fill alpha 0.42 stays translucent so backdrop blur can show. */
+   Fill alpha 0.42 stays translucent so backdrop blur can show.
+   form[data-composer] also covers the first frames before hydration (a textarea, no role=textbox yet). */
 html[data-wg-enabled="true"] form:has([role="textbox"]),
+html[data-wg-enabled="true"] form[data-composer],
 html[data-wg-enabled="true"] [data-wg-hook="composer"] {
   background-color: rgba(16, 18, 24, 0.42) !important;
   background-image: none !important;
