@@ -774,3 +774,64 @@ html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]) [data-placeh
   -webkit-text-fill-color: #c5cad3 !important;
   opacity: 1 !important;
 }
+
+/* --- Opaque signed-in shells --- */
+/* TARGET: Settings dialog, the account menu in a Radix popper, and the chat title pill.
+   STABLE: role=dialog outside the consent SDK, data-radix-popper-content-wrapper around a menu that is not the model menu, data-testid=conversation-title inside header.
+   The model menu and the OneTrust cookie dialog stay on the earlier 0.80 rule. */
+/* wg-opaque-glass */
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-consent-sdk [role="dialog"]):not(#onetrust-pc-sdk [role="dialog"]) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-consent-sdk [role="dialog"]):not(#onetrust-pc-sdk [role="dialog"]) :is(div, section, nav, aside, ul, li, header, form, fieldset, main) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-consent-sdk [role="dialog"]):not(#onetrust-pc-sdk [role="dialog"]) :is(h1, h2, h3, h4, p, span, label, a, button, li, [role="button"]) {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:has([role="menu"]:not([aria-label="Model"])) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+}
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]),
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]) :is(div, section, ul, li, header) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]) :is([role="menuitem"], [role^="menuitem"], a, button, span, p) {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-wg-enabled="true"] header:has([data-testid="conversation-title"]) :is(
+  [data-testid="conversation-title"],
+  *:has([data-testid="conversation-title"])
+) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+}
+/* /wg-opaque-glass */

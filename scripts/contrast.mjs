@@ -78,3 +78,27 @@ for (const key of Object.keys(SURFACES)) {
     `${key} on base only: ${contrastRatio(s.text, onBase).toFixed(2)}:1`
   );
 }
+
+const OPAQUE_GLASS = [18, 20, 26];
+const OPAQUE_ALPHA = 0.98;
+const OPAQUE_TEXT = [245, 246, 248];
+const WHITE = [255, 255, 255];
+console.log("");
+console.log("--- opaque signed-in shells (settings dialog, profile menu, chat title) ---");
+let opaqueMin = Infinity;
+for (const name of ["settings-dialog", "profile-menu", "chat-title"]) {
+  const onWhite = composite(OPAQUE_GLASS, OPAQUE_ALPHA, WHITE);
+  const onBright = composite(OPAQUE_GLASS, OPAQUE_ALPHA, TEXTURE_BRIGHT_BG);
+  const ratioWhite = contrastRatio(OPAQUE_TEXT, onWhite);
+  const ratioBright = contrastRatio(OPAQUE_TEXT, onBright);
+  const ratio = Math.min(ratioWhite, ratioBright);
+  opaqueMin = Math.min(opaqueMin, ratio);
+  console.log(
+    `${name}: text rgb(${OPAQUE_TEXT.join(",")}), glass rgba(18,20,26,${OPAQUE_ALPHA}), worst ${ratio.toFixed(2)}:1 (white ${ratioWhite.toFixed(2)}:1, texture ${ratioBright.toFixed(2)}:1)`
+  );
+  if (ratio < MIN_NORMAL) {
+    console.error(`FAIL: ${name} ${ratio.toFixed(2)}:1 is below ${MIN_NORMAL}:1`);
+    process.exitCode = 1;
+  }
+}
+console.log(`Minimum across new surfaces: ${opaqueMin.toFixed(2)}:1`);
