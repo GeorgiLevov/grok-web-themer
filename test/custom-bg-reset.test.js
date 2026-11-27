@@ -65,7 +65,6 @@ function runPopup({ sync, local, idb, blur, darkness }) {
     "wg-darkness": makeInput("wg-darkness", "range", { value: String(darkness) }),
     "wg-reset": makeButton("wg-reset"),
     "wg-remove-image": makeButton("wg-remove-image"),
-    "wg-customize": makeButton("wg-customize"),
     "wg-blur-val": { id: "wg-blur-val", textContent: "" },
     "wg-darkness-val": { id: "wg-darkness-val", textContent: "" },
   };
@@ -77,7 +76,7 @@ function runPopup({ sync, local, idb, blur, darkness }) {
     wgBgIdb: idb,
     wgExt: {
       i18n: { getMessage: () => "" },
-      runtime: { openOptionsPage() {} },
+      runtime: {},
       storage: { sync, local },
     },
   };
@@ -220,7 +219,7 @@ function runContent({ local, message, scheme = "moz-extension:" }) {
         sendMessage: (msg) => Promise.resolve(message(msg)),
       },
       storage: {
-        sync: { get: () => Promise.resolve({ wgSchema: 2, wgEnabled: true, wgBlur: 16, wgDarkness: 0.4 }) },
+        sync: { get: () => Promise.resolve({ wgSchema: 3, wgEnabled: true, wgBlur: 16, wgDarkness: 0.4 }) },
         local: {
           get: (keys) => local.get(keys),
         },
@@ -250,7 +249,7 @@ function testCssUsesSameLayer() {
 }
 
 async function testResetKeepsImageAndStillPaints() {
-  const sync = memoryArea({ wgSchema: 2, wgEnabled: true, wgBlur: 24, wgDarkness: 0.6 });
+  const sync = memoryArea({ wgSchema: 3, wgEnabled: true, wgBlur: 24, wgDarkness: 0.6 });
   sync.area = "sync";
   const local = memoryArea({ bgKind: "upload", bgMode: "cover", bgTile: 80, bgRev: 4 });
   local.area = "local";
@@ -285,11 +284,11 @@ async function testResetKeepsImageAndStillPaints() {
   assert.equal(content.props["--wg-bg-image"], undefined);
   const layer = content.document.querySelector("div[data-wg-bg-layer]");
   assert.match(layer.style.backgroundImage, /^url\("data:image\/png;base64,/);
-  assert.match(content.props["--wg-texture"], /rain-texture\.webp/);
+  assert.equal(content.props["--wg-texture"], undefined, "an upload does not keep the rain texture");
 }
 
 async function testRemoveImageRestoresRainAndKeepsSliders() {
-  const sync = memoryArea({ wgSchema: 2, wgEnabled: true, wgBlur: 16, wgDarkness: 0.4 });
+  const sync = memoryArea({ wgSchema: 3, wgEnabled: true, wgBlur: 16, wgDarkness: 0.4 });
   sync.area = "sync";
   const local = memoryArea({ bgKind: "upload", bgMode: "repeat", bgTile: 64, bgRev: 2 });
   local.area = "local";

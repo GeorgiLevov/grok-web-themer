@@ -10,6 +10,8 @@
     mapFromStorage,
     cacheEnabledOnPage,
     cacheVarsOnPage,
+    cacheHasCustom,
+    readVarsCache,
     alphaScale,
     glassFill,
     rainOverlayAlpha,
@@ -73,6 +75,72 @@
     ROOT.style.removeProperty("--wg-bg-size");
     ROOT.style.removeProperty("--wg-bg-repeat");
     ROOT.style.removeProperty("--wg-bg-position");
+    ROOT.removeAttribute("data-wg-bg-shown");
+    ROOT.removeAttribute("data-wg-hold");
+  }
+
+  function prefersReducedMotion() {
+    const query = ["(prefers-reduced-motion:", "reduce)"].join(" ");
+    return typeof matchMedia === "function" && matchMedia(query).matches;
+  }
+
+  function whenDecoded(url, apply) {
+    if (typeof Image !== "function") {
+      apply();
+      return;
+    }
+    const img = new Image();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      const decoded = typeof img.decode === "function" ? img.decode() : Promise.resolve();
+      Promise.resolve(decoded).then(apply, apply);
+    };
+    img.onload = finish;
+    img.onerror = () => {
+      if (!settled) {
+        settled = true;
+        apply();
+      }
+    };
+    img.src = url;
+    if (img.complete) finish();
+  }
+
+  function revealCustom() {
+    if (prefersReducedMotion()) {
+      ROOT.setAttribute("data-wg-bg-shown", "1");
+      return;
+    }
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
+    raf(() => raf(() => ROOT.setAttribute("data-wg-bg-shown", "1")));
+  }
+
+  function holdForCustom() {
+    ROOT.setAttribute("data-wg-hold", "image");
+    ROOT.style.removeProperty("--wg-texture");
+    try {
+      cacheHasCustom(true);
+    } catch {
+      /* The shell colour still shows if the page blocks the flag. */
+    }
+  }
+
+  function restoreRain() {
+    ROOT.removeAttribute("data-wg-hold");
+    ROOT.removeAttribute("data-wg-bg-shown");
+    try {
+      cacheHasCustom(false);
+    } catch {
+      /* Rain still paints from the texture set below. */
+    }
+    if (ROOT.getAttribute("data-wg-enabled") === "true" && ext && ext.runtime && ext.runtime.getURL) {
+      ROOT.style.setProperty(
+        "--wg-texture",
+        `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`
+      );
+    }
   }
 
   function bytesFromBase64(b64) {
@@ -145,29 +213,60 @@
   function paintCustom(meta, payload) {
     if (!meta || meta.bgKind !== "upload" || !payload || !payload.ok || !payload.base64) {
       clearCustomLayer();
+      restoreRain();
       return;
     }
-    revokeBgObjectUrl();
-    layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
-    ROOT.setAttribute("data-wg-bg", "upload");
+    holdForCustom();
+    const mime = payload.mime || "application/octet-stream";
+    let previewUrl = "";
     if (isGecko()) {
-      const mime = payload.mime || "application/octet-stream";
-      ROOT.style.removeProperty("--wg-bg-image");
-      ROOT.setAttribute("data-wg-bg-host", "gecko");
-      paintedImage = `url("data:${mime};base64,${payload.base64}")`;
-      const el = ensureBgLayer(meta);
-      el.style.backgroundImage = paintedImage;
-      el.setAttribute("data-wg-bg-rev", String(meta.bgRev));
+      previewUrl = `data:${mime};base64,${payload.base64}`;
     } else {
-      ROOT.removeAttribute("data-wg-bg-host");
-      clearBgLayer();
       const bytes = bytesFromBase64(payload.base64);
-      const blob = new Blob([bytes], { type: payload.mime || "application/octet-stream" });
+      const blob = new Blob([bytes], { type: mime });
+      revokeBgObjectUrl();
       bgObjectUrl = URL.createObjectURL(blob);
-      ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+      previewUrl = bgObjectUrl;
     }
-    placeCustom(meta);
-    paintedRev = meta.bgRev;
+    whenDecoded(previewUrl, () => {
+      if (ROOT.getAttribute("data-wg-enabled") !== "true") return;
+      revokeBgObjectUrl();
+      layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
+      ROOT.setAttribute("data-wg-bg", "upload");
+      ROOT.removeAttribute("data-wg-bg-shown");
+      if (isGecko()) {
+        ROOT.style.removeProperty("--wg-bg-image");
+        ROOT.setAttribute("data-wg-bg-host", "gecko");
+        paintedImage = `url("${previewUrl}")`;
+        const el = ensureBgLayer(meta);
+        el.style.opacity = prefersReducedMotion() ? "1" : "0";
+        el.style.backgroundImage = paintedImage;
+        el.setAttribute("data-wg-bg-rev", String(meta.bgRev));
+      } else {
+        if (!bgObjectUrl) {
+          const bytes = bytesFromBase64(payload.base64);
+          const blob = new Blob([bytes], { type: mime });
+          bgObjectUrl = URL.createObjectURL(blob);
+        }
+        ROOT.removeAttribute("data-wg-bg-host");
+        clearBgLayer();
+        ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+      }
+      placeCustom(meta);
+      paintedRev = meta.bgRev;
+      if (isGecko() && !prefersReducedMotion()) {
+        const el = findBgLayer();
+        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
+        raf(() => {
+          if (el) el.style.opacity = "1";
+          ROOT.setAttribute("data-wg-bg-shown", "1");
+        });
+      } else {
+        const el = isGecko() ? findBgLayer() : null;
+        if (el) el.style.opacity = "1";
+        revealCustom();
+      }
+    });
   }
 
   function placeCustom(meta) {
@@ -215,8 +314,10 @@
       .then((meta) => {
         if (!meta || meta.bgKind !== "upload") {
           clearCustomLayer();
+          restoreRain();
           return null;
         }
+        holdForCustom();
         if (meta.bgRev === paintedRev && customLayerPainted()) {
           layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
           placeCustom(meta);
@@ -225,7 +326,10 @@
         }
         return fetchCustomPayload().then((payload) => paintCustom(meta, payload));
       })
-      .catch(() => clearCustomLayer());
+      .catch(() => {
+        clearCustomLayer();
+        restoreRain();
+      });
   }
 
   function clearThemeInlineStyles() {
@@ -248,7 +352,11 @@
     if (!ROOT.style.getPropertyValue("--wg-enabled")) {
       return false;
     }
-    if (!ROOT.style.getPropertyValue("--wg-texture")) {
+    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-hold") === "image" || ROOT.getAttribute("data-wg-bg") === "upload";
+    const texture = ROOT.style.getPropertyValue("--wg-texture");
+    if (custom) {
+      if (texture) return false;
+    } else if (!texture) {
       return false;
     }
     if (String(ROOT.style.getPropertyValue("--wg-darkness")) !== String(vars.wgDarkness)) {
@@ -270,7 +378,12 @@
   }
 
   function paintRootState(vars) {
-    if (ext && ext.runtime && ext.runtime.getURL) {
+    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-bg") === "upload";
+    if (custom) {
+      ROOT.setAttribute("data-wg-hold", "image");
+      ROOT.style.removeProperty("--wg-texture");
+    } else if (ext && ext.runtime && ext.runtime.getURL) {
+      if (typeof ROOT.removeAttribute === "function") ROOT.removeAttribute("data-wg-hold");
       ROOT.style.setProperty(
         "--wg-texture",
         `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`

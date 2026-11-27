@@ -119,7 +119,7 @@ async function drainPromises() {
 }
 
 function schemaV2(extra = {}) {
-  return { wgSchema: 2, ...extra };
+  return { wgSchema: 3, ...extra };
 }
 
 async function testFirefoxPromiseOnlyStorage() {

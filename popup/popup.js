@@ -21,8 +21,14 @@
     blur: document.getElementById("wg-blur"),
     darkness: document.getElementById("wg-darkness"),
     reset: document.getElementById("wg-reset"),
-    customize: document.getElementById("wg-customize"),
     removeImage: document.getElementById("wg-remove-image"),
+    file: document.getElementById("wg-file"),
+    cover: document.getElementById("wg-cover"),
+    repeat: document.getElementById("wg-repeat"),
+    tile: document.getElementById("wg-tile"),
+    tileRow: document.getElementById("wg-tile-row"),
+    extra: document.getElementById("wg-bg-extra"),
+    error: document.getElementById("wg-error"),
     blurVal: document.getElementById("wg-blur-val"),
     darknessVal: document.getElementById("wg-darkness-val"),
   };
@@ -133,23 +139,63 @@
     writeToSync(vars);
   }
 
-  function refreshRemoveButton(kind) {
-    if (!els.removeImage) {
-      return;
-    }
+  function classOff(el, off) {
+    if (!el) return;
+    const parts = String(el.className || "").split(/\s+/).filter((name) => name && name !== "wg-off");
+    if (off) parts.push("wg-off");
+    el.className = parts.join(" ");
+  }
+
+  function showError(text) {
+    if (els.error) els.error.textContent = text || "";
+  }
+
+  function clampTile(value) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return 32;
+    return Math.min(1024, Math.max(32, n));
+  }
+
+  function syncImageControls(kind, mode) {
     const on = kind === "upload";
-    els.removeImage.disabled = !on;
-    els.removeImage.hidden = !on;
+    classOff(els.extra, !on);
+    if (els.removeImage) {
+      els.removeImage.disabled = !on;
+      els.removeImage.hidden = !on;
+    }
+    const repeat = mode === "repeat" || (els.repeat && els.repeat.checked && mode !== "cover");
+    if (els.repeat && mode) els.repeat.checked = mode === "repeat";
+    if (els.cover && mode) els.cover.checked = mode !== "repeat";
+    classOff(els.tileRow, !(on && (mode === "repeat" || (els.repeat && els.repeat.checked))));
+    if (els.tile) els.tile.disabled = !(on && repeat);
   }
 
   function loadImageState() {
     if (!ext || !ext.storage || !ext.storage.local) {
-      refreshRemoveButton("rain");
+      syncImageControls("rain", "cover");
       return;
     }
-    Promise.resolve(ext.storage.local.get(["bgKind"]))
-      .then((items) => refreshRemoveButton(items && items.bgKind))
-      .catch(() => refreshRemoveButton("rain"));
+    Promise.resolve(ext.storage.local.get(["bgKind", "bgMode", "bgTile"]))
+      .then((items) => {
+        const mode = items && items.bgMode === "repeat" ? "repeat" : "cover";
+        if (els.tile && items && items.bgTile) els.tile.value = String(clampTile(items.bgTile));
+        syncImageControls(items && items.bgKind, mode);
+      })
+      .catch(() => syncImageControls("rain", "cover"));
+  }
+
+  function writeImageMeta(patch) {
+    if (!ext || !ext.storage || !ext.storage.local) return Promise.resolve();
+    return Promise.resolve(ext.storage.local.get(["bgRev", "bgKind", "bgMode", "bgTile"])).then((items) => {
+      const rev = Number(items && items.bgRev) || 0;
+      return ext.storage.local.set({
+        bgKind: "upload",
+        bgMode: items && items.bgMode === "repeat" ? "repeat" : "cover",
+        bgTile: Number(items && items.bgTile) || 0,
+        ...patch,
+        bgRev: patch.bgRev != null ? patch.bgRev : rev + 1,
+      });
+    });
   }
 
   function removeImage() {
@@ -170,8 +216,68 @@
           });
         });
       })
-      .then(() => refreshRemoveButton("rain"))
-      .catch(() => refreshRemoveButton("upload"));
+      .then(() => {
+        if (els.file) els.file.value = "";
+        syncImageControls("rain", "cover");
+      })
+      .catch(() => syncImageControls("upload", "cover"));
+  }
+
+  function onFile() {
+    const validate = globalThis.wgBgValidate;
+    const sanitize = globalThis.wgSvgSanitize;
+    const idb = globalThis.wgBgIdb;
+    const file = els.file && els.file.files && els.file.files[0];
+    showError("");
+    if (!file || !validate || !idb) return;
+    if (file.size > validate.MAX_BYTES) {
+      showError(message("popupErrorSize"));
+      return;
+    }
+    const named = file.name || "";
+    // Read before any other await. A Firefox toolbar popup can close on the picker.
+    const pendingRead = file.arrayBuffer();
+    Promise.resolve(pendingRead)
+      .then((buf) => {
+        const bytes = new Uint8Array(buf);
+        const verdict = validate.validateBytes(bytes);
+        if (!verdict.ok) {
+          showError(verdict.code === "size" ? message("popupErrorSize") : message("popupErrorType"));
+          return null;
+        }
+        let next = bytes;
+        if (verdict.mime === "image/svg+xml") {
+          const clean = sanitize(new TextDecoder().decode(bytes));
+          if (!clean) {
+            showError(message("popupErrorRead"));
+            return null;
+          }
+          next = new TextEncoder().encode(clean);
+        }
+        const mode = els.repeat && els.repeat.checked ? "repeat" : "cover";
+        const tile = mode === "repeat" ? clampTile(els.tile && els.tile.value) : 0;
+        if (els.tile && mode === "repeat") els.tile.value = String(tile || 32);
+        return Promise.resolve(idb.putCustom({
+          blob: new Blob([next], { type: verdict.mime }),
+          type: verdict.mime,
+          size: next.length,
+          name: named,
+          updatedAt: Date.now(),
+        })).then(() => writeImageMeta({ bgMode: mode, bgTile: tile, bgRev: null }));
+      })
+      .then((wrote) => {
+        if (wrote === null) return;
+        syncImageControls("upload", els.repeat && els.repeat.checked ? "repeat" : "cover");
+      })
+      .catch(() => showError(message("popupErrorRead")));
+  }
+
+  function onMode() {
+    if (els.extra && String(els.extra.className || "").split(/\s+/).includes("wg-off")) return;
+    const mode = els.repeat && els.repeat.checked ? "repeat" : "cover";
+    const tile = mode === "repeat" ? clampTile(els.tile && els.tile.value) : 0;
+    syncImageControls("upload", mode);
+    writeImageMeta({ bgMode: mode, bgTile: tile, bgRev: null }).catch(() => showError(message("popupErrorRead")));
   }
 
   function onControlInput() {
@@ -191,16 +297,11 @@
     el.addEventListener("change", onControlChange);
   }
   els.reset.addEventListener("click", resetToDefaults);
-  if (els.customize) {
-    els.customize.addEventListener("click", () => {
-      if (ext && ext.runtime && typeof ext.runtime.openOptionsPage === "function") {
-        ext.runtime.openOptionsPage();
-      }
-    });
-  }
-  if (els.removeImage) {
-    els.removeImage.addEventListener("click", removeImage);
-  }
+  if (els.removeImage) els.removeImage.addEventListener("click", removeImage);
+  if (els.file) els.file.addEventListener("change", onFile);
+  if (els.cover) els.cover.addEventListener("change", onMode);
+  if (els.repeat) els.repeat.addEventListener("change", onMode);
+  if (els.tile) els.tile.addEventListener("change", onMode);
 
   const hooks = globalThis.wgPopupTestHooks;
   if (hooks && typeof hooks === "object") {

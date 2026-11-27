@@ -47,7 +47,7 @@ const BLUR_VAR = /var\(\s*--wg-blur(-num)?\b/;
 
 // 1. The rain layer: the rule that paints var(--wg-texture).
 const rainLayers = ALL.filter((r) => /background(-image)?\s*:[^;]*var\(\s*--wg-texture/.test(r.body));
-const uploadLayers = ALL.filter((r) => /\[data-wg-bg-layer\]/.test(r.selector));
+const uploadLayers = ALL.filter((r) => /\[data-wg-bg-layer\]/.test(r.selector) && /blur\(\s*var\(\s*--wg-blur/.test(r.body));
 assert.equal(uploadLayers.length, 1, "Firefox upload layer rule missing");
 const blurLayers = rainLayers.concat(uploadLayers);
 assert.ok(rainLayers.length >= 1, "no rule paints var(--wg-texture)");

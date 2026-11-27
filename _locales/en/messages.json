@@ -23,57 +23,37 @@
     "message": "Background",
     "description": "Popup: label for the background row."
   },
-  "popupCustomize": {
-    "message": "Customize",
-    "description": "Popup: button that opens the background options page."
+  "popupUpload": {
+    "message": "Upload image",
+    "description": "Popup: label for the background file picker."
+  },
+  "popupCover": {
+    "message": "Cover",
+    "description": "Popup: fit the uploaded image to the window, centered."
+  },
+  "popupRepeat": {
+    "message": "Repeat",
+    "description": "Popup: tile the uploaded image."
+  },
+  "popupTile": {
+    "message": "Tile size",
+    "description": "Popup: tile size in pixels. Shown only while Repeat is selected."
+  },
+  "popupErrorSize": {
+    "message": "File is larger than 10 MB.",
+    "description": "Popup: error when the file is over the size cap."
+  },
+  "popupErrorType": {
+    "message": "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF.",
+    "description": "Popup: error when the file type is not allowed."
+  },
+  "popupErrorRead": {
+    "message": "The image could not be read.",
+    "description": "Popup: error when the file cannot be decoded or stored."
   },
   "popupRemoveImage": {
     "message": "Remove image",
     "description": "Popup: button that deletes the uploaded image and restores rain. Slider values stay."
-  },
-  "optionsTitle": {
-    "message": "Background",
-    "description": "Options page heading."
-  },
-  "optionsFile": {
-    "message": "Image file",
-    "description": "Options page: label for the file picker."
-  },
-  "optionsSave": {
-    "message": "Save",
-    "description": "Options page: button that stores the chosen image."
-  },
-  "optionsCover": {
-    "message": "Cover",
-    "description": "Options page: cover fit mode."
-  },
-  "optionsRepeat": {
-    "message": "Repeat",
-    "description": "Options page: tile fit mode."
-  },
-  "optionsTile": {
-    "message": "Tile size",
-    "description": "Options page: label for the repeat tile size in pixels."
-  },
-  "optionsPreview": {
-    "message": "Preview",
-    "description": "Options page: label for the image preview."
-  },
-  "optionsResetRain": {
-    "message": "Reset to rain",
-    "description": "Options page: button that deletes the uploaded image."
-  },
-  "optionsErrorSize": {
-    "message": "File is larger than 10 MB.",
-    "description": "Options page: error when the file is over the size cap."
-  },
-  "optionsErrorType": {
-    "message": "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF.",
-    "description": "Options page: error when the file type is not allowed."
-  },
-  "optionsErrorRead": {
-    "message": "The image could not be read.",
-    "description": "Options page: error when the file cannot be decoded."
   },
   "popupBlur": {
     "message": "Blur",

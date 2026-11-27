@@ -139,7 +139,7 @@ try {
   const background = extras.map((msg) => msg.target).find((target) => target && String(target.url).includes("_generated_background_page.html"));
   assert.ok(background, "background page");
   const optionsUrl = new URL(background.url);
-  optionsUrl.pathname = "/options/options.html";
+  optionsUrl.pathname = "/popup/popup.html";
 
   async function openUrl(url, needle) {
     const tabs = await client.request("listTabs");
@@ -168,7 +168,7 @@ try {
         const b64len = 4 * Math.ceil(png.length / 3);
         const urlChars = b64len + 'url("data:image/png;base64,")'.length;
         wgBgIdb.putCustom({ blob, type: "image/png", size: png.length, name: "solid.png", updatedAt: 1 })
-          .then(() => browser.storage.sync.set({ wgSchema: 2, wgEnabled: true, wgBlur: 0, wgDarkness: 0 }))
+          .then(() => browser.storage.sync.set({ wgSchema: 3, wgEnabled: true, wgBlur: 0, wgDarkness: 0 }))
           .then(() => browser.storage.local.get(["bgRev"]))
           .then((items) => browser.storage.local.set({
             bgKind: "upload", bgMode: "cover", bgTile: 32, bgRev: (Number(items && items.bgRev) || 0) + 1,
@@ -191,7 +191,7 @@ try {
   }
 
   for (const size of SIZES) {
-    const optionsFrame = await openUrl(optionsUrl.href, "options.html");
+    const optionsFrame = await openUrl(optionsUrl.href, "popup.html");
     const stored = await storeSize(optionsFrame, size.chars);
     const frame = await openUrl(pageUrl, "127.0.0.1");
     let sample = null;

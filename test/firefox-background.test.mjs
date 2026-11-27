@@ -161,7 +161,7 @@ try {
   );
 
   const optionsUrl = new URL(background.url);
-  optionsUrl.pathname = "/options/options.html";
+  optionsUrl.pathname = "/popup/popup.html";
   const tabs = await client.request("listTabs");
   const tabTarget = await client.request({ to: tabs.tabs[0].actor, type: "getTarget" });
   await client.request({ to: tabTarget.frame.actor, type: "navigateTo", url: optionsUrl.href });
@@ -170,7 +170,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 200));
     const again = await client.request("listTabs");
     const next = await client.request({ to: again.tabs[0].actor, type: "getTarget" });
-    if (String(next.frame.url).includes("options.html")) page = next.frame;
+    if (String(next.frame.url).includes("popup.html")) page = next.frame;
   }
   assert.ok(page, "options page opened");
   await evalIn(

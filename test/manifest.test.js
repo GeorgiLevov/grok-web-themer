@@ -38,8 +38,7 @@ function testPermissions() {
 function testNoRemoteCode() {
   assert.deepEqual(manifest.background.scripts, ["src/bg-idb.js", "src/background.js"]);
   assert.equal(manifest.background.service_worker, undefined);
-  assert.equal(manifest.options_ui.page, "options/options.html");
-  assert.equal(manifest.options_ui.open_in_tab, true);
+  assert.equal(manifest.options_ui, undefined, "background controls live in the popup");
   assert.ok(!JSON.stringify(manifest.background).includes("http"), "background stays local");
   assert.ok(manifest.action?.default_popup, "action.default_popup required");
   assert.equal(manifest.action.default_popup, "popup/popup.html");

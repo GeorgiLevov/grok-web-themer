@@ -22,6 +22,14 @@ The model picker and the Settings language list highlight the row under the poin
 
 The composer shows the dark glass from the first frame, before the text box loads.
 
+With an uploaded image, the sidebar uses the same glass as it does over the rain, so the image shows through it. The message cards and the composer keep their dark tint.
+
+Background controls are in the popup. Open Background, choose an image, then Cover or Repeat. Tile size appears only for Repeat. Remove image appears only while an image is stored. There is no separate options page.
+
+Darkness 0 is the old darkest rain. The slider only goes darker from there. Saved darkness values move to 0 once. Reset uses that same 0.
+
+If an image is stored, the first frame is the plain dark page colour, not the rain. The image fades in when it is ready. Turning the theme off paints nothing. Removing the image brings the rain back.
+
 ## 0.2.4
 
 Avatar photo disks and bot marks keep their theme-off fill and color when the theme is on. The Primary Bot corner badge keeps its orange disk and white glyph. Working bot marks, which have no gaze mark, keep their color too. The empty status dot beside a Working mark keeps its fill, and the mark svg does not inherit the sidebar's light icon color.

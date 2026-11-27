@@ -43,7 +43,7 @@ function testMapFromStorageClamps() {
     wgEnabled: false,
     wgBlur: 2,
     wgDarkness: 1.5,
-    wgSchema: 2,
+    wgSchema: 3,
   });
   assert.equal(mapped.wgEnabled, false);
   assert.equal(mapped.wgBlur, 2);

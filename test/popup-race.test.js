@@ -40,7 +40,6 @@ function run(ext) {
     "wg-enabled": enabled,
     "wg-reset": { addEventListener() {} },
     "wg-remove-image": { addEventListener() {}, disabled: true, hidden: true },
-    "wg-customize": { addEventListener() {} },
     "wg-blur-val": { textContent: "" },
     "wg-darkness-val": { textContent: "" },
   };
@@ -79,7 +78,7 @@ function deferred() {
 }
 
 async function lateInitialRead() {
-  const stored = { wgSchema: 2, wgEnabled: true, wgBlur: 32, wgDarkness: 0 };
+  const stored = { wgSchema: 3, wgEnabled: true, wgBlur: 32, wgDarkness: 0 };
   const gets = [];
   const ext = {
     storage: {
@@ -115,7 +114,7 @@ async function lateInitialRead() {
 }
 
 async function lateWriteEcho() {
-  const stored = { wgSchema: 2, wgEnabled: true, wgBlur: 16, wgDarkness: 0 };
+  const stored = { wgSchema: 3, wgEnabled: true, wgBlur: 16, wgDarkness: 0 };
   const sets = [];
   const ext = {
     storage: {

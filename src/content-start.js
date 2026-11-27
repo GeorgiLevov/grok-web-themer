@@ -2,6 +2,7 @@
  * Runs at document_start to avoid a flash of the native grok.com theme.
  * Reads the on/off cache and the last Blur and Darkness.
  * A missing or bad cache uses the defaults. Theme off still wins.
+ * A stored custom image paints the shell colour here, not the rain.
  */
 (function () {
   const {
@@ -21,14 +22,16 @@
     return;
   }
 
-  if (ext && ext.runtime && ext.runtime.getURL) {
+  const vars = readVarsCache();
+  if (vars.hasCustom === true) {
+    ROOT.setAttribute("data-wg-hold", "image");
+  } else if (ext && ext.runtime && ext.runtime.getURL) {
     ROOT.style.setProperty(
       "--wg-texture",
       `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`
     );
   }
 
-  const vars = readVarsCache();
   ROOT.setAttribute("data-wg-enabled", "true");
   ROOT.style.setProperty("--wg-enabled", "1");
   ROOT.style.setProperty("--wg-blur", `${vars.wgBlur}px`);

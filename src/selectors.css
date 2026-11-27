@@ -105,9 +105,20 @@ html[data-wg-enabled="true"]::after {
   opacity: 1;
 }
 
-/* A custom image uses the same layer. It is not mirrored. */
+/* A custom image uses the same layer. It is not mirrored.
+   It fades in after it has decoded. Until then the shell colour shows. */
 html[data-wg-enabled="true"][data-wg-bg="upload"]::after {
   transform: none;
+  transition: opacity 400ms ease;
+}
+
+html[data-wg-enabled="true"][data-wg-hold="image"]:not([data-wg-bg-shown="1"])::after {
+  background-image: none;
+  opacity: 0;
+}
+
+html[data-wg-enabled="true"][data-wg-bg-shown="1"]::after {
+  opacity: 1;
 }
 
 /* Firefox paints the upload on its own element. ::after keeps only the darkness gradient. */
@@ -131,6 +142,15 @@ html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[d
   background-size: var(--wg-bg-size, cover);
   background-position: var(--wg-bg-position, center);
   background-repeat: var(--wg-bg-repeat, no-repeat);
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-wg-enabled="true"]::after,
+  html[data-wg-enabled="true"][data-wg-bg-host="gecko"] div[data-wg-bg-layer] {
+    transition: none !important;
+  }
 }
 
 /* TARGET: App shell above rain (stacking context on body).
@@ -1195,14 +1215,12 @@ html[data-wg-enabled="true"] button[aria-label^="View messages with"]:hover {
   background-color: #3a4454 !important;
 }
 /* Custom background: fixed minimum panel tint so text stays AA over a light image.
-   This does not use the Blur slider. */
+   This does not use the Blur slider. The sidebar is not in this list: it keeps
+   the same glass as over the rain, so the upload shows through it. */
 html[data-wg-enabled="true"][data-wg-bg="upload"] :is(
-  aside,
-  nav[aria-label],
   form,
   [data-testid="user-message"],
   [data-testid="assistant-message"],
-  [data-wg-hook="sidebar"],
   [data-wg-hook="composer"],
   [data-wg-hook="message-user"],
   [data-wg-hook="message-assistant"]

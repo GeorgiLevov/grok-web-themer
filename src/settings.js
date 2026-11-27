@@ -6,7 +6,7 @@
   const MAX_BLUR = 32;
   const MIN_DARKNESS = 0;
   const MAX_DARKNESS = 1;
-  const SCHEMA_VERSION = 2;
+  const SCHEMA_VERSION = 3;
   const SCHEMA_KEY = "wgSchema";
 
   const DEFAULTS = {
@@ -24,8 +24,9 @@
   const LEGACY_ENABLED_CACHE_KEY = ["grok", "rainy", "glass"].join("-") + ":enabled";
 
   /**
-   * Map pre-v2 wgDarkness (0–1, default 0.72) onto the v2 scale where
-   * new 0 matches old 1.0 rain darkness. Values below 1.0 migrate to new 0.
+   * Map a darkness value from before schema 3 onto the scale where new 0
+   * paints the old darkness-1 rain overlay. Every saved value at or below
+   * the old 1.00 maps to new 0. Schema 3 values are not passed here.
    * @param {number} oldDarkness
    */
   function migrateDarknessOldToNew(oldDarkness) {
@@ -66,9 +67,10 @@
     return 0.32;
   }
 
+  /** Black overlay on the background. New 0 matches the old darkness-1 alpha (0.5). */
   function rainOverlayAlpha(darkness) {
     const d = clampDarkness(darkness);
-    return 0.5 * d;
+    return 0.5 + 0.25 * d;
   }
 
   function shellBackgroundRgb() {
@@ -120,12 +122,32 @@
     }
   }
 
+  function writeVarsCache(blur, darkness, hasCustom) {
+    localStorage.setItem(
+      VARS_CACHE_KEY,
+      JSON.stringify({
+        wgBlur: blur,
+        wgDarkness: darkness,
+        wgSchema: SCHEMA_VERSION,
+        hasCustom: hasCustom === true,
+      })
+    );
+  }
+
   function cacheVarsOnPage(vars) {
     try {
-      localStorage.setItem(
-        VARS_CACHE_KEY,
-        JSON.stringify({ wgBlur: clampBlur(vars.wgBlur), wgDarkness: clampDarkness(vars.wgDarkness) })
-      );
+      const prev = readVarsCache();
+      writeVarsCache(clampBlur(vars.wgBlur), clampDarkness(vars.wgDarkness), prev.hasCustom === true);
+    } catch {
+      /* grok.com may block storage in edge cases */
+    }
+  }
+
+  /** Boolean only. Image bytes stay in IndexedDB, never in this cache. */
+  function cacheHasCustom(flag) {
+    try {
+      const prev = readVarsCache();
+      writeVarsCache(prev.wgBlur, prev.wgDarkness, flag === true);
     } catch {
       /* grok.com may block storage in edge cases */
     }
@@ -134,9 +156,17 @@
   function readVarsCache() {
     try {
       const raw = JSON.parse(localStorage.getItem(VARS_CACHE_KEY) || "{}") || {};
-      return { wgBlur: clampBlur(raw.wgBlur), wgDarkness: clampDarkness(raw.wgDarkness) };
+      const schema = Number(raw.wgSchema);
+      const darkness = Number.isFinite(schema) && schema >= SCHEMA_VERSION
+        ? clampDarkness(raw.wgDarkness)
+        : migrateDarknessOldToNew(raw.wgDarkness);
+      return {
+        wgBlur: clampBlur(raw.wgBlur),
+        wgDarkness: darkness,
+        hasCustom: raw.hasCustom === true,
+      };
     } catch {
-      return { wgBlur: DEFAULTS.wgBlur, wgDarkness: DEFAULTS.wgDarkness };
+      return { wgBlur: DEFAULTS.wgBlur, wgDarkness: DEFAULTS.wgDarkness, hasCustom: false };
     }
   }
 
@@ -188,6 +218,7 @@
     cacheEnabledOnPage,
     readEnabledCache,
     cacheVarsOnPage,
+    cacheHasCustom,
     readVarsCache,
   };
 })();

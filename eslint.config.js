@@ -39,7 +39,6 @@ export default [
       "src/svg-sanitize.js",
       "popup/popup.js",
       "popup/i18n.js",
-      "options/options.js",
     ],
     languageOptions: {
       sourceType: "script",

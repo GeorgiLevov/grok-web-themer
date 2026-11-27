@@ -62,7 +62,7 @@ function runStart(localStorage) {
 {
   const ls = makeStorage({
     "grok-web-themer:enabled": "true",
-    "grok-web-themer:vars": JSON.stringify({ wgBlur: 16, wgDarkness: 0.5 }),
+    "grok-web-themer:vars": JSON.stringify({ wgBlur: 16, wgDarkness: 0.5, wgSchema: 3 }),
   });
   const { props, attrs, settings } = runStart(ls);
   assert.equal(attrs["data-wg-enabled"], "true");
@@ -92,7 +92,7 @@ function runStart(localStorage) {
 {
   const off = runStart(makeStorage({
     "grok-web-themer:enabled": "false",
-    "grok-web-themer:vars": JSON.stringify({ wgBlur: 16, wgDarkness: 0.5 }),
+    "grok-web-themer:vars": JSON.stringify({ wgBlur: 16, wgDarkness: 0.5, wgSchema: 3 }),
   }));
   assert.equal(off.attrs["data-wg-enabled"], "false", "theme off wins");
   assert.equal(off.props["--wg-blur"], undefined, "theme off does not paint blur");

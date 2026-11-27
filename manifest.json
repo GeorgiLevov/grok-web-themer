@@ -22,10 +22,6 @@
     }
   },
   "permissions": ["storage"],
-  "options_ui": {
-    "page": "options/options.html",
-    "open_in_tab": true
-  },
   "background": {
     "scripts": ["src/bg-idb.js", "src/background.js"]
   },

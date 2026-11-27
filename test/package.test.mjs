@@ -171,7 +171,7 @@ function testWalkDirSkipsDotfiles() {
 
 function testDotfilesNotPackaged() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-dot-"));
-  for (const rel of ["manifest.json", "src", "popup", "options", "assets", "_locales"]) {
+  for (const rel of ["manifest.json", "src", "popup", "assets", "_locales"]) {
     const from = path.join(root, rel);
     const to = path.join(tmp, rel);
     if (fs.statSync(from).isDirectory()) {
@@ -245,7 +245,7 @@ function testDownloadsNotPackaged() {
   );
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-downloads-"));
-  for (const rel of ["manifest.json", "src", "popup", "options", "assets", "downloads", "_locales"]) {
+  for (const rel of ["manifest.json", "src", "popup", "assets", "downloads", "_locales"]) {
     const from = path.join(root, rel);
     const to = path.join(tmp, rel);
     if (fs.statSync(from).isDirectory()) {
@@ -279,7 +279,7 @@ function testDownloadsNotPackaged() {
 
 function testRuntimeFileCount() {
   const files = collectRuntimeRelativePaths(root);
-  assert.equal(files.length, 26, "runtime file count includes options, background, and image helpers");
+  assert.equal(files.length, 23, "runtime file count includes the popup upload, background, and image helpers");
   assert.ok(files.includes("_locales/en/messages.json"));
   assert.ok(files.includes("popup/i18n.js"));
   for (const [label, zipPath] of [
@@ -287,7 +287,7 @@ function testRuntimeFileCount() {
     ["Edge", edgeZip],
   ]) {
     const entries = listZipEntries(zipPath);
-    assert.equal(entries.length, 26, `${label} zip file count`);
+    assert.equal(entries.length, 23, `${label} zip file count`);
     assert.ok(entries.includes("_locales/en/messages.json"), `${label} locale file`);
   }
 }

@@ -27,11 +27,11 @@ function stripUpload(css) {
       "    var(--wg-texture);\n  background-size: cover;\n  background-position: center;\n  background-repeat: no-repeat;"
     )
     .replace(
-      /\n\/\* A custom image uses the same layer\. It is not mirrored\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]::after \{\n {2}transform: none;\n\}\n\n[\s\S]*?(?=\n\/\* TARGET: App shell)/,
+      /\n\/\* A custom image uses the same layer\. It is not mirrored\.\n {3}It fades in after it has decoded\. Until then the shell colour shows\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]::after \{\n {2}transform: none;\n {2}transition: opacity 400ms ease;\n\}\n\n[\s\S]*?(?=\n\/\* TARGET: App shell)/,
       ""
     )
     .replace(
-      /\n\/\* Custom background: fixed minimum panel tint so text stays AA over a light image\.\n {3}This does not use the Blur slider\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\] :is\(\n {2}aside,\n {2}nav\[aria-label\],\n {2}form,\n {2}\[data-testid="user-message"\],\n {2}\[data-testid="assistant-message"\],\n {2}\[data-wg-hook="sidebar"\],\n {2}\[data-wg-hook="composer"\],\n {2}\[data-wg-hook="message-user"\],\n {2}\[data-wg-hook="message-assistant"\]\n\) \{\n {2}background-color: rgba\(16, 18, 24, 0\.92\) !important;\n\}\n?$/,
+      /\n\/\* Custom background: fixed minimum panel tint so text stays AA over a light image\.\n {3}This does not use the Blur slider\. The sidebar is not in this list: it keeps\n {3}the same glass as over the rain, so the upload shows through it\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\] :is\(\n {2}form,\n {2}\[data-testid="user-message"\],\n {2}\[data-testid="assistant-message"\],\n {2}\[data-wg-hook="composer"\],\n {2}\[data-wg-hook="message-user"\],\n {2}\[data-wg-hook="message-assistant"\]\n\) \{\n {2}background-color: rgba\(16, 18, 24, 0\.92\) !important;\n\}\n?$/,
       ""
     );
 }
