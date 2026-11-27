@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -14,7 +15,27 @@ import { connectToFirefox } from "../node_modules/web-ext/lib/firefox/rdp-client
 import { packageExtension } from "../scripts/package.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FIREFOX = process.env.FIREFOX || "/home/ubuntu/.cache/ms-playwright/firefox-1572/firefox/firefox";
+const PNG_B64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+function resolveFirefox() {
+  const bin = process.env.FIREFOX || "firefox";
+  if (bin.includes("/")) {
+    if (!fs.existsSync(bin)) {
+      console.error(`Firefox not found at ${bin}. Set FIREFOX to the browser binary.`);
+      process.exit(1);
+    }
+    return bin;
+  }
+  try {
+    return execFileSync("which", [bin], { encoding: "utf8" }).trim();
+  } catch {
+    console.error("Firefox not found on PATH. Set FIREFOX to the browser binary.");
+    process.exit(1);
+  }
+}
+
+const FIREFOX = resolveFirefox();
 
 function zipManifest(zipPath) {
   return JSON.parse(execFileSync("unzip", ["-p", zipPath, "manifest.json"], { encoding: "utf8" }));
@@ -47,6 +68,13 @@ assert.deepEqual(edgeManifest.permissions, ["storage"]);
 
 const stage = fs.mkdtempSync(path.join(os.tmpdir(), "wg-ff-live-"));
 execFileSync("unzip", ["-q", built.firefoxZip, "-d", stage]);
+const liveManifest = JSON.parse(fs.readFileSync(path.join(stage, "manifest.json"), "utf8"));
+for (const entry of liveManifest.content_scripts) {
+  if (!entry.matches.includes("http://127.0.0.1/*")) {
+    entry.matches.push("http://127.0.0.1/*");
+  }
+}
+fs.writeFileSync(path.join(stage, "manifest.json"), JSON.stringify(liveManifest, null, 2));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "wg-ff-prof-"));
 fs.writeFileSync(
   path.join(profile, "user.js"),
@@ -59,6 +87,12 @@ fs.writeFileSync(
 );
 
 const port = await freePort();
+const pageServer = http.createServer((_req, res) => {
+  res.writeHead(200, { "content-type": "text/html" });
+  res.end("<!doctype html><title>layer</title><p>layer</p>");
+});
+await new Promise((resolve) => pageServer.listen(0, "127.0.0.1", resolve));
+const pageUrl = "http://127.0.0.1:" + pageServer.address().port + "/";
 const firefox = spawn(FIREFOX, [
   "-start-debugger-server", String(port),
   "-no-remote",
@@ -141,19 +175,64 @@ try {
   assert.ok(page, "options page opened");
   await evalIn(
     page.consoleActor,
-    `globalThis.__wg = "wait"; browser.runtime.sendMessage({ type: "getCustomBackground" }).then((res) => { globalThis.__wg = JSON.stringify(res); }).catch((err) => { globalThis.__wg = "ERR " + (err && err.message); }); "started"`
+    `globalThis.__wg = "wait";
+    const png = ${JSON.stringify(PNG_B64)};
+    const bin = atob(png);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: "image/png" });
+    wgBgIdb.putCustom({ blob: blob, type: "image/png", size: bytes.length, name: "dot.png", updatedAt: 1 })
+      .then(() => browser.storage.local.get(["bgRev"]))
+      .then((items) => {
+        const rev = Number(items && items.bgRev) || 0;
+        return browser.storage.local.set({ bgKind: "upload", bgMode: "cover", bgTile: 32, bgRev: rev + 1 });
+      })
+      .then(() => browser.runtime.sendMessage({ type: "getCustomBackground" }))
+      .then((res) => {
+        globalThis.__wg = JSON.stringify({
+          ok: !!(res && res.ok),
+          mime: res && res.mime,
+          size: res && res.size,
+          base64: res && res.base64,
+        });
+      })
+      .catch((err) => { globalThis.__wg = "ERR " + (err && err.message); });
+    "started"`
   );
   let roundTrip = "wait";
-  for (let i = 0; i < 15 && roundTrip === "wait"; i += 1) {
+  for (let i = 0; i < 20 && roundTrip === "wait"; i += 1) {
     roundTrip = await evalIn(page.consoleActor, "globalThis.__wg");
     if (roundTrip === "wait") await new Promise((resolve) => setTimeout(resolve, 150));
   }
   console.log("firefox upload round-trip", roundTrip);
-  assert.equal(roundTrip, JSON.stringify({ ok: false }));
+  const payload = JSON.parse(roundTrip);
+  assert.equal(payload.ok, true);
+  assert.equal(payload.mime, "image/png");
+  assert.equal(payload.base64, PNG_B64);
+  assert.equal(Buffer.from(payload.base64, "base64").length, Buffer.from(PNG_B64, "base64").length);
+
+  await client.request({ to: page.actor, type: "navigateTo", url: pageUrl });
+  let layer = "";
+  const deadline = Date.now() + 8000;
+  while (Date.now() < deadline && !layer.includes("data:image/png")) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const again = await client.request("listTabs");
+    const tab = again.tabs.find((item) => String(item.url).includes("127.0.0.1")) || again.tabs[0];
+    const next = await client.request({ to: tab.actor, type: "getTarget" });
+    if (!String(next.frame.url).includes("127.0.0.1")) continue;
+    layer = await evalIn(
+      next.frame.consoleActor,
+      `document.documentElement.style.getPropertyValue("--wg-bg-image") || ""`
+    );
+  }
+  console.log("firefox content layer", layer.slice(0, 80));
+  assert.match(layer, /^url\("data:image\/png;base64,/);
+  assert.ok(layer.includes(PNG_B64), "content script paints the stored PNG");
   console.log("firefox-background.test.mjs: pass");
 } finally {
   if (client) client.disconnect();
   firefox.kill("SIGKILL");
+  pageServer.close();
   fs.rmSync(stage, { recursive: true, force: true });
   fs.rmSync(profile, { recursive: true, force: true });
 }

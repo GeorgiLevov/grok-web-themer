@@ -131,7 +131,7 @@ function memoryArea(initial) {
   };
 }
 
-function runContent({ local, message }) {
+function runContent({ local, message, scheme = "moz-extension:" }) {
   const props = {};
   const attrs = {};
   const listeners = [];
@@ -182,7 +182,7 @@ function runContent({ local, message }) {
     wgContentTestHooks: {},
     wgExt: {
       runtime: {
-        getURL: (p) => `moz-extension://test/${p}`,
+        getURL: (p) => `${scheme}//test/${p}`,
         sendMessage: (msg) => Promise.resolve(message(msg)),
       },
       storage: {
@@ -248,7 +248,7 @@ async function testResetKeepsImageAndStillPaints() {
   });
   await drain();
   assert.equal(content.attrs["data-wg-bg"], "upload");
-  assert.match(content.props["--wg-bg-image"], /^url\("blob:/);
+  assert.match(content.props["--wg-bg-image"], /^url\("data:image\/png;base64,/);
   assert.match(content.props["--wg-texture"], /rain-texture\.webp/);
 }
 
@@ -305,7 +305,37 @@ async function testSliderChangeDoesNotRefetch() {
   await drain();
   assert.equal(afterLoad, 1, "the first paint fetches the image once");
   assert.equal(calls, 1, "a slider change refetched the image (" + calls + ")");
-  assert.equal(content.props["--wg-bg-image"], image, "the painted blob URL stays");
+  assert.equal(content.props["--wg-bg-image"], image, "the painted image stays");
+}
+
+async function testFirefoxPaintsDataUrl() {
+  const local = memoryArea({ bgKind: "upload", bgMode: "cover", bgTile: 80, bgRev: 4 });
+  const content = runContent({
+    local,
+    scheme: "moz-extension:",
+    message() {
+      return { ok: true, mime: "image/png", size: 8, name: "a.png", base64: PNG_B64 };
+    },
+  });
+  await drain();
+  assert.equal(
+    content.props["--wg-bg-image"],
+    `url("data:image/png;base64,${PNG_B64}")`,
+    "Firefox paints a data URL"
+  );
+}
+
+async function testChromiumPaintsBlob() {
+  const local = memoryArea({ bgKind: "upload", bgMode: "cover", bgTile: 80, bgRev: 4 });
+  const content = runContent({
+    local,
+    scheme: "chrome-extension:",
+    message() {
+      return { ok: true, mime: "image/png", size: 8, name: "a.png", base64: PNG_B64 };
+    },
+  });
+  await drain();
+  assert.match(content.props["--wg-bg-image"], /^url\("blob:/, "Chromium paints a blob URL");
 }
 
 async function main() {
@@ -313,6 +343,8 @@ async function main() {
   await testResetKeepsImageAndStillPaints();
   await testRemoveImageRestoresRainAndKeepsSliders();
   await testSliderChangeDoesNotRefetch();
+  await testFirefoxPaintsDataUrl();
+  await testChromiumPaintsBlob();
   console.log("custom-bg-reset.test.js: all checks passed");
 }
 

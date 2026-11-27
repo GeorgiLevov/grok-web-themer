@@ -111,6 +111,48 @@ const states = await opened.page.evaluate(() => {
 });
 await opened.page.hover('section[data-state="live"] [role="group"] > div');
 const hoverBg = await opened.page.evaluate(() => getComputedStyle(document.querySelector('section[data-state="live"] [role="group"] > div')).backgroundColor);
+const backdropRatios = await opened.page.evaluate(() => {
+  const parse = (text) => {
+    const m = String(text).match(/[\d.]+/g);
+    if (!m) return [0, 0, 0, 1];
+    const n = m.map(Number);
+    return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+  };
+  const over = (fg, bg) => {
+    const a = fg[3] == null ? 1 : fg[3];
+    return [
+      Math.round(fg[0] * a + bg[0] * (1 - a)),
+      Math.round(fg[1] * a + bg[1] * (1 - a)),
+      Math.round(fg[2] * a + bg[2] * (1 - a)),
+    ];
+  };
+  const lum = (rgb) => {
+    const f = rgb.map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  };
+  const ratio = (a, b) => {
+    const A = lum(a);
+    const B = lum(b);
+    return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
+  };
+  const rows = document.querySelectorAll('section[data-state="live"] [role="group"] > div');
+  const card = parse(getComputedStyle(rows[0].closest("section")).backgroundColor);
+  const rest = parse(getComputedStyle(rows[1]).backgroundColor);
+  const hover = parse(getComputedStyle(rows[0]).backgroundColor);
+  const text = parse(getComputedStyle(rows[0]).color).slice(0, 3);
+  const names = { white: [255, 255, 255], "mid-rain": [90, 100, 110], black: [0, 0, 0] };
+  const out = {};
+  for (const [name, backdrop] of Object.entries(names)) {
+    const cardPx = over(card, backdrop.concat([1]));
+    const restPx = over(rest, cardPx.concat([1]));
+    const hoverPx = over(hover, cardPx.concat([1]));
+    out[name] = { hover: ratio(hoverPx, restPx), text: ratio(text, hoverPx) };
+  }
+  return out;
+});
 await opened.page.locator('section[data-state="live"] [role="group"] > div[tabindex="0"]').focus();
 const rowRing = await opened.page.evaluate(() => {
   const row = document.querySelector('section[data-state="live"] [role="group"] > div');
@@ -139,7 +181,9 @@ for (const key of ["title", "row", "badge", "detail", "running", "success"]) {
 if (!on.outline.includes("solid") || !on.outline.includes("rgb(142, 182, 255)")) fails.push("focus ring " + on.outline);
 if (on.gaze !== off.gaze) fails.push("chip gaze ON " + on.gaze + " OFF " + off.gaze);
 if (on.mark !== off.mark) fails.push("chip mark ON " + on.mark + " OFF " + off.mark);
-const hover = hoverBg.match(/[\d.]+/g).map(Number);
+const hp = hoverBg.match(/[\d.]+/g).map(Number);
+const hoverAlpha = hp.length > 3 ? hp[3] : 1;
+const hover = [0, 1, 2].map((i) => Math.round(hp[i] * hoverAlpha + states.card[i] * (1 - hoverAlpha)));
 const hoverRatio = (() => {
   const lum = (rgb) => {
     const f = rgb.slice(0, 3).map((v) => {
@@ -153,11 +197,15 @@ const hoverRatio = (() => {
   return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
 })();
 if (!(hoverRatio >= 3)) fails.push("row hover vs rest " + hoverRatio + " hover " + hoverBg);
+for (const [name, row] of Object.entries(backdropRatios)) {
+  if (!(row.hover >= 3)) fails.push(name + " hover vs rest " + row.hover);
+  if (!(row.text >= 4.5)) fails.push(name + " text on hover " + row.text);
+}
 if (!(states.close >= 3)) fails.push("close X vs card " + states.close);
 if (!rowRing.includes("solid") || !rowRing.includes("rgb(142, 182, 255)")) fails.push("row focus ring " + rowRing);
 if (newBadge !== "rgba(0, 0, 0, 0)") fails.push("New badge bg " + newBadge);
 
-console.log("bot-cards", JSON.stringify({ on, offGaze: off.gaze, offMark: off.mark, hoverRatio, close: states.close, rowRing, newBadge }));
+console.log("bot-cards", JSON.stringify({ on, offGaze: off.gaze, offMark: off.mark, hoverRatio, backdrops: backdropRatios, close: states.close, rowRing, newBadge }));
 if (fails.length) {
   for (const line of fails) console.log("bot-fail", line);
   assert.equal(fails.length, 0, fails.join("\n"));

@@ -1073,7 +1073,7 @@ html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > di
 }
 html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:hover,
 html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within {
-  background-color: #636e7a !important;
+  background-color: #66717d !important;
 }
 html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within {
   outline: 2px solid #8eb6ff !important;

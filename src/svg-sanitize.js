@@ -147,7 +147,8 @@
           node.removeAttribute(attr.name);
           continue;
         }
-        if (name === "href" || name === "xlink:href") {
+        const local = String(attr.localName || "").toLowerCase();
+        if (local === "href") {
           if (!localHref(attr.value)) {
             node.removeAttribute(attr.name);
           }

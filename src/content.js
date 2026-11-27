@@ -67,17 +67,36 @@
     return out;
   }
 
+  function isGecko() {
+    return (
+      typeof ext.runtime.getURL === "function" &&
+      String(ext.runtime.getURL("")).startsWith("moz-extension:")
+    );
+  }
+
+  function customLayerPainted() {
+    if (isGecko()) {
+      return ROOT.style.getPropertyValue("--wg-bg-image").startsWith('url("data:');
+    }
+    return Boolean(bgObjectUrl);
+  }
+
   function paintCustom(meta, payload) {
     if (!meta || meta.bgKind !== "upload" || !payload || !payload.ok || !payload.base64) {
       clearCustomLayer();
       return;
     }
     revokeBgObjectUrl();
-    const bytes = bytesFromBase64(payload.base64);
-    const blob = new Blob([bytes], { type: payload.mime || "application/octet-stream" });
-    bgObjectUrl = URL.createObjectURL(blob);
     ROOT.setAttribute("data-wg-bg", "upload");
-    ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+    if (isGecko()) {
+      const mime = payload.mime || "application/octet-stream";
+      ROOT.style.setProperty("--wg-bg-image", `url("data:${mime};base64,${payload.base64}")`);
+    } else {
+      const bytes = bytesFromBase64(payload.base64);
+      const blob = new Blob([bytes], { type: payload.mime || "application/octet-stream" });
+      bgObjectUrl = URL.createObjectURL(blob);
+      ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+    }
     placeCustom(meta);
     paintedRev = meta.bgRev;
   }
@@ -129,7 +148,7 @@
           clearCustomLayer();
           return null;
         }
-        if (meta.bgRev === paintedRev && bgObjectUrl) {
+        if (meta.bgRev === paintedRev && customLayerPainted()) {
           placeCustom(meta);
           return null;
         }
