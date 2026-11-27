@@ -59,10 +59,9 @@
     return Math.min(0.98, Math.max(0.42, 0.62 + 0.38 * d));
   }
 
-  /** Resolved glass fill from blur px (numeric; blur must read in screenshots). */
-  function glassFill(blur) {
-    const b = clampBlur(blur);
-    return Math.min(0.88, Math.max(0.28, 0.32 + 0.032 * b));
+  /** Fixed glass fill. Equals the value the default Blur slider (0px) gives. */
+  function glassFill() {
+    return 0.32;
   }
 
   function rainOverlayAlpha(darkness) {

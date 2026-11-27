@@ -38,8 +38,8 @@ html[data-wg-enabled="true"] [data-wg-glass="viewport"] {
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"],
 html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.18) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.18) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.18) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.18) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
 }
@@ -48,8 +48,8 @@ html[data-wg-enabled="true"] [class*="sidebar-wrapper"] > div {
    STABLE: data-wg-glass applied by the content script surface guard. */
 html[data-wg-enabled="true"] [data-wg-glass="shell"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.12) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.12) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.12) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.12) !important;
 }
 
 /* TARGET: Primary chat column card (opaque #191919 layer over rain).
@@ -57,8 +57,8 @@ html[data-wg-enabled="true"] [data-wg-glass="shell"] {
 html[data-wg-enabled="true"] [class*="pane-card"],
 html[data-wg-enabled="true"] [data-wg-glass="panel"] {
   background: rgba(22, 24, 30, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
 }
@@ -88,9 +88,10 @@ html[data-wg-enabled="true"]::before {
 html[data-wg-enabled="true"]::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: calc(-2 * var(--wg-blur, 0px));
   z-index: 0;
   pointer-events: none;
+  filter: blur(var(--wg-blur, 0px));
   background-image:
     linear-gradient(
       rgba(0, 0, 0, var(--wg-rain-overlay, 0)),
@@ -150,8 +151,8 @@ html[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] aside[role="complementary"],
 html[data-wg-enabled="true"] [data-wg-hook="sidebar"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 18px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
@@ -199,8 +200,8 @@ html[data-wg-enabled="true"] [data-message-author="user"],
 html[data-wg-enabled="true"] article[aria-label*="You" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
   background: rgba(28, 30, 38, calc(var(--wg-alpha-scale) * 1.031)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.85)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.85)) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 22px !important;
   color: #f5f5f5 !important;
@@ -215,8 +216,8 @@ html[data-wg-enabled="true"] article[aria-label*="Grok" i],
 html[data-wg-enabled="true"] article[aria-label*="Assistant" i],
 html[data-wg-enabled="true"] [data-wg-hook="message-assistant"] {
   background: rgba(24, 26, 34, calc(var(--wg-alpha-scale) * 1)) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 20px !important;
   color: #f5f5f5 !important;
@@ -230,8 +231,8 @@ html[data-wg-enabled="true"] footer form,
 html[data-wg-enabled="true"] form[role="search"],
 html[data-wg-enabled="true"] [data-wg-hook="composer"] {
   background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 999px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
@@ -256,8 +257,8 @@ html[data-wg-enabled="true"] [role="textbox"]::placeholder {
 html[data-wg-enabled="true"] header[role="banner"],
 html[data-wg-enabled="true"] [data-wg-hook="top-bar"] {
   background: rgba(18, 20, 26, calc(var(--wg-alpha-scale) * 0.846)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.7)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.7)) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #e0e0e0 !important;
 }
@@ -298,8 +299,8 @@ html[data-wg-enabled="true"] .tiptap.ProseMirror {
 html[data-wg-enabled="true"] [role="main"] [role="option"],
 html[data-wg-enabled="true"] [role="main"] button[class*="rounded"] {
   background: rgba(20, 22, 28, calc(var(--wg-alpha-scale) * 0.95)) !important;
-  backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.75)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--wg-blur, 0px) * 0.75)) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) !important;
   color: #f0f0f0 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
@@ -353,8 +354,8 @@ html[data-wg-enabled="true"] [data-radix-popper-content-wrapper],
 html.light[data-wg-enabled="true"] [class*="sidebar-wrapper"],
 html[data-theme="light"][data-wg-enabled="true"] [class*="sidebar-wrapper"] {
   background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * 1.05)) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
   color: #f5f5f5 !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
@@ -404,8 +405,8 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
   html[data-wg-enabled="true"] [role="search"],
   html[data-wg-enabled="true"] form[role="search"] {
     background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * 1.05)) !important;
-    backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
-    -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+    backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
+    -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
     color: #f5f5f5 !important;
     border-color: rgba(255, 255, 255, 0.16) !important;
   }
@@ -413,18 +414,18 @@ html[data-theme="light"][data-wg-enabled="true"] textarea {
   html[data-wg-enabled="true"] [class*="pane-card"],
   html[data-wg-enabled="true"] [class*="sidebar-wrapper"] {
     background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * var(--wg-glass-fill, 0.72))) !important;
-    backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
-    -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.15) !important;
+    backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
+    -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.15) !important;
     color: #f5f5f5 !important;
   }
 }
 
-/* --- Rain visible in both schemes; blur lives on chrome only --- */
+/* --- Rain visible in both schemes; blur lives on the background image only --- */
 /* TARGET: Opaque grok shells (lab()/rgb washes) in dark and light.
    STABLE: element type + landmarks; does not depend on hashed class names.
    Full-viewport sidebar-wrapper is the app shell, not a sidebar column — a
-   fill there is a flat veil over the rain. Droplets stay sharp on empty
-   background. Backdrop blur is only on composer, pane, and nav. */
+   fill there is a flat veil over the rain. The Blur slider blurs html::after
+   only. Panel fill and backdrop-filter stay at the default slider values. */
 html[data-wg-enabled="true"] :where(body *:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):not([data-wg-glass]):not([role="dialog"]):not(
     [data-radix-popper-content-wrapper]
   ):not([role="dialog"] *):not([class*="pane-card"]):not(footer form):not(nav):not(aside):not(
@@ -466,8 +467,8 @@ html.light[data-wg-enabled="true"] nav[aria-label],
 html[data-wg-enabled="true"] nav[aria-label] {
   background: rgba(16, 18, 24, 0.08) !important;
   background-image: none !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -549,8 +550,8 @@ html[data-wg-enabled="true"] :is(
   /* Inset ring, not a border: a 1px border on a collapsed aside is a 2px flex item. */
   border-style: none;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -560,8 +561,8 @@ html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrus
   background-image: none !important;
   border-style: none;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -605,8 +606,8 @@ html[data-wg-enabled="true"] [data-wg-hook="composer"] {
   background-color: rgba(16, 18, 24, 0.42) !important;
   background-image: none !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
   color: #f5f6f8 !important;
 }
 
@@ -622,8 +623,8 @@ html[data-wg-enabled="true"] [data-wg-hook="message-user"] {
   background-image: none !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 22px !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.2) !important;
   color: #f5f6f8 !important;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
@@ -711,8 +712,8 @@ html[data-wg-enabled="true"] :is([data-testid="user-message"], [data-user-messag
   /* Inset ring, not a border: grok sets an inline measured width on the bubble, so a border wraps the text. */
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
   color: #f5f6f8 !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.2) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.2) !important;
 }
 /* The transcript scroller carries a fade mask -> it is a backdrop root, so the bubble
    can only blur what is inside the log (nothing). Drop the fade mask while themed. */
@@ -747,8 +748,8 @@ html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-labe
 /* F5. Chips: scoped glass only. */
 html[data-wg-enabled="true"] :is([data-slot="composer-pill-row"] > * > button, [role="list"] > [role="listitem"] > button) {
   background-color: rgba(16, 18, 24, 0.42) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
   color: #f5f6f8 !important;
 }
@@ -1012,8 +1013,8 @@ html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"
   color: #f5f6f8 !important;
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+  backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(var(--wg-panel-blur, 0px)) saturate(1.25) !important;
 }
 html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
   box-shadow: none !important;

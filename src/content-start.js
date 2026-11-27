@@ -34,7 +34,7 @@
   ROOT.style.setProperty("--wg-darkness", String(DEFAULTS.wgDarkness));
   ROOT.style.setProperty("--wg-rain-overlay", String(rainOverlayAlpha(DEFAULTS.wgDarkness)));
   ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(DEFAULTS.wgDarkness)));
-  ROOT.style.setProperty("--wg-glass-fill", String(glassFill(DEFAULTS.wgBlur)));
+  ROOT.style.setProperty("--wg-glass-fill", String(glassFill()));
   ROOT.style.setProperty("--wg-panel-alpha", "0.65");
   const shell = shellBackgroundRgb(DEFAULTS.wgBlur);
   ROOT.style.setProperty("background-color", `rgb(${shell.r}, ${shell.g}, ${shell.b})`);

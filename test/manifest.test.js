@@ -26,7 +26,13 @@ function testMatches() {
 
 function testPermissions() {
   assert.deepEqual(manifest.permissions, ["storage"], 'permissions must be ["storage"] only');
-  assert.equal(manifest.host_permissions, undefined, "no host_permissions key in PR1");
+  assert.equal(manifest.host_permissions, undefined, "no host_permissions");
+  assert.equal(manifest.optional_host_permissions, undefined, "no optional_host_permissions");
+  assert.equal(
+    manifest.permissions.includes("unlimitedStorage"),
+    false,
+    "no unlimitedStorage"
+  );
 }
 
 function testNoRemoteCode() {

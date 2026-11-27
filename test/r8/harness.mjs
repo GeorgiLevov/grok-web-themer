@@ -254,7 +254,9 @@ export async function compare(page, a, b) {
       sa += la; sa2 += la * la; sb += lb; sb2 += lb * lb;
     }
     const m = n / 3;
-    return { mae: +(sum / n).toFixed(2), stdA: +Math.sqrt(sa2 / m - (sa / m) ** 2).toFixed(2), stdB: +Math.sqrt(sb2 / m - (sb / m) ** 2).toFixed(2), meanA: +(sa / m).toFixed(1), meanB: +(sb / m).toFixed(1) };
+    const varA = Math.max(0, sa2 / m - (sa / m) ** 2);
+    const varB = Math.max(0, sb2 / m - (sb / m) ** 2);
+    return { mae: +(sum / n).toFixed(2), stdA: +Math.sqrt(varA).toFixed(2), stdB: +Math.sqrt(varB).toFixed(2), meanA: +(sa / m).toFixed(1), meanB: +(sb / m).toFixed(1) };
   }, { a: a.toString("base64"), b: b.toString("base64") });
 }
 

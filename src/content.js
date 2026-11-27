@@ -63,7 +63,7 @@
     ) {
       return false;
     }
-    if (String(ROOT.style.getPropertyValue("--wg-glass-fill")) !== String(glassFill(vars.wgBlur))) {
+    if (String(ROOT.style.getPropertyValue("--wg-glass-fill")) !== String(glassFill())) {
       return false;
     }
     if (String(ROOT.style.getPropertyValue("--wg-alpha-scale")) !== String(alphaScale(vars.wgDarkness))) {
@@ -86,7 +86,7 @@
     ROOT.style.setProperty("--wg-darkness", String(vars.wgDarkness));
     ROOT.style.setProperty("--wg-rain-overlay", String(rainOverlayAlpha(vars.wgDarkness)));
     ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(vars.wgDarkness)));
-    ROOT.style.setProperty("--wg-glass-fill", String(glassFill(vars.wgBlur)));
+    ROOT.style.setProperty("--wg-glass-fill", String(glassFill()));
     ROOT.style.setProperty("--wg-panel-alpha", "0.65");
     const shell = shellBackgroundRgb(vars.wgBlur);
     ROOT.style.setProperty("background-color", `rgb(${shell.r}, ${shell.g}, ${shell.b})`);
