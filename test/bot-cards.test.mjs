@@ -75,7 +75,58 @@ await setTheme(opened.page, { enabled: false, blur: 0, dark: 0 });
 const off = await opened.page.evaluate(paintScript);
 await setTheme(opened.page, { enabled: true, blur: 16, dark: 0 });
 const on = await opened.page.evaluate(paintScript);
+const states = await opened.page.evaluate(() => {
+  const parse = (text) => {
+    const m = String(text).match(/[\d.]+/g);
+    if (!m) return [0, 0, 0, 1];
+    const n = m.map(Number);
+    return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+  };
+  const over = (fg, bg) => {
+    const a = fg[3] == null ? 1 : fg[3];
+    return [
+      Math.round(fg[0] * a + bg[0] * (1 - a)),
+      Math.round(fg[1] * a + bg[1] * (1 - a)),
+      Math.round(fg[2] * a + bg[2] * (1 - a)),
+    ];
+  };
+  const lum = (rgb) => {
+    const f = rgb.map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  };
+  const ratio = (a, b) => {
+    const A = lum(a);
+    const B = lum(b);
+    return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
+  };
+  const row = document.querySelector('section[data-state="live"] [role="group"] > div');
+  const card = parse(getComputedStyle(row.parentElement.closest("section")).backgroundColor);
+  const rest = over(parse(getComputedStyle(row).backgroundColor), card.slice(0, 3).concat([1]));
+  const close = document.querySelector("[data-slot='request-card-header'] button");
+  const closeColor = parse(getComputedStyle(close).color);
+  return { rest, card: card.slice(0, 3), close: ratio(closeColor.slice(0, 3), card.slice(0, 3)) };
+});
+await opened.page.hover('section[data-state="live"] [role="group"] > div');
+const hoverBg = await opened.page.evaluate(() => getComputedStyle(document.querySelector('section[data-state="live"] [role="group"] > div')).backgroundColor);
+await opened.page.locator('section[data-state="live"] [role="group"] > div[tabindex="0"]').focus();
+const rowRing = await opened.page.evaluate(() => {
+  const row = document.querySelector('section[data-state="live"] [role="group"] > div');
+  const ring = getComputedStyle(row);
+  return ring.outlineStyle + " " + ring.outlineWidth + " " + ring.outlineColor;
+});
 await opened.browser.close();
+
+const chat = await openFixture(path.join(ROOT, "test", "fixtures", "chat-signed-in-redacted.html"), { scheme: "light" });
+await injectExtension(chat.page);
+await setTheme(chat.page, { enabled: true, blur: 0, dark: 0 });
+const newBadge = await chat.page.evaluate(() => {
+  const el = [...document.querySelectorAll('[data-slot="badge"]')].find((node) => node.textContent.trim() === "New");
+  return el ? getComputedStyle(el).backgroundColor : "missing";
+});
+await chat.browser.close();
 
 const fails = [];
 if (!(on.cardAlpha >= 0.9)) fails.push("card root transparent ON " + on.cardBg);
@@ -88,8 +139,25 @@ for (const key of ["title", "row", "badge", "detail", "running", "success"]) {
 if (!on.outline.includes("solid") || !on.outline.includes("rgb(142, 182, 255)")) fails.push("focus ring " + on.outline);
 if (on.gaze !== off.gaze) fails.push("chip gaze ON " + on.gaze + " OFF " + off.gaze);
 if (on.mark !== off.mark) fails.push("chip mark ON " + on.mark + " OFF " + off.mark);
+const hover = hoverBg.match(/[\d.]+/g).map(Number);
+const hoverRatio = (() => {
+  const lum = (rgb) => {
+    const f = rgb.slice(0, 3).map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  };
+  const A = lum(hover);
+  const B = lum(states.rest);
+  return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
+})();
+if (!(hoverRatio >= 3)) fails.push("row hover vs rest " + hoverRatio + " hover " + hoverBg);
+if (!(states.close >= 3)) fails.push("close X vs card " + states.close);
+if (!rowRing.includes("solid") || !rowRing.includes("rgb(142, 182, 255)")) fails.push("row focus ring " + rowRing);
+if (newBadge !== "rgba(0, 0, 0, 0)") fails.push("New badge bg " + newBadge);
 
-console.log("bot-cards", JSON.stringify({ on, offGaze: off.gaze, offMark: off.mark }));
+console.log("bot-cards", JSON.stringify({ on, offGaze: off.gaze, offMark: off.mark, hoverRatio, close: states.close, rowRing, newBadge }));
 if (fails.length) {
   for (const line of fails) console.log("bot-fail", line);
   assert.equal(fails.length, 0, fails.join("\n"));

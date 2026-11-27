@@ -65,6 +65,10 @@
     if (!file) {
       return;
     }
+    if (file.size > validate.MAX_BYTES) {
+      showError(message("optionsErrorSize"));
+      return;
+    }
     file.arrayBuffer().then((buf) => {
       const bytes = new Uint8Array(buf);
       const verdict = validate.validateBytes(bytes);

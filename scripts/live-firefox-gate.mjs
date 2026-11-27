@@ -1109,13 +1109,6 @@ function assertScheme(result, errors) {
       `${result.label}: darkness 0 vs 1 lumaΔ ${darknessLuma.toFixed(3)} pixel MAE ${darknessMae.toFixed(3)} (need lumaΔ >= 3 or MAE >= 2.5)`
     );
   }
-  const blurMae = Math.max(
-    p.blurGlassPixelMae,
-    p.blurPanelPixelMae,
-    p.blurRainPixelMae,
-    p.blurFullPixelMae
-  );
-  const blurLuma = Math.max(p.blurGlassLumaDelta, p.blurPanelLumaDelta);
   for (const name of ["composer", "other"]) {
     const g = s.blurGlass?.[name];
     if (!g || g.ok === false) {

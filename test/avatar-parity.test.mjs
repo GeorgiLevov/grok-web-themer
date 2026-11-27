@@ -209,7 +209,6 @@ assert.ok(watched.length >= 1, "fixture has no Working row");
 for (let i = 0; i < watched.length; i++) {
   const offRow = watched[i];
   const onRow = [...stateOn.rows, ...hoverOn].find((row) => row.row === offRow.row);
-  const dotOff = named(offRow, (node) => node.name === "span");
   const dots = offRow.nodes.filter((node) => node.name === "span" && node.bg === "rgb(32, 192, 96)");
   assert.ok(dots.length === 1, offRow.row + " missing the 6x6 status dot");
   const dotOn = onRow.nodes[offRow.nodes.indexOf(dots[0])];

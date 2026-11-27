@@ -10,6 +10,8 @@ The sidebar Unread dot keeps its fill and color when the theme is on. The Pinned
 
 Question cards and cursor cards use the Settings glass. Titles, rows, badges, and details stay readable. The Messaged chip keeps the bot color.
 
+Firefox loads the upload helper before the background script, so an image upload answers again. Card badges and split buttons stay inside the card. Option rows darken on hover and focus. A slider move does not download the image again.
+
 ## 0.2.4
 
 Avatar photo disks and bot marks keep their theme-off fill and color when the theme is on. The Primary Bot corner badge keeps its orange disk and white glyph. Working bot marks, which have no gaze mark, keep their color too. The empty status dot beside a Working mark keeps its fill, and the mark svg does not inherit the sidebar's light icon color.

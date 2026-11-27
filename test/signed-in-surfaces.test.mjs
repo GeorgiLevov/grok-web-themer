@@ -102,7 +102,7 @@ async function contrastAgainstSurface(page, textSel, surfaceSel) {
   });
   const box = await page.locator(surfaceSel).first().boundingBox();
   const png = await page.screenshot({ clip: box });
-  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const pixels = [];
   for (let i = 0; i < data.length; i += 4) {
     pixels.push([data[i], data[i + 1], data[i + 2], data[i] + data[i + 1] + data[i + 2]]);

@@ -18,6 +18,8 @@ export default [
         wgBgIdb: "readonly",
         wgBgValidate: "readonly",
         wgSvgSanitize: "readonly",
+        wgSurfaceGuard: "readonly",
+        wgStorageMigrate: "readonly",
         importScripts: "readonly",
       },
     },

@@ -1060,19 +1060,24 @@ html[data-wg-enabled="true"] [data-slot="request-card-detail"] * {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
-  background-color: transparent !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
   border-radius: 8px !important;
 }
 html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div :not(span[aria-hidden="true"]) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div:hover,
-html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div:focus-within {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:hover,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within {
+  background-color: #636e7a !important;
+}
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within {
+  outline: 2px solid #8eb6ff !important;
+  outline-offset: 2px !important;
 }
 html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div > span[aria-hidden="true"] {
   color: #f5f6f8 !important;
@@ -1097,23 +1102,23 @@ html[data-wg-enabled="true"] button[aria-label^="View messages with"]:focus-visi
   outline: 2px solid #8eb6ff !important;
   outline-offset: 2px !important;
 }
-html[data-wg-enabled="true"] [data-slot="badge"][data-variant="success"] {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="badge"][data-variant="success"] {
   color: #f0fdf4 !important;
   -webkit-text-fill-color: #f0fdf4 !important;
   background-color: #166534 !important;
 }
-html[data-wg-enabled="true"] [data-slot="badge"][data-variant="running"] {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="badge"][data-variant="running"] {
   color: #dbeafe !important;
   -webkit-text-fill-color: #dbeafe !important;
   background-color: #1e3a8a !important;
 }
-html[data-wg-enabled="true"] [data-slot="badge"][data-variant]:not([data-variant="success"]):not([data-variant="running"]) {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="badge"][data-variant]:not([data-variant="success"]):not([data-variant="running"]) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   background-color: #2c3548 !important;
 }
-html[data-wg-enabled="true"] [data-slot="split-button-action"],
-html[data-wg-enabled="true"] [data-slot="split-button-toggle"] {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="split-button-action"],
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="split-button-toggle"] {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   background-color: rgba(18, 20, 26, 0.98) !important;
@@ -1123,8 +1128,8 @@ html[data-wg-enabled="true"] [data-slot="split-button-toggle"] {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
   border-radius: 8px !important;
 }
-html[data-wg-enabled="true"] [data-slot="split-button-action"]:hover,
-html[data-wg-enabled="true"] [data-slot="split-button-toggle"]:hover {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="split-button-action"]:hover,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="split-button-toggle"]:hover {
   background-color: #3a4454 !important;
 }
 html[data-wg-enabled="true"] button[aria-label^="View messages with"] {

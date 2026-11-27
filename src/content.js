@@ -46,8 +46,11 @@
     bgObjectUrl = null;
   }
 
+  let paintedRev = null;
+
   function clearCustomLayer() {
     revokeBgObjectUrl();
+    paintedRev = null;
     ROOT.removeAttribute("data-wg-bg");
     ROOT.style.removeProperty("--wg-bg-image");
     ROOT.style.removeProperty("--wg-bg-size");
@@ -75,6 +78,11 @@
     bgObjectUrl = URL.createObjectURL(blob);
     ROOT.setAttribute("data-wg-bg", "upload");
     ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+    placeCustom(meta);
+    paintedRev = meta.bgRev;
+  }
+
+  function placeCustom(meta) {
     if (meta.bgMode === "repeat") {
       const tile = Math.min(1024, Math.max(32, Math.round(Number(meta.bgTile) || 32)));
       ROOT.style.setProperty("--wg-bg-size", `${tile}px auto`);
@@ -119,6 +127,10 @@
       .then((meta) => {
         if (!meta || meta.bgKind !== "upload") {
           clearCustomLayer();
+          return null;
+        }
+        if (meta.bgRev === paintedRev && bgObjectUrl) {
+          placeCustom(meta);
           return null;
         }
         return fetchCustomPayload().then((payload) => paintCustom(meta, payload));
@@ -213,7 +225,6 @@
     if (rootHealObserver || typeof MutationObserver !== "function") {
       return;
     }
-    const target = document.body || ROOT;
     rootHealObserver = new MutationObserver(() => {
       if (!rootHealing) {
         ensureRootState();

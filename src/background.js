@@ -2,7 +2,9 @@
  * Serves the uploaded image to content scripts as base64.
  * Chrome runtime messages are JSON, so bytes travel as text.
  */
-importScripts("bg-idb.js");
+if (typeof importScripts === "function" && !globalThis.wgBgIdb) {
+  importScripts("bg-idb.js");
+}
 
 const CHUNK = 700000;
 let cached = null;

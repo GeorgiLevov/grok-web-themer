@@ -27,7 +27,7 @@
     "open_in_tab": true
   },
   "background": {
-    "scripts": ["src/background.js"]
+    "scripts": ["src/bg-idb.js", "src/background.js"]
   },
   "action": {
     "default_popup": "popup/popup.html",

@@ -108,4 +108,17 @@ for (const f of ["src/content.js", "src/content-start.js"]) {
   assert.ok(!/glassFill\(\s*[^)]*[Bb]lur/.test(src), `${f} must not compute glass fill from blur`);
 }
 
+for (const r of ALL) {
+  for (const part of r.selector.split(",")) {
+    const sel = part.trim();
+    if (/::|:(before|after)\b/.test(sel)) continue;
+    const last = sel.split(/\s+/).pop();
+    if (!/^(html|body)(?![-\w])/.test(last)) continue;
+    const filter = decls(r.body).find((d) => d.prop === "filter");
+    if (!filter) continue;
+    const value = filter.value.replace(/\s*!important/, "").trim();
+    assert.equal(value, "none", `${r.file} sets a filter on ${sel}: ${filter.value}`);
+  }
+}
+
 console.log("blur-layer.test.js: all checks passed");

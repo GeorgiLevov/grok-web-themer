@@ -41,6 +41,59 @@
     return text;
   }
 
+  function cssUnescape(value) {
+    const text = String(value || "");
+    let out = "";
+    let i = 0;
+    while (i < text.length) {
+      if (text[i] !== "\\") {
+        out += text[i];
+        i += 1;
+        continue;
+      }
+      const hex = /^[0-9a-fA-F]{1,6}/.exec(text.slice(i + 1));
+      if (hex) {
+        out += String.fromCharCode(parseInt(hex[0], 16));
+        i += 1 + hex[0].length;
+        if (text[i] === " ") {
+          i += 1;
+        }
+        continue;
+      }
+      if (i + 1 < text.length) {
+        out += text[i + 1];
+        i += 2;
+        continue;
+      }
+      i += 1;
+    }
+    return out;
+  }
+
+  function hasRemoteUrl(value) {
+    const texts = [String(value || ""), cssUnescape(value)];
+    for (const text of texts) {
+      const lower = text.toLowerCase();
+      let i = 0;
+      while (i < text.length) {
+        const at = lower.indexOf("url(", i);
+        if (at === -1) {
+          break;
+        }
+        const end = text.indexOf(")", at);
+        if (end === -1) {
+          return true;
+        }
+        const inner = stripQuotes(text.slice(at + 4, end)).trim();
+        if (!inner.startsWith("#")) {
+          return true;
+        }
+        i = end + 1;
+      }
+    }
+    return false;
+  }
+
   function cleanStyle(value) {
     let text = String(value || "");
     let at = text.toLowerCase().indexOf("@import");
@@ -101,12 +154,20 @@
           continue;
         }
         if (name === "style") {
+          if (hasRemoteUrl(attr.value) && String(attr.value).includes("\\")) {
+            node.removeAttribute(attr.name);
+            continue;
+          }
           const next = cleanStyle(attr.value);
-          if (!next) {
+          if (!next || hasRemoteUrl(next)) {
             node.removeAttribute(attr.name);
           } else if (next !== attr.value) {
             node.setAttribute(attr.name, next);
           }
+          continue;
+        }
+        if (hasRemoteUrl(attr.value)) {
+          node.removeAttribute(attr.name);
         }
       }
     }

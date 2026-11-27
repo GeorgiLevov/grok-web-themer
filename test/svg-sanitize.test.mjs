@@ -16,7 +16,7 @@ const rain = fs.readFileSync(path.join(root, "src", "rain-skin.css"), "utf8");
 const dirty = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" onload="alert(1)">
   <script>alert(1)</script>
   <a href="https://evil.example/"><text>x</text></a>
-  <rect id="r" width="10" height="10" style="@import url(https://evil.example/a.css); fill: url(#ok);"/>
+  <rect id="r" width="10" height="10" style="@import url(https://evil.example/a.css); fill: url(#ok);" fill="url(https://evil.example/p.png)" clip-path="url(#ok)" filter="\\75 rl(https://evil.example/q.png)"/>
   <use href="#r" xlink:href="https://evil.example/a.svg"/>
 </svg>`;
 

@@ -155,7 +155,7 @@ export async function probe(page, targets = TARGETS) {
           if (r.cssRules && r.media) { if (matchMedia(r.media.mediaText).matches) walk(r.cssRules, r.media.mediaText, file); continue; }
           if (!r.selectorText) continue;
           for (const s of splitSel(r.selectorText)) {
-            let ok = false; try { ok = el.matches(s); } catch {}
+            let ok = false; try { ok = el.matches(s); } catch { ok = false; }
             if (ok) {
               const decl = {};
               for (const p of ["background", "background-color", "color", "backdrop-filter", "opacity", "filter", "transform", "isolation", "border", "box-shadow", "min-width", "min-height"]) {

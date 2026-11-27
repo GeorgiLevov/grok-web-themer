@@ -236,7 +236,10 @@ export function packageExtension(repoRoot = root) {
     const edgeManifestPath = path.join(edgeStaging, "manifest.json");
     const edgeManifest = JSON.parse(fs.readFileSync(edgeManifestPath, "utf8"));
     delete edgeManifest.browser_specific_settings;
-    const worker = edgeManifest.background?.service_worker || edgeManifest.background?.scripts?.[0];
+    const scripts = edgeManifest.background?.scripts || [];
+    const worker = scripts.includes("src/background.js")
+      ? "src/background.js"
+      : edgeManifest.background?.service_worker || scripts[0];
     if (worker) {
       edgeManifest.background = { service_worker: worker };
     }

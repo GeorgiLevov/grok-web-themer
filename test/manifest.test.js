@@ -36,7 +36,7 @@ function testPermissions() {
 }
 
 function testNoRemoteCode() {
-  assert.deepEqual(manifest.background.scripts, ["src/background.js"]);
+  assert.deepEqual(manifest.background.scripts, ["src/bg-idb.js", "src/background.js"]);
   assert.equal(manifest.background.service_worker, undefined);
   assert.equal(manifest.options_ui.page, "options/options.html");
   assert.equal(manifest.options_ui.open_in_tab, true);

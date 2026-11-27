@@ -23,15 +23,15 @@ const rainBase = fs.readFileSync(
 function stripUpload(css) {
   return css
     .replace(
-      /    var\(--wg-bg-image, var\(--wg-texture\)\);\n  background-size: 100% 100%, var\(--wg-bg-size, cover\);\n  background-position: center, var\(--wg-bg-position, center\);\n  background-repeat: no-repeat, var\(--wg-bg-repeat, no-repeat\);/,
+      / {4}var\(--wg-bg-image, var\(--wg-texture\)\);\n {2}background-size: 100% 100%, var\(--wg-bg-size, cover\);\n {2}background-position: center, var\(--wg-bg-position, center\);\n {2}background-repeat: no-repeat, var\(--wg-bg-repeat, no-repeat\);/,
       "    var(--wg-texture);\n  background-size: cover;\n  background-position: center;\n  background-repeat: no-repeat;"
     )
     .replace(
-      /\n\/\* A custom image uses the same layer\. It is not mirrored\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]::after \{\n  transform: none;\n\}\n\n/,
+      /\n\/\* A custom image uses the same layer\. It is not mirrored\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]::after \{\n {2}transform: none;\n\}\n\n/,
       "\n"
     )
     .replace(
-      /\n\/\* Custom background: fixed minimum panel tint so text stays AA over a light image\.\n   This does not use the Blur slider\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\] :is\(\n  aside,\n  nav\[aria-label\],\n  form,\n  \[data-testid="user-message"\],\n  \[data-testid="assistant-message"\],\n  \[data-wg-hook="sidebar"\],\n  \[data-wg-hook="composer"\],\n  \[data-wg-hook="message-user"\],\n  \[data-wg-hook="message-assistant"\]\n\) \{\n  background-color: rgba\(16, 18, 24, 0\.92\) !important;\n\}\n?$/,
+      /\n\/\* Custom background: fixed minimum panel tint so text stays AA over a light image\.\n {3}This does not use the Blur slider\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\] :is\(\n {2}aside,\n {2}nav\[aria-label\],\n {2}form,\n {2}\[data-testid="user-message"\],\n {2}\[data-testid="assistant-message"\],\n {2}\[data-wg-hook="sidebar"\],\n {2}\[data-wg-hook="composer"\],\n {2}\[data-wg-hook="message-user"\],\n {2}\[data-wg-hook="message-assistant"\]\n\) \{\n {2}background-color: rgba\(16, 18, 24, 0\.92\) !important;\n\}\n?$/,
       ""
     );
 }

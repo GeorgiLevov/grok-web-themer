@@ -128,7 +128,11 @@ function testFirefoxManifestKeepsGecko() {
     GECKO_ID,
     "Firefox zip gecko id"
   );
-  assert.deepEqual(manifest.background.scripts, ["src/background.js"]);
+  assert.deepEqual(manifest.background.scripts, ["src/bg-idb.js", "src/background.js"]);
+  assert.ok(
+    manifest.background.scripts.indexOf("src/bg-idb.js") < manifest.background.scripts.indexOf("src/background.js"),
+    "Firefox loads bg-idb.js before background.js"
+  );
 }
 
 function testEdgeManifestMv3() {

@@ -288,10 +288,31 @@ async function testRemoveImageRestoresRainAndKeepsSliders() {
   assert.equal(content.props["--wg-blur"], "16px");
 }
 
+async function testSliderChangeDoesNotRefetch() {
+  let calls = 0;
+  const local = memoryArea({ bgKind: "upload", bgMode: "cover", bgTile: 80, bgRev: 4 });
+  const content = runContent({
+    local,
+    message() {
+      calls += 1;
+      return { ok: true, mime: "image/png", size: 8, name: "a.png", base64: PNG_B64 };
+    },
+  });
+  await drain();
+  const image = content.props["--wg-bg-image"];
+  const afterLoad = calls;
+  content.listeners[0]({ wgBlur: { oldValue: 16, newValue: 8 } }, "sync");
+  await drain();
+  assert.equal(afterLoad, 1, "the first paint fetches the image once");
+  assert.equal(calls, 1, "a slider change refetched the image (" + calls + ")");
+  assert.equal(content.props["--wg-bg-image"], image, "the painted blob URL stays");
+}
+
 async function main() {
   testCssUsesSameLayer();
   await testResetKeepsImageAndStillPaints();
   await testRemoveImageRestoresRainAndKeepsSliders();
+  await testSliderChangeDoesNotRefetch();
   console.log("custom-bg-reset.test.js: all checks passed");
 }
 
