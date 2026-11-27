@@ -59,7 +59,7 @@ export const SURFACES = {
   suggestion: { rgb: [20, 22, 28], text: [232, 234, 237], multiplier: 0.95 },
 };
 
-/** 99.9th-percentile brightest pixel on rainy-glass.webp after 8px blur (see scripts/measure-texture-bright.mjs). */
+/** 99.9th-percentile brightest pixel on rain-texture.webp after 8px blur (see scripts/measure-texture-bright.mjs). */
 export const TEXTURE_BRIGHT_BG = textureBright.rgb;
 
 export const TEXTURE_BASE = [11, 13, 18];

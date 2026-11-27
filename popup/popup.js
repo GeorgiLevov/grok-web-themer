@@ -3,7 +3,7 @@
  */
 (function () {
   const ext = wgExt;
-  const { STORAGE_KEYS, mapFromStorage, mapForStorage } = wgSettings;
+  const { STORAGE_KEYS, DEFAULTS, mapFromStorage, mapForStorage } = wgSettings;
   const { runSchemaMigration } = wgStorageMigrate;
   const WRITE_THROTTLE_MS = 600;
 
@@ -20,17 +20,26 @@
     enabled: document.getElementById("wg-enabled"),
     blur: document.getElementById("wg-blur"),
     darkness: document.getElementById("wg-darkness"),
-    enabledVal: document.getElementById("wg-enabled-val"),
+    reset: document.getElementById("wg-reset"),
     blurVal: document.getElementById("wg-blur-val"),
     darknessVal: document.getElementById("wg-darkness-val"),
   };
 
   let pendingWriteTimer = null;
 
+  function message(key, substitution) {
+    if (!ext || !ext.i18n || typeof ext.i18n.getMessage !== "function") {
+      return "";
+    }
+    if (substitution === undefined) {
+      return ext.i18n.getMessage(key);
+    }
+    return ext.i18n.getMessage(key, String(substitution));
+  }
+
   function updateLabels(vars) {
-    els.enabledVal.textContent = vars.wgEnabled ? "on" : "off";
-    els.blurVal.textContent = `${vars.wgBlur}px`;
-    els.darknessVal.textContent = vars.wgDarkness.toFixed(2);
+    els.blurVal.textContent = message("popupBlurValue", vars.wgBlur);
+    els.darknessVal.textContent = message("popupDarknessValue", vars.wgDarkness.toFixed(2));
   }
 
   function syncUi(vars) {
@@ -98,6 +107,13 @@
     writeToSync(readUi());
   }
 
+  function resetToDefaults() {
+    cancelPendingWrite();
+    const vars = mapForStorage(DEFAULTS);
+    syncUi(vars);
+    writeToSync(vars);
+  }
+
   function onControlInput() {
     updateLabels(readUi());
     schedulePersist();
@@ -112,6 +128,7 @@
     el.addEventListener("input", onControlInput);
     el.addEventListener("change", onControlChange);
   }
+  els.reset.addEventListener("click", resetToDefaults);
 
   const hooks = globalThis.wgPopupTestHooks;
   if (hooks && typeof hooks === "object") {
@@ -121,6 +138,7 @@
       writeToSync,
       readUi,
       cancelPendingWrite,
+      resetToDefaults,
       getPendingTimer: () => pendingWriteTimer,
     });
   }

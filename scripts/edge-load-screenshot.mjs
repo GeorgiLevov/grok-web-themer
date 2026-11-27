@@ -24,7 +24,7 @@ async function extensionIdFromPreferences(userDataDir) {
       for (const [id, meta] of Object.entries(settings)) {
         const extensionPath = meta.path || "";
         if (
-          extensionPath.includes("grok-rainy-glass") ||
+          extensionPath.includes("grok-web-themer") ||
           extensionPath.includes("edge-unpacked")
         ) {
           return id;

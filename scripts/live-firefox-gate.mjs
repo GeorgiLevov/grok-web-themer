@@ -15,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const zipPath =
   process.env.WG_ZIP_PATH ||
-  path.join(root, "dist", "grok-rainy-glass-web-theme-firefox-0.2.2.zip");
+  path.join(root, "dist", `grok-web-themer-firefox-${JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8")).version}.zip`);
 const logPath = process.env.WG_LOG_PATH || "/cursor/stores/self/pr7-diagnose-live-r6.json";
 const shotsDir = process.env.WG_SHOTS_DIR || "/cursor/stores/self/pr7-shots-r6";
 const execFileAsync = promisify(execFile);

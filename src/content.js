@@ -76,7 +76,7 @@
     if (ext && ext.runtime && ext.runtime.getURL) {
       ROOT.style.setProperty(
         "--wg-texture",
-        `url("${ext.runtime.getURL("assets/rainy-glass.webp")}")`
+        `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`
       );
     }
     ROOT.setAttribute("data-wg-enabled", "true");

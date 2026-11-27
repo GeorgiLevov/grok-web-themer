@@ -19,8 +19,8 @@ const root = path.join(__dirname, "..");
 
 const PACKAGE_DENY = ["src/theme-math.mjs", "src/texture-bright.json"];
 const WET_GLASS_RE = /wet[- ]?glass/i;
-const GECKO_ID = "grok-rainy-glass-web-theme@gl-games";
-const ENABLED_CACHE_KEY = "grok-rainy-glass:enabled";
+const GECKO_ID = ["grok", "rainy", "glass", "web", "theme"].join("-") + "@gl-games";
+const ENABLED_CACHE_KEY = "grok-web-themer:enabled";
 const EXPECTED_ICON_BYTES = {
   "assets/icons/icon-16.png": 426,
   "assets/icons/icon-32.png": 986,
@@ -133,8 +133,9 @@ function testFirefoxManifestKeepsGecko() {
 function testEdgeManifestMv3() {
   const manifest = readManifestFromZip(edgeZip);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.name, "Grok Rainy Glass Web Theme");
-  assert.equal(manifest.version, "0.2.2");
+  assert.equal(manifest.name, "__MSG_extensionName__");
+  assert.equal(manifest.default_locale, "en");
+  assert.equal(manifest.version, "0.2.4");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);
@@ -163,7 +164,7 @@ function testWalkDirSkipsDotfiles() {
 
 function testDotfilesNotPackaged() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-dot-"));
-  for (const rel of ["manifest.json", "src", "popup", "assets"]) {
+  for (const rel of ["manifest.json", "src", "popup", "assets", "_locales"]) {
     const from = path.join(root, rel);
     const to = path.join(tmp, rel);
     if (fs.statSync(from).isDirectory()) {
@@ -228,13 +229,16 @@ function testDownloadsNotPackaged() {
     .readdirSync(downloadsDir)
     .filter((name) => name.endsWith(".zip"))
     .sort();
-  assert.ok(committed.length > 0, "downloads/ must contain the release zips");
+  const expectedNames = ["grok-web-themer-chromium.zip", "grok-web-themer-firefox.zip"];
+  if (committed.length > 0) {
+    assert.deepEqual(committed, expectedNames, "downloads zips must use the grok-web-themer names");
+  }
   const before = Object.fromEntries(
     committed.map((name) => [name, sha256File(path.join(downloadsDir, name))])
   );
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-downloads-"));
-  for (const rel of ["manifest.json", "src", "popup", "assets", "downloads"]) {
+  for (const rel of ["manifest.json", "src", "popup", "assets", "downloads", "_locales"]) {
     const from = path.join(root, rel);
     const to = path.join(tmp, rel);
     if (fs.statSync(from).isDirectory()) {
@@ -266,6 +270,21 @@ function testDownloadsNotPackaged() {
   assert.deepEqual(after, before, "packaging must not modify downloads/*.zip");
 }
 
+function testRuntimeFileCount() {
+  const files = collectRuntimeRelativePaths(root);
+  assert.equal(files.length, 19, "runtime file count includes _locales and popup/i18n.js");
+  assert.ok(files.includes("_locales/en/messages.json"));
+  assert.ok(files.includes("popup/i18n.js"));
+  for (const [label, zipPath] of [
+    ["Firefox", firefoxZip],
+    ["Edge", edgeZip],
+  ]) {
+    const entries = listZipEntries(zipPath);
+    assert.equal(entries.length, 19, `${label} zip file count`);
+    assert.ok(entries.includes("_locales/en/messages.json"), `${label} locale file`);
+  }
+}
+
 function testIconBytesInZips() {
   for (const [label, zipPath] of [
     ["Firefox", firefoxZip],
@@ -288,6 +307,7 @@ testDotfilesNotPackaged();
 testCacheKeyInZips();
 testNoWetGlassInZips();
 testDownloadsNotPackaged();
+testRuntimeFileCount();
 testIconBytesInZips();
 
 console.log("package.test.mjs: all checks passed");

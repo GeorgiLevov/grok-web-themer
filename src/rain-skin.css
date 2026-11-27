@@ -1,5 +1,5 @@
 /**
- * Grok Rainy Glass — theme tokens and enable gate.
+ * Grok Web Themer — theme tokens and enable gate.
  *
  * Toggle: set html data-wg-enabled="true" (done by src/content.js) or set
  * --wg-enabled to 0. When data-wg-enabled is not "true", selector rules do not
@@ -10,7 +10,7 @@
 
 html {
   --wg-enabled: 1;
-  --wg-blur: 16px;
+  --wg-blur: 0px;
   --wg-darkness: 0;
   --wg-text-primary: #f5f5f5;
   --wg-text-secondary: #e8eaed;
@@ -25,7 +25,7 @@ html {
   /* One black overlay. Alpha = 0.5 × darkness, so darkness 1 is half the luma of 0. */
   --wg-rain-overlay: calc(0.5 * var(--wg-darkness, 0));
   /* Panel fill: lower at min blur so backdrop-filter reads visibly. */
-  --wg-glass-fill: clamp(0.36, calc(0.42 + 0.024 * var(--wg-blur-num, 16)), 0.84);
+  --wg-glass-fill: clamp(0.36, calc(0.42 + 0.024 * var(--wg-blur-num, 0)), 0.84);
 }
 
 /* No theme when explicitly disabled via attribute (content script default is on). */

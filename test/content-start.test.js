@@ -69,12 +69,54 @@ function runStart(localStorageData, runtime) {
   return { root: documentElement, props, classList };
 }
 
+function legacyCacheKey() {
+  return ["grok", "rainy", "glass"].join("-") + ":enabled";
+}
+
 function testCachedFalseSkipsTheme() {
-  const { root, props } = runStart({ "grok-rainy-glass:enabled": "false" }, {
+  const { root, props } = runStart({ "grok-web-themer:enabled": "false" }, {
     runtime: { getURL: (p) => `moz-extension://x/${p}` },
   });
   assert.equal(root.getAttribute("data-wg-enabled"), "false");
   assert.equal(props["--wg-texture"], undefined);
+}
+
+function testLegacyCacheKeyFallsBackOnce() {
+  const store = { [legacyCacheKey()]: "false" };
+  const localStorage = {
+    _data: store,
+    setItem(k, v) {
+      this._data[k] = String(v);
+    },
+    getItem(k) {
+      return this._data[k] ?? null;
+    },
+    removeItem(k) {
+      delete this._data[k];
+    },
+  };
+  const attrs = {};
+  const documentElement = {
+    attributes: attrs,
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; } },
+    setAttribute(name, value) { attrs[name] = value; },
+    getAttribute(name) { return attrs[name] ?? null; },
+  };
+  const context = {
+    document: { documentElement },
+    localStorage,
+    wgExt: { runtime: { getURL: (p) => `moz-extension://x/${p}` } },
+    globalThis: {},
+    console,
+  };
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(settingsSource, context);
+  vm.runInContext(startSource, context);
+  assert.equal(documentElement.getAttribute("data-wg-enabled"), "false");
+  assert.equal(localStorage.getItem("grok-web-themer:enabled"), "false");
+  assert.equal(localStorage.getItem(legacyCacheKey()), null);
 }
 
 function testNoCacheBootstraps() {
@@ -90,6 +132,7 @@ function testNoCacheBootstraps() {
 }
 
 testCachedFalseSkipsTheme();
+testLegacyCacheKeyFallsBackOnce();
 testNoCacheBootstraps();
 
 console.log("content-start.test.js: all checks passed");

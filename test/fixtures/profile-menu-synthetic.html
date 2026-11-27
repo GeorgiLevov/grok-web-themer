@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>profile menu synthetic</title>
+</head>
+<body>
+  <div id="promo" style="position:fixed;left:16px;bottom:16px;width:280px;padding:16px;background:#f4f1ea;color:#111;font:700 22px/1.2 sans-serif;z-index:0">
+    Team promo card behind the menu. Team promo card behind the menu.
+  </div>
+  <button id="account-trigger" type="button" data-account-trigger aria-haspopup="menu" aria-controls="account-menu" aria-label="Account menu for Sample User, sample@example.com">Sample User</button>
+  <div data-radix-popper-content-wrapper style="position:fixed;left:24px;bottom:24px;z-index:2;min-width:240px">
+    <div id="account-menu" role="menu" data-open aria-labelledby="account-trigger" style="display:flex;flex-direction:column;min-width:220px;padding:8px">
+      <div>Sample User</div>
+      <div>sample@example.com</div>
+      <div id="chip" style="background:#b45309;color:#fff;width:28px">1</div>
+      <button id="item-rest" type="button" role="menuitem" style="display:block;text-align:left;border:0">Dashboard</button>
+      <button id="item-hot" type="button" role="menuitem" data-highlighted style="display:block;text-align:left;border:0">Settings</button>
+      <button type="button" role="menuitem" style="display:block;text-align:left;border:0">Invite teammates</button>
+      <button type="button" role="menuitem" style="display:block;text-align:left;border:0">Help</button>
+      <button type="button" role="menuitem" style="display:block;text-align:left;border:0">Upgrade plan</button>
+      <button type="button" role="menuitem" style="display:block;text-align:left;border:0">Sign out</button>
+      <div id="menu-empty" style="height:36px"></div>
+    </div>
+  </div>
+</body>
+</html>

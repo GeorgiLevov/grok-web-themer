@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const fixture = path.join(root, "test", "fixtures", "grok-live-shell.html");
 const shotsDir = "/cursor/stores/self/pr7-shots-r2";
-const texAbs = path.join(root, "assets", "rainy-glass.webp").replace(/\\/g, "/");
+const texAbs = path.join(root, "assets", "rain-texture.webp").replace(/\\/g, "/");
 
 fs.mkdirSync(shotsDir, { recursive: true });
 

@@ -1,4 +1,4 @@
-// Offline fixture harness for grok-rainy-glass-web-theme.
+// Offline fixture harness for grok-web-themer.
 // Opens saved grok.com DOM snapshots in headless Chrome (scripts blocked, no grok.com
 // navigation), injects the extension's content CSS as the manifest does, sets the same
 // html vars the content script sets, and probes targets / runs the blur control.
@@ -53,14 +53,14 @@ export async function openFixture(file, opts = {}) {
   }));
   const ctx = await browser.newContext({ viewport: VIEWPORT, colorScheme: scheme, javaScriptEnabled: true });
   const html = prepareHtml(file);
-  const webp = fs.readFileSync(path.join(EXT_DIR, "assets", "rainy-glass.webp"));
+  const webp = fs.readFileSync(path.join(EXT_DIR, "assets", "rain-texture.webp"));
   const page = await ctx.newPage();
   await page.route("**/*", async (route) => {
     const req = route.request();
     const url = req.url();
     const type = req.resourceType();
     if (url === "https://grok.com/__fixture.html") return route.fulfill({ status: 200, contentType: "text/html", body: html });
-    if (url === "https://grok.com/__wg/rainy-glass.webp") return route.fulfill({ status: 200, contentType: "image/webp", body: webp });
+    if (url === "https://grok.com/__wg/rain-texture.webp") return route.fulfill({ status: 200, contentType: "image/webp", body: webp });
     if (url === "https://grok.com/__wg/checker.png") return route.fulfill({ status: 200, contentType: "image/png", body: fs.readFileSync(path.join(HERE, "checker32.png")) });
     if (type === "script" || type === "xhr" || type === "fetch" || type === "websocket" || type === "eventsource") return route.abort();
     // Static CSS / fonts only from grok's public CDN. Everything else (avatars, analytics) is blocked.
@@ -90,7 +90,7 @@ export async function setTheme(page, { enabled = true, blur = 16, dark = 0 } = {
   const S = loadSettings();
   const b = S.clampBlur(blur), d = S.clampDarkness(dark);
   const vars = {
-    "--wg-texture": 'url("https://grok.com/__wg/rainy-glass.webp")',
+    "--wg-texture": 'url("https://grok.com/__wg/rain-texture.webp")',
     "--wg-enabled": "1",
     "--wg-blur": `${b}px`,
     "--wg-blur-num": String(b),
@@ -279,7 +279,7 @@ export async function blurControl(file, { scheme = "light", outDir = path.join(H
   await injectExtension(page);
   if (extraCss) await page.addStyleTag({ content: extraCss });
   if (backdrop === "checker") await addCheckerboard(page);
-  else await page.addStyleTag({ content: `html[data-wg-enabled="false"]::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("https://grok.com/__wg/rainy-glass.webp");background-size:360vw auto;background-position:54% 15%;background-repeat:no-repeat;transform:scaleX(-1)}` });
+  else await page.addStyleTag({ content: `html[data-wg-enabled="false"]::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("https://grok.com/__wg/rain-texture.webp");background-size:360vw auto;background-position:54% 15%;background-repeat:no-repeat;transform:scaleX(-1)}` });
   const res = {};
   const shots = {};
   for (const [label, st] of [["b8", { blur: 8 }], ["b32", { blur: 32 }], ["off", { enabled: false }]]) {

@@ -1,9 +1,9 @@
-# Grok Rainy Glass Web Theme
+# Grok Web Themer
 
-Version 0.2.2
+Version 0.2.4
 
-- grok-rainy-glass-web-theme-firefox.zip sha256 81a331da73d9980c788d270068ea0fa5d6e7ece8fdb2ca38f167ee220a801059
-- grok-rainy-glass-web-theme-chromium.zip sha256 7c352050a2113774d878151e52874807b5c050f7df8950f92ae54a7678a88e5f
+- grok-web-themer-firefox.zip sha256 ba90d7db0106f035acffbd10be7a5e30e49fc1ff3e761e6162c0b7a48930dc69
+- grok-web-themer-chromium.zip sha256 f491d7cbf596f7d7e59c4f4d4bd8df4632052ce91f357632e47067561da73bc9
 
 ## Install
 
