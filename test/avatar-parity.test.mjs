@@ -229,4 +229,28 @@ assert.ok(stateOff.unread, "fixture has no Unread dot");
 assert.equal(stateOn.unread.bg, stateOff.unread.bg, "Unread dot bg ON " + stateOn.unread.bg + " OFF " + stateOff.unread.bg);
 assert.equal(stateOn.unread.color, stateOff.unread.color, "Unread dot color ON " + stateOn.unread.color + " OFF " + stateOff.unread.color);
 
+const chipFile = path.join(FIX, "bot-cards-synthetic.html");
+const chip = await openFixture(chipFile, { scheme: "light" });
+await injectExtension(chip.page);
+const chipPaint = () => {
+  const read = (el) => {
+    const c = getComputedStyle(el);
+    return { bg: c.backgroundColor, color: c.color, fill: c.fill, webkit: c.webkitTextFillColor };
+  };
+  const root = document.querySelector("button[aria-label^='View messages with'] span[aria-hidden='true']");
+  return {
+    mark: read(root),
+    gaze: read(root.querySelector("[data-bot-gaze-mark]")),
+  };
+};
+await setTheme(chip.page, { enabled: false, blur: 0, dark: 0 });
+const chipOff = await chip.page.evaluate(chipPaint);
+await setTheme(chip.page, { enabled: true, blur: 16, dark: 0 });
+const chipOn = await chip.page.evaluate(chipPaint);
+await chip.browser.close();
+for (const key of ["bg", "color", "fill", "webkit"]) {
+  assert.equal(chipOn.mark[key], chipOff.mark[key], "chip avatar " + key + " ON " + chipOn.mark[key] + " OFF " + chipOff.mark[key]);
+  assert.equal(chipOn.gaze[key], chipOff.gaze[key], "chip gaze " + key + " ON " + chipOn.gaze[key] + " OFF " + chipOff.gaze[key]);
+}
+
 console.log("avatar-parity.test.mjs: pass");
