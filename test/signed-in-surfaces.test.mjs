@@ -38,9 +38,12 @@ const TRIGGER_START = "/* wg-title-trigger */";
 const TRIGGER_END = "/* /wg-title-trigger */";
 const SETTINGS_START = "/* wg-settings-glass */";
 const SETTINGS_END = "/* /wg-settings-glass */";
-const PROFILE_SEL = '[role="menu"][aria-label="Account"][data-open]';
+const PROFILE_SEL = '[role="menu"][aria-label^="Account menu"]';
+const ACTIONS_SEL = '[role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"])';
 const TAB_FILL = "rgb(99, 110, 122)";
-const HOVER_FILL = "rgb(100, 110, 130)";
+const HOVER_FILL = "rgb(228, 233, 242)";
+const PILL_INK = "rgb(18, 20, 26)";
+const E3_CSS = execFileSync("git", ["show", "e3d0ad6b7165864ba911546a9bdaf78a1c3770f6:src/selectors.css"], { cwd: ROOT, encoding: "utf8" });
 const OFF_TRACK = "rgb(120, 126, 138)";
 const ON_TRACK = "rgb(236, 242, 236)";
 const THUMB_FILL = "rgb(8, 10, 14)";
@@ -152,13 +155,13 @@ async function testSettingsDialog() {
 async function testProfileMenu() {
   const { browser, page } = await withTheme(PROFILE);
   const wrap = await bgOf(page, "[data-radix-popper-content-wrapper]");
-  const menu = await bgOf(page, '[role="menu"][aria-label="Account"]');
+  const menu = await bgOf(page, '[role="menu"][aria-label^="Account menu"]');
   assert.ok(alphaOf(wrap) >= 0.92, `popper alpha ${wrap}`);
   assert.ok(alphaOf(menu) >= 0.92, `menu alpha ${menu}`);
-  const menuBlur = await page.locator('[role="menu"][aria-label="Account"]').evaluate((el) => getComputedStyle(el).backdropFilter);
+  const menuBlur = await page.locator('[role="menu"][aria-label^="Account menu"]').evaluate((el) => getComputedStyle(el).backdropFilter);
   assert.ok(blurPx(menuBlur) >= 24, `profile blur ${menuBlur}`);
   const profileChrome = await page.evaluate(() => {
-    const menu = document.querySelector('[role="menu"][aria-label="Account"]');
+    const menu = document.querySelector('[role="menu"][aria-label^="Account menu"]');
     const child = document.querySelector("#menu-empty");
     const root = getComputedStyle(menu);
     const inner = getComputedStyle(child);
@@ -182,7 +185,7 @@ async function testProfileMenu() {
 
   await stripMarker(page, MARK_START, MARK_END);
   await stripMarker(page, "/* wg-profile-glass */", "/* /wg-profile-glass */");
-  const stripped = await bgOf(page, '[role="menu"][aria-label="Account"]');
+  const stripped = await bgOf(page, '[role="menu"][aria-label^="Account menu"]');
   assert.ok(alphaOf(stripped) < 0.92, `removing the fix must drop menu alpha, got ${stripped}`);
   await browser.close();
 }
@@ -347,15 +350,33 @@ async function testChatTitleTrigger() {
   });
   assert.equal(before.bf, "none", "title trigger drops backdrop-filter");
   const edge = await page.locator(TRIGGER).evaluate((el) => getComputedStyle(el).boxShadow);
-  assert.match(edge, /245,\s*246,\s*248/, `title edge ${edge}`);
-  assert.ok(ratio([245, 246, 248], [11, 13, 18]) >= 3, "title edge vs rain base");
-  assert.ok(ratio([245, 246, 248], [51, 62, 72]) >= 3, "title edge vs bright rain");
+  assert.match(edge, /255,\s*255,\s*255/, `title edge ${edge}`);
+  assert.match(edge, /8,\s*10,\s*14/, `title edge ${edge}`);
+  assert.match(edge, /2px/, `title edge ${edge}`);
+  const white = [255, 255, 255];
+  const ink = [8, 10, 14];
+  const rain = {
+    base: [11, 13, 18],
+    blurredBright: [51, 62, 72],
+    p99: [74, 92, 107],
+    p999: [142, 154, 163],
+    peak: [192, 219, 237],
+  };
+  assert.ok(ratio(white, rain.base) >= 3, "white ring vs rain base");
+  assert.ok(ratio(white, rain.blurredBright) >= 3, "white ring vs blurred bright rain");
+  assert.ok(ratio(white, rain.p99) >= 3, "white ring vs p99 rain");
+  assert.ok(ratio(ink, rain.p999) >= 3, "dark ring vs p99.9 rain");
+  assert.ok(ratio(ink, rain.peak) >= 3, "dark ring vs peak rain");
   const openBg = await bgOf(page, `${TRIGGER}[aria-expanded="true"][data-state="open"]`);
   assert.equal(openBg, HOVER_FILL);
-  assert.notEqual(openBg, defaultBg);
+  const stateGap = ratio(parseRgb(openBg), parseRgb(defaultBg));
+  assert.ok(stateGap >= 3, `hover fill vs rest ${stateGap.toFixed(2)}`);
   const openContrast = await contrastAgainstSurface(page, TRIGGER, TRIGGER);
   assert.ok(openContrast.ratio >= 4.5, `open trigger contrast ${openContrast.ratio.toFixed(2)}`);
-  console.log(`chat-title-trigger open contrast ${openContrast.ratio.toFixed(2)}:1`);
+  const openInk = await page.locator(TRIGGER).evaluate((el) => getComputedStyle(el).color);
+  assert.equal(openInk, PILL_INK);
+  console.log(`chat-title-trigger edge white/base ${ratio(white, rain.base).toFixed(2)}:1 white/bright ${ratio(white, rain.blurredBright).toFixed(2)}:1 white/p99 ${ratio(white, rain.p99).toFixed(2)}:1 dark/p999 ${ratio(ink, rain.p999).toFixed(2)}:1 dark/peak ${ratio(ink, rain.peak).toFixed(2)}:1`);
+  console.log(`chat-title-trigger hover vs rest ${stateGap.toFixed(2)}:1 open text ${openContrast.ratio.toFixed(2)}:1`);
 
   await page.locator(TRIGGER).hover();
   const hoverBg = await bgOf(page, TRIGGER);
@@ -405,6 +426,8 @@ async function testConversationTitleMenu() {
   const titleHotContrast = await contrastAgainstSurface(page, '[role="menuitem"][data-highlighted]', '[role="menuitem"][data-highlighted]');
   assert.ok(titleHotContrast.ratio >= 4.5, `title menu highlight contrast ${titleHotContrast.ratio.toFixed(2)}`);
   assert.equal(titleState.matches, false, "profile rule must not match the title menu");
+  const actionsMatch = await page.locator('[data-testid="conversation-title-menu"]').evaluate((el, sel) => el.matches(sel), ACTIONS_SEL);
+  assert.equal(actionsMatch, false, "actions rule must not match the title menu");
   assert.ok(blurPx(titleState.bf) < 1, `title menu blur changed by the profile rule: ${titleState.bf}`);
   const titleChrome = await page.locator("#menu-empty").evaluate((el) => {
     const c = getComputedStyle(el);
@@ -459,17 +482,27 @@ async function testCookieDialogNotRestyled() {
   await browser.close();
 }
 
+async function swapSelectors(page, css) {
+  const swapped = await page.evaluate((css) => {
+    const el = [...document.querySelectorAll("style[data-wg-ext]")].find((n) => (n.getAttribute("data-wg-ext") || "").endsWith("selectors.css"));
+    if (!el) return false;
+    el.textContent = css;
+    return true;
+  }, css);
+  assert.equal(swapped, true);
+}
+
 async function testModelMenuUnchanged() {
   const { browser, page } = await withTheme(MENU);
-  const menu = await bgOf(page, '[role="menu"][aria-label="Model"]');
-  const popper = await page.evaluate(() => {
-    const m = document.querySelector('[role="menu"][aria-label="Model"]');
-    return Boolean(m.closest("[data-radix-popper-content-wrapper]"));
-  });
-  assert.equal(popper, false);
-  assert.match(menu, /rgba?\(\s*16,\s*18,\s*24,\s*0\.8\)/, `model menu changed: ${menu}`);
-  const modelBlur = await page.locator('[role="menu"][aria-label="Model"]').evaluate((el) => getComputedStyle(el).backdropFilter);
-  assert.ok(blurPx(modelBlur) < 1, `model menu blur changed: ${modelBlur}`);
+  const sel = '[role="menu"][aria-label="Model"]';
+  const current = await pickStyle(page, sel);
+  const matchesActions = await page.locator(sel).evaluate((el, actions) => el.matches(actions), ACTIONS_SEL);
+  assert.equal(matchesActions, false, "actions rule must not match the model menu");
+  await swapSelectors(page, E3_CSS);
+  const prior = await pickStyle(page, sel);
+  assert.deepEqual(current, prior);
+  assert.match(current.backgroundColor, /rgba?\(\s*16,\s*18,\s*24,\s*0\.8\)/, `model menu changed: ${current.backgroundColor}`);
+  assert.ok(blurPx(current.backdropFilter) < 1, `model menu blur changed: ${current.backdropFilter}`);
   await browser.close();
 }
 
@@ -646,7 +679,7 @@ async function testSwitchActiveTabAndRings() {
   const menus = await withTheme(PROFILE);
   const rest = await bgOf(menus.page, "#item-rest");
   const hot = await bgOf(menus.page, "#item-hot");
-  const root = await bgOf(menus.page, '[role="menu"][aria-label="Account"]');
+  const root = await bgOf(menus.page, '[role="menu"][aria-label^="Account menu"]');
   const chip = await bgOf(menus.page, "#chip");
   assert.ok(alphaOf(rest) === 0, `menu rest fill ${rest}`);
   assert.notEqual(hot, root, "highlight matches the menu root");
@@ -656,11 +689,12 @@ async function testSwitchActiveTabAndRings() {
   assert.ok(restContrast.ratio >= 4.5, `rest item contrast ${restContrast.ratio.toFixed(2)}`);
   assert.ok(hotContrast.ratio >= 4.5, `highlight item contrast ${hotContrast.ratio.toFixed(2)}`);
   console.log(`menu rest ${restContrast.ratio.toFixed(2)}:1 highlight ${hotContrast.ratio.toFixed(2)}:1`);
+  await assertMenuHighlight(menus.page, "#item-rest", "#item-hot");
   await menus.page.locator("#item-rest").evaluate((el) => el.focus({ focusVisible: true }));
   const menuOutline = await menus.page.locator("#item-rest").evaluate((el) => getComputedStyle(el).outlineStyle);
   assert.notEqual(menuOutline, "none", "menu focus outline");
-  await assertNoDescendantRings(menus.page, '[role="menu"][aria-label="Account"]');
-  const rootShadow = await menus.page.locator('[role="menu"][aria-label="Account"]').evaluate((el) => getComputedStyle(el).boxShadow);
+  await assertNoDescendantRings(menus.page, '[role="menu"][aria-label^="Account menu"]');
+  const rootShadow = await menus.page.locator('[role="menu"][aria-label^="Account menu"]').evaluate((el) => getComputedStyle(el).boxShadow);
   assert.match(rootShadow, /inset/);
   await menus.browser.close();
 
@@ -686,32 +720,43 @@ async function testSwitchActiveTabAndRings() {
   await capture.browser.close();
 }
 
+async function assertMenuHighlight(page, restSel, hotSel) {
+  const restSurface = await contrastAgainstSurface(page, restSel, restSel);
+  const hot = parseRgb(await bgOf(page, hotSel));
+  const hotGap = ratio(hot, restSurface.bg);
+  assert.ok(hotGap >= 3, `highlighted vs rest-row ${hotGap.toFixed(2)} (${hot} vs ${restSurface.bg})`);
+  const hotText = await contrastAgainstSurface(page, hotSel, hotSel);
+  assert.ok(hotText.ratio >= 4.5, `highlight text ${hotText.ratio.toFixed(2)}`);
+  await page.locator(restSel).hover();
+  const hover = parseRgb(await bgOf(page, restSel));
+  const hoverGap = ratio(hover, restSurface.bg);
+  assert.ok(hoverGap >= 3, `hover vs rest-row ${hoverGap.toFixed(2)}`);
+  const hoverText = await contrastAgainstSurface(page, restSel, restSel);
+  assert.ok(hoverText.ratio >= 4.5, `hover text ${hoverText.ratio.toFixed(2)}`);
+  console.log(`menu highlight ${hotGap.toFixed(2)}:1 text ${hotText.ratio.toFixed(2)}:1 hover ${hoverGap.toFixed(2)}:1 text ${hoverText.ratio.toFixed(2)}:1`);
+}
+
 async function testConversationActionsMenu() {
   const { browser, page } = await withTheme(ACTIONS);
-  const current = {
-    menu: await pickStyle(page, '[role="menu"][aria-label="Conversation Actions"]'),
-    badge: await pickStyle(page, "#badge"),
-    item: await pickStyle(page, '[role="menuitem"]'),
-  };
-  const matches = await page.locator('[role="menu"]').evaluate((el, sel) => el.matches(sel), PROFILE_SEL);
-  assert.equal(matches, false);
-  assert.ok(alphaOf(current.item.backgroundColor) === 0, `actions rest fill ${current.item.backgroundColor}`);
-  await page.locator('[role="menuitem"]').nth(1).evaluate((el) => el.setAttribute("data-highlighted", ""));
-  const hot = await bgOf(page, '[role="menuitem"][data-highlighted]');
-  assert.notEqual(hot, current.menu.backgroundColor);
-  const hotContrast = await contrastAgainstSurface(page, '[role="menuitem"][data-highlighted]', '[role="menuitem"][data-highlighted]');
-  assert.ok(hotContrast.ratio >= 4.5, `actions highlight contrast ${hotContrast.ratio.toFixed(2)}`);
-  await page.locator('[role="menuitem"]').nth(1).evaluate((el) => el.removeAttribute("data-highlighted"));
-  await useBaseline(page);
-  const baseline = {
-    menu: await pickStyle(page, '[role="menu"][aria-label="Conversation Actions"]'),
-    badge: await pickStyle(page, "#badge"),
-    item: await pickStyle(page, '[role="menuitem"]'),
-  };
-  assert.deepEqual(current.menu, baseline.menu);
-  assert.equal(current.badge.color, baseline.badge.color);
-  assert.match(current.badge.backgroundColor, /180,\s*83,\s*9/);
-  assert.equal(current.item.color, baseline.item.color);
+  const menu = await bgOf(page, ACTIONS_SEL);
+  const label = await page.locator(ACTIONS_SEL).getAttribute("aria-label");
+  assert.equal(label, null);
+  assert.ok(alphaOf(menu) >= 0.92, `actions alpha ${menu}`);
+  const blur = await page.locator(ACTIONS_SEL).evaluate((el) => getComputedStyle(el).backdropFilter);
+  assert.ok(blurPx(blur) >= 24, `actions blur ${blur}`);
+  const matchesProfile = await page.locator(ACTIONS_SEL).evaluate((el, sel) => el.matches(sel), PROFILE_SEL);
+  assert.equal(matchesProfile, false);
+  const matchesModel = await page.locator(ACTIONS_SEL).evaluate((el) => el.matches('[role="menu"][aria-label="Model"]'));
+  assert.equal(matchesModel, false);
+  assert.ok(alphaOf(await bgOf(page, "#item-rest")) === 0, "actions rest fill");
+  assert.match(await bgOf(page, "#badge"), /180,\s*83,\s*9/);
+  await assertMenuHighlight(page, "#item-rest", "#item-hot");
+  const empty = await page.locator("#menu-empty").boundingBox();
+  const shown = await edgeEnergy(await page.screenshot({ clip: empty }));
+  await page.evaluate(() => { document.getElementById("behind").style.color = "#fff"; });
+  const hidden = await edgeEnergy(await page.screenshot({ clip: empty }));
+  assert.ok(shown < 8, `actions bleed ${shown.toFixed(2)} vs ${hidden.toFixed(2)}`);
+  console.log(`conversation-actions alpha ${menu} blur ${blur} bleed ${shown.toFixed(2)}`);
   await browser.close();
 }
 

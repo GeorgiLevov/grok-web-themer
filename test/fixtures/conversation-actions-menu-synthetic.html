@@ -5,11 +5,16 @@
   <title>conversation actions menu synthetic</title>
 </head>
 <body>
-  <button type="button" data-testid="conversation-actions-trigger" aria-label="Conversation Actions" aria-haspopup="menu" aria-expanded="true">...</button>
-  <div role="menu" data-open aria-label="Conversation Actions" style="position:fixed;left:80px;top:48px;min-width:180px;padding:8px;z-index:2">
-    <button type="button" role="menuitem" style="border:0;background:transparent">Rename</button>
-    <button type="button" role="menuitem" style="border:0;background:transparent">Delete</button>
+  <div id="behind" style="position:fixed;inset:0;z-index:0;background:#fff;color:#111;font:700 28px/1.1 sans-serif;padding:16px">
+    Chat line behind the menu. Chat line behind the menu. Chat line behind the menu.
+  </div>
+  <span id="actions-label">Conversation actions</span>
+  <button type="button" data-testid="conversation-actions-trigger" aria-haspopup="menu" aria-expanded="true" style="position:fixed;top:8px;right:16px">...</button>
+  <div role="menu" data-open aria-labelledby="actions-label" style="position:fixed;right:16px;top:40px;min-width:180px;padding:8px;z-index:2">
+    <button id="item-rest" type="button" role="menuitem" style="display:block;width:100%;text-align:left;border:0;background:transparent">Rename</button>
+    <button id="item-hot" type="button" role="menuitem" data-highlighted style="display:block;width:100%;text-align:left;border:0;background:transparent">Delete</button>
     <span id="badge" style="background:#b45309;color:#fff">K</span>
+    <div id="menu-empty" style="height:28px"></div>
   </div>
 </body>
 </html>
