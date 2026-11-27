@@ -1,0 +1,37 @@
+{
+  "profile": "web-extension",
+  "skills": [
+    {
+      "name": "systematic-debugging",
+      "slug": "systematic-debugging",
+      "source": "https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging",
+      "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "installed_at": "2026-11-27T04:30:03.305Z"
+    },
+    {
+      "name": "verification-before-completion",
+      "slug": "verification-before-completion",
+      "source": "https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion",
+      "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "installed_at": "2026-11-27T04:30:03.305Z"
+    },
+    {
+      "name": "frontend-design",
+      "slug": "frontend-design",
+      "source": "https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/frontend-design",
+      "sha": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "license": "Apache-2.0",
+      "installed_at": "2026-11-27T04:30:03.305Z"
+    },
+    {
+      "name": "playwright-cli",
+      "slug": "playwright-cli",
+      "source": "https://github.com/microsoft/playwright-cli/tree/dc5f4d5616ab5a28ded12fd7101a4d49bd59a820/skills/playwright-cli",
+      "sha": "dc5f4d5616ab5a28ded12fd7101a4d49bd59a820",
+      "license": "Apache-2.0",
+      "installed_at": "2026-11-27T04:30:03.305Z"
+    }
+  ]
+}
