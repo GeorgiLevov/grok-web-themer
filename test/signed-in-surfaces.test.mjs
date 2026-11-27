@@ -13,6 +13,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = path.join(ROOT, "test", "fixtures");
 const CHAT = path.join(FIX, "chat-signed-in-redacted.html");
 const TITLE = path.join(FIX, "chat-title-redacted.html");
+const TITLE_LIVE = path.join(FIX, "chat-title-live-synthetic.html");
 const TITLE_MENU = path.join(FIX, "conversation-title-menu-synthetic.html");
 const MENU = path.join(FIX, "model-menu-redacted.html");
 const SETTINGS = path.join(FIX, "settings-dialog-synthetic.html");
@@ -36,6 +37,8 @@ const MARK_START = "/* wg-opaque-glass */";
 const MARK_END = "/* /wg-opaque-glass */";
 const TRIGGER_START = "/* wg-title-trigger */";
 const TRIGGER_END = "/* /wg-title-trigger */";
+const PILL_START = "/* wg-title-pill */";
+const PILL_END = "/* /wg-title-pill */";
 const SETTINGS_START = "/* wg-settings-glass */";
 const SETTINGS_END = "/* /wg-settings-glass */";
 const PROFILE_SEL = "#account-menu";
@@ -464,6 +467,51 @@ async function testChatTitleTrigger() {
   await browser.close();
 }
 
+async function testChatTitleLivePill() {
+  const { browser, page } = await withTheme(TITLE_LIVE);
+  const pill = "#title-pill";
+  const label = "[data-sidebar-item-label]";
+  await page.evaluate(() => {
+    const s = document.createElement("style");
+    s.id = "grok-live-pill";
+    s.textContent = `
+      #title-pill:not(#\\#):not(#\\#):not(#\\#) {
+        background-color: oklab(0.996 0 0 / 0.935);
+        box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.36);
+      }
+      #title-pill:hover:not(#\\#):not(#\\#):not(#\\#) {
+        background-image: linear-gradient(white, white);
+      }
+    `;
+    document.head.appendChild(s);
+  });
+  const restShadow = await page.locator(pill).evaluate((el) => getComputedStyle(el).boxShadow);
+  assert.match(restShadow, /2px/);
+  assert.match(restShadow, /255,\s*255,\s*255/);
+  assert.match(restShadow, /8,\s*10,\s*14/);
+  const restBg = await bgOf(page, pill);
+  assert.match(restBg, /rgba?\(\s*18,\s*20,\s*26/);
+  assert.ok(alphaOf(restBg) >= 0.92, `live pill rest alpha ${restBg}`);
+  const restInk = await page.locator(label).evaluate((el) => getComputedStyle(el).color);
+  assert.equal(restInk, "rgb(245, 246, 248)");
+  const restRatio = ratio(parseRgb(restInk), parseRgb(restBg));
+  assert.ok(restRatio >= 16.25, `live pill rest text ${restRatio.toFixed(2)}`);
+  await page.locator(pill).hover();
+  const hoverBg = await bgOf(page, pill);
+  const hoverInk = await page.locator(label).evaluate((el) => getComputedStyle(el).color);
+  assert.equal(hoverBg, HOVER_FILL, `live pill hover ${hoverBg}`);
+  assert.equal(hoverInk, PILL_INK);
+  const hoverRatio = ratio(parseRgb(hoverInk), parseRgb(hoverBg));
+  assert.ok(hoverRatio >= 15.11, `live pill hover text ${hoverRatio.toFixed(2)}`);
+  console.log(`chat-title-live rest ${restRatio.toFixed(2)}:1 hover ${hoverRatio.toFixed(2)}:1`);
+  await stripMarker(page, PILL_START, PILL_END);
+  const droppedShadow = await page.locator(pill).evaluate((el) => getComputedStyle(el).boxShadow);
+  const droppedBg = await bgOf(page, pill);
+  assert.ok(!(/2px/.test(droppedShadow) && /8,\s*10,\s*14/.test(droppedShadow)), `stripping the pill rule left the ring ${droppedShadow}`);
+  assert.notEqual(droppedBg, HOVER_FILL, `stripping the pill rule left the hover fill ${droppedBg}`);
+  await browser.close();
+}
+
 async function testConversationTitleMenu() {
   const { browser, page } = await withTheme(TITLE_MENU);
   const menu = await bgOf(page, '[role="menu"][data-testid="conversation-title-menu"]');
@@ -823,6 +871,7 @@ await testGenericDialogUntouched();
 await testProfileMenu();
 await testConversationActionsMenu();
 await testChatTitleTrigger();
+await testChatTitleLivePill();
 await testConversationTitleMenu();
 await testCookieDialogNotRestyled();
 await testModelMenuUnchanged();
