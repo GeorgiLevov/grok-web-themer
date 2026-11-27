@@ -25,14 +25,109 @@
     "--wg-rain-overlay",
     "--wg-alpha-scale",
     "--wg-glass-fill",
+    "--wg-bg-image",
+    "--wg-bg-size",
+    "--wg-bg-repeat",
+    "--wg-bg-position",
     "filter",
   ];
+
+  let bgObjectUrl = null;
 
   let lastEnabledVars = null;
   let rootHealObserver = null;
   let rootHealing = false;
 
+  function revokeBgObjectUrl() {
+    if (!bgObjectUrl) {
+      return;
+    }
+    URL.revokeObjectURL(bgObjectUrl);
+    bgObjectUrl = null;
+  }
+
+  function clearCustomLayer() {
+    revokeBgObjectUrl();
+    ROOT.removeAttribute("data-wg-bg");
+    ROOT.style.removeProperty("--wg-bg-image");
+    ROOT.style.removeProperty("--wg-bg-size");
+    ROOT.style.removeProperty("--wg-bg-repeat");
+    ROOT.style.removeProperty("--wg-bg-position");
+  }
+
+  function bytesFromBase64(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) {
+      out[i] = bin.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function paintCustom(meta, payload) {
+    if (!meta || meta.bgKind !== "upload" || !payload || !payload.ok || !payload.base64) {
+      clearCustomLayer();
+      return;
+    }
+    revokeBgObjectUrl();
+    const bytes = bytesFromBase64(payload.base64);
+    const blob = new Blob([bytes], { type: payload.mime || "application/octet-stream" });
+    bgObjectUrl = URL.createObjectURL(blob);
+    ROOT.setAttribute("data-wg-bg", "upload");
+    ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+    if (meta.bgMode === "repeat") {
+      const tile = Math.min(1024, Math.max(32, Math.round(Number(meta.bgTile) || 32)));
+      ROOT.style.setProperty("--wg-bg-size", `${tile}px auto`);
+      ROOT.style.setProperty("--wg-bg-repeat", "repeat");
+      ROOT.style.setProperty("--wg-bg-position", "0 0");
+    } else {
+      ROOT.style.setProperty("--wg-bg-size", "cover");
+      ROOT.style.setProperty("--wg-bg-repeat", "no-repeat");
+      ROOT.style.setProperty("--wg-bg-position", "center");
+    }
+  }
+
+  function fetchCustomPayload() {
+    return Promise.resolve(ext.runtime.sendMessage({ type: "getCustomBackground" })).then((head) => {
+      if (!head || !head.ok || head.base64 || !head.chunkCount) {
+        return head;
+      }
+      const parts = [];
+      let chain = Promise.resolve();
+      for (let index = 0; index < head.chunkCount; index += 1) {
+        chain = chain.then(() =>
+          Promise.resolve(
+            ext.runtime.sendMessage({ type: "getCustomBackgroundChunk", index })
+          ).then((part) => {
+            parts.push(part && part.base64 ? part.base64 : "");
+          })
+        );
+      }
+      return chain.then(() => ({ ok: true, mime: head.mime, base64: parts.join("") }));
+    });
+  }
+
+  function loadCustomBackground() {
+    if (ROOT.getAttribute("data-wg-enabled") !== "true") {
+      clearCustomLayer();
+      return Promise.resolve();
+    }
+    if (!ext || !ext.storage || !ext.storage.local || !ext.runtime || !ext.runtime.sendMessage) {
+      return Promise.resolve();
+    }
+    return Promise.resolve(ext.storage.local.get(["bgKind", "bgMode", "bgTile", "bgRev"]))
+      .then((meta) => {
+        if (!meta || meta.bgKind !== "upload") {
+          clearCustomLayer();
+          return null;
+        }
+        return fetchCustomPayload().then((payload) => paintCustom(meta, payload));
+      })
+      .catch(() => clearCustomLayer());
+  }
+
   function clearThemeInlineStyles() {
+    clearCustomLayer();
     for (const name of INLINE_VARS) {
       ROOT.style.removeProperty(name);
     }
@@ -166,6 +261,7 @@
 
     lastEnabledVars = { ...vars };
     paintRootState(vars);
+    loadCustomBackground();
     startRootHealObserver();
 
     if (globalThis.wgSurfaceGuard) {
@@ -216,6 +312,19 @@
 
   if (ext && ext.storage && ext.storage.onChanged) {
     ext.storage.onChanged.addListener((changes, area) => {
+      if (area === "local") {
+        const bgKeys = ["bgKind", "bgMode", "bgTile", "bgRev"];
+        if (bgKeys.some((key) => Object.hasOwn(changes, key))) {
+          const defer =
+            typeof queueMicrotask === "function"
+              ? queueMicrotask
+              : (fn) => {
+                  Promise.resolve().then(fn);
+                };
+          defer(() => loadCustomBackground());
+        }
+        return;
+      }
       if (area !== "sync") {
         return;
       }
@@ -242,6 +351,8 @@
       paintRootState,
       loadAndApply,
       applyVars,
+      loadCustomBackground,
+      clearCustomLayer,
     });
   }
 })();

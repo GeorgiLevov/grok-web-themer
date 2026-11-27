@@ -4,6 +4,8 @@
 
 Blur changes only the background image. Panel fill and panel backdrop-filter stay at the default slider values.
 
+You can upload one background image. Reset keeps that image. Remove image restores rain.
+
 ## 0.2.4
 
 Avatar photo disks and bot marks keep their theme-off fill and color when the theme is on. The Primary Bot corner badge keeps its orange disk and white glyph. Working bot marks, which have no gaze mark, keep their color too. The empty status dot beside a Working mark keeps its fill, and the mark svg does not inherit the sidebar's light icon color.

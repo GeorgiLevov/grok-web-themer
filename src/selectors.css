@@ -97,12 +97,17 @@ html[data-wg-enabled="true"]::after {
       rgba(0, 0, 0, var(--wg-rain-overlay, 0)),
       rgba(0, 0, 0, var(--wg-rain-overlay, 0))
     ),
-    var(--wg-texture);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+    var(--wg-bg-image, var(--wg-texture));
+  background-size: 100% 100%, var(--wg-bg-size, cover);
+  background-position: center, var(--wg-bg-position, center);
+  background-repeat: no-repeat, var(--wg-bg-repeat, no-repeat);
   transform: scaleX(-1);
   opacity: 1;
+}
+
+/* A custom image uses the same layer. It is not mirrored. */
+html[data-wg-enabled="true"][data-wg-bg="upload"]::after {
+  transform: none;
 }
 
 /* TARGET: App shell above rain (stacking context on body).
@@ -1032,3 +1037,19 @@ html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"
   box-shadow: none !important;
 }
 /* /wg-title-menu */
+
+/* Custom background: fixed minimum panel tint so text stays AA over a light image.
+   This does not use the Blur slider. */
+html[data-wg-enabled="true"][data-wg-bg="upload"] :is(
+  aside,
+  nav[aria-label],
+  form,
+  [data-testid="user-message"],
+  [data-testid="assistant-message"],
+  [data-wg-hook="sidebar"],
+  [data-wg-hook="composer"],
+  [data-wg-hook="message-user"],
+  [data-wg-hook="message-assistant"]
+) {
+  background-color: rgba(16, 18, 24, 0.92) !important;
+}

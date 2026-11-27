@@ -1,0 +1,68 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+  background: #12141a;
+  color: #ececec;
+}
+
+.wg-options {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.wg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  border: 0;
+  padding: 0;
+}
+
+.wg-preview-label {
+  margin: 0 0 8px;
+}
+
+#wg-preview {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  background: #0c0e14;
+  border-radius: 8px;
+}
+
+#wg-error {
+  min-height: 1.4em;
+  color: #ffb4b4;
+}
+
+button {
+  margin-right: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ececec;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #8eb6ff;
+  outline-offset: 2px;
+}

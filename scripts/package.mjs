@@ -70,6 +70,15 @@ function pathsFromManifest(manifestPath, repoRoot) {
       paths.add(p);
     }
   }
+  if (manifest.options_ui?.page) {
+    paths.add(manifest.options_ui.page);
+  }
+  if (manifest.background?.service_worker) {
+    paths.add(manifest.background.service_worker);
+  }
+  for (const script of manifest.background?.scripts || []) {
+    paths.add(script);
+  }
 
   const queue = [...paths];
   while (queue.length) {
@@ -80,6 +89,17 @@ function pathsFromManifest(manifestPath, repoRoot) {
     }
     if (rel.endsWith(".html")) {
       for (const linked of pathsFromHtml(abs, repoRoot)) {
+        if (!paths.has(linked)) {
+          paths.add(linked);
+          queue.push(linked);
+        }
+      }
+    }
+    if (rel.endsWith(".js")) {
+      const text = fs.readFileSync(abs, "utf8");
+      for (const match of text.matchAll(/importScripts\(\s*["']([^"']+)["']\s*\)/g)) {
+        const imported = path.resolve(path.dirname(abs), match[1]);
+        const linked = path.relative(repoRoot, imported).replace(/\\/g, "/");
         if (!paths.has(linked)) {
           paths.add(linked);
           queue.push(linked);
@@ -216,6 +236,10 @@ export function packageExtension(repoRoot = root) {
     const edgeManifestPath = path.join(edgeStaging, "manifest.json");
     const edgeManifest = JSON.parse(fs.readFileSync(edgeManifestPath, "utf8"));
     delete edgeManifest.browser_specific_settings;
+    const worker = edgeManifest.background?.service_worker || edgeManifest.background?.scripts?.[0];
+    if (worker) {
+      edgeManifest.background = { service_worker: worker };
+    }
     fs.writeFileSync(edgeManifestPath, `${JSON.stringify(edgeManifest, null, 2)}\n`);
     webExtBuild(edgeStaging, distDir, edgeName);
   } finally {

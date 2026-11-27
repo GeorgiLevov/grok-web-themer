@@ -21,6 +21,8 @@
     blur: document.getElementById("wg-blur"),
     darkness: document.getElementById("wg-darkness"),
     reset: document.getElementById("wg-reset"),
+    customize: document.getElementById("wg-customize"),
+    removeImage: document.getElementById("wg-remove-image"),
     blurVal: document.getElementById("wg-blur-val"),
     darknessVal: document.getElementById("wg-darkness-val"),
   };
@@ -114,6 +116,47 @@
     writeToSync(vars);
   }
 
+  function refreshRemoveButton(kind) {
+    if (!els.removeImage) {
+      return;
+    }
+    const on = kind === "upload";
+    els.removeImage.disabled = !on;
+    els.removeImage.hidden = !on;
+  }
+
+  function loadImageState() {
+    if (!ext || !ext.storage || !ext.storage.local) {
+      refreshRemoveButton("rain");
+      return;
+    }
+    Promise.resolve(ext.storage.local.get(["bgKind"]))
+      .then((items) => refreshRemoveButton(items && items.bgKind))
+      .catch(() => refreshRemoveButton("rain"));
+  }
+
+  function removeImage() {
+    const idb = globalThis.wgBgIdb;
+    const cleared = idb && typeof idb.deleteCustom === "function" ? idb.deleteCustom() : null;
+    Promise.resolve(cleared)
+      .then(() => {
+        if (!ext || !ext.storage || !ext.storage.local) {
+          return null;
+        }
+        return Promise.resolve(ext.storage.local.get(["bgRev"])).then((items) => {
+          const rev = Number(items && items.bgRev) || 0;
+          return ext.storage.local.set({
+            bgKind: "rain",
+            bgMode: "cover",
+            bgTile: 0,
+            bgRev: rev + 1,
+          });
+        });
+      })
+      .then(() => refreshRemoveButton("rain"))
+      .catch(() => refreshRemoveButton("upload"));
+  }
+
   function onControlInput() {
     updateLabels(readUi());
     schedulePersist();
@@ -129,6 +172,16 @@
     el.addEventListener("change", onControlChange);
   }
   els.reset.addEventListener("click", resetToDefaults);
+  if (els.customize) {
+    els.customize.addEventListener("click", () => {
+      if (ext && ext.runtime && typeof ext.runtime.openOptionsPage === "function") {
+        ext.runtime.openOptionsPage();
+      }
+    });
+  }
+  if (els.removeImage) {
+    els.removeImage.addEventListener("click", removeImage);
+  }
 
   const hooks = globalThis.wgPopupTestHooks;
   if (hooks && typeof hooks === "object") {
@@ -144,4 +197,5 @@
   }
 
   loadFromStorage();
+  loadImageState();
 })();

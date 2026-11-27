@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="optionsTitle"></title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="wg-options">
+    <h1 data-i18n="optionsTitle"></h1>
+
+    <label class="wg-field" for="wg-file">
+      <span data-i18n="optionsFile"></span>
+      <input id="wg-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml,.svg" />
+    </label>
+
+    <fieldset class="wg-field">
+      <label>
+        <input type="radio" name="wg-mode" id="wg-cover" value="cover" checked />
+        <span data-i18n="optionsCover"></span>
+      </label>
+      <label>
+        <input type="radio" name="wg-mode" id="wg-repeat" value="repeat" />
+        <span data-i18n="optionsRepeat"></span>
+      </label>
+    </fieldset>
+
+    <label class="wg-field" for="wg-tile">
+      <span data-i18n="optionsTile"></span>
+      <input id="wg-tile" type="number" min="32" max="1024" step="1" value="32" disabled />
+    </label>
+
+    <p class="wg-preview-label" data-i18n="optionsPreview"></p>
+    <img id="wg-preview" alt="" />
+    <p id="wg-error" role="alert"></p>
+
+    <button type="button" id="wg-save" data-i18n="optionsSave"></button>
+    <button type="button" id="wg-reset-rain" data-i18n="optionsResetRain"></button>
+  </main>
+
+  <script src="../src/ext.js"></script>
+  <script src="../src/bg-idb.js"></script>
+  <script src="../src/bg-validate.js"></script>
+  <script src="../src/svg-sanitize.js"></script>
+  <script src="../popup/i18n.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

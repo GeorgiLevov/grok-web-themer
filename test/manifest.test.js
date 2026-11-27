@@ -36,7 +36,11 @@ function testPermissions() {
 }
 
 function testNoRemoteCode() {
-  assert.equal(manifest.background, undefined, "no background service worker");
+  assert.deepEqual(manifest.background.scripts, ["src/background.js"]);
+  assert.equal(manifest.background.service_worker, undefined);
+  assert.equal(manifest.options_ui.page, "options/options.html");
+  assert.equal(manifest.options_ui.open_in_tab, true);
+  assert.ok(!JSON.stringify(manifest.background).includes("http"), "background stays local");
   assert.ok(manifest.action?.default_popup, "action.default_popup required");
   assert.equal(manifest.action.default_popup, "popup/popup.html");
   assert.equal(manifest.default_locale, "en");

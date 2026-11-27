@@ -1,0 +1,52 @@
+/**
+ * Grok Web Themer — theme tokens and enable gate.
+ *
+ * Toggle: set html data-wg-enabled="true" (done by src/content.js) or set
+ * --wg-enabled to 0. When data-wg-enabled is not "true", selector rules do not
+ * match and grok.com keeps its native theme.
+ *
+ * Darkness (v2): slider 0 = former max rain dim (brightness 0.75); 1 = twice as dark (0.5).
+ */
+
+html {
+  --wg-enabled: 1;
+  --wg-blur: 0px;
+  --wg-darkness: 0;
+  --wg-text-primary: #f5f5f5;
+  --wg-text-secondary: #e8eaed;
+  --wg-panel-alpha: 0.65;
+  /* Panel tint rises with darkness; floor matches former d=1.0 alpha (~0.728). */
+  --wg-alpha-scale: clamp(
+    0.42,
+    calc(0.62 + 0.38 * var(--wg-darkness, 0)),
+    0.98
+  );
+  --wg-texture: none;
+  /* One black overlay. Alpha = 0.5 × darkness, so darkness 1 is half the luma of 0. */
+  --wg-rain-overlay: calc(0.5 * var(--wg-darkness, 0));
+  /* Panel fill is fixed at the default Blur slider value (0px -> 0.32). */
+  --wg-glass-fill: 0.32;
+  /* Panel backdrop blur is fixed at the default Blur slider value. */
+  --wg-panel-blur: 0px;
+}
+
+/* No theme when explicitly disabled via attribute (content script default is on). */
+html[data-wg-enabled="false"] {
+  --wg-enabled: 0;
+}
+
+html[data-wg-enabled="true"] {
+  color-scheme: dark;
+  /* Never filter html. A filter here blurs the UI and becomes a containing
+     block for grok fixed layers. The background image blurs on html::after. */
+  filter: none !important;
+  background-color: #12141a;
+  /* Rain is painted once, on html::after, so the overlay is the only visible layer. */
+  background-image: none;
+}
+
+html[data-wg-enabled="true"] body {
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
