@@ -5,71 +5,84 @@
 <title>sidebar bot states</title>
 <style>
   #app-sidebar { --grok-text-primary: #2c2c2a; color: var(--grok-text-primary); }
-  #app-sidebar :is(button, a) { color: var(--grok-text-primary); background: transparent; text-decoration: none; display: flex; }
+  #app-sidebar :is(button, a) { color: var(--grok-text-primary); background: transparent; text-decoration: none; display: flex; align-items: center; gap: 8px; }
   #app-sidebar [data-icon-size-owner] { display: inline-block; width: 18px; height: 18px; position: relative; }
   #app-sidebar [style*="--x-color"] { color: var(--x-color); -webkit-text-fill-color: currentColor; }
-  #app-sidebar [role="img"] { background-color: #20c060; color: #ffffff; }
-  #app-sidebar [aria-label="Primary Bot"] { background-color: #ff7a18; color: #ffffff; }
+  #app-sidebar [role="img"][aria-label="Working"] { color: #ffffff; }
+  #app-sidebar [aria-label="Primary Bot"] { width: 10px; height: 10px; background-color: #ff7a18; color: #ffffff; }
   #app-sidebar [data-slot="sidebar-item-trailing"] { color: #6b6b66; }
 </style>
 </head>
 <body class="group/sidebar-wrapper">
 <svg width="0" height="0" style="position:absolute">
-  <symbol id="bot-gaze-src" viewBox="0 0 16 16"><path d="M2 2h12v12H2z" fill="currentColor"></path></symbol>
+  <symbol id="bot-gaze-still-sample-body" viewBox="0 0 16 16"><path d="M2 2h12v12H2z" fill="currentColor"></path></symbol>
   <symbol id="grok-web-bot-mark-source-sample" viewBox="0 0 16 16"><path d="M2 2h12v12H2z" fill="currentColor"></path></symbol>
   <symbol id="icon-pin-sample" viewBox="0 0 16 16"><path d="M4 2h8v4H4z" fill="currentColor"></path></symbol>
 </svg>
 <aside id="app-sidebar" aria-label="App navigation">
-  <button type="button" data-row="idle">
-    <span data-icon-size-owner="">
-      <span>
-        <span style="--x---fg: #1084FE; --x-color: #1084FE;">
-          <span data-bot-gaze-mark=""><svg width="16" height="16"><use href="#bot-gaze-src" fill="currentColor"></use></svg></span>
-        </span>
-      </span>
-    </span>
-    <span data-sidebar-item-label="">Idle row</span>
-  </button>
-  <button type="button" data-row="working">
-    <span data-icon-size-owner="">
-      <span role="img" aria-label="Working">
-        <span aria-hidden="true" style="--x---fg: #1084FE; --x-color: #1084FE;">
-          <span data-bot-mark-mirror="" style="--x-color: #1084FE;">
-            <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+  <div>
+    <button type="button" draggable="true" data-row="idle">
+      <span data-icon-size-owner="">
+        <span>
+          <span aria-hidden="true" style="--x---fg: #1084FE; --x-color: #1084FE;">
+            <span data-bot-gaze-mark="">
+              <span><span><svg id="bot-gaze-still-idle" width="16" height="16"><use href="#bot-gaze-still-sample-body" fill="currentColor"></use></svg></span></span>
+              <span data-bot-gaze-head=""></span>
+            </span>
           </span>
         </span>
       </span>
-    </span>
-    <span data-sidebar-item-label="">Working row</span>
-  </button>
-  <button type="button" data-row="working-current" aria-current="page">
-    <span data-icon-size-owner="">
-      <span role="img" aria-label="Working">
-        <span aria-hidden="true" style="--x---fg: #00BCA6; --x-color: #00BCA6;">
-          <span data-bot-mark-mirror="" style="--x-color: #00BCA6;">
-            <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+      <span data-sidebar-item-label="">Idle row</span>
+    </button>
+  </div>
+  <div>
+    <button type="button" draggable="true" data-row="working">
+      <span data-icon-size-owner="">
+        <span role="img" aria-label="Working">
+          <span aria-hidden="true" style="--x---fg: #1084FE; --x-color: #1084FE;">
+            <span data-bot-mark-mirror="" style="--x-color: #1084FE;">
+              <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+            </span>
           </span>
         </span>
+        <span style="width:6px;height:6px;background-color:#20c060"></span>
       </span>
-    </span>
-    <span data-sidebar-item-label="">Current row</span>
-  </button>
-  <a href="/bot/sample" data-row="working-anchor">
-    <span data-icon-size-owner="">
-      <span role="img" aria-label="Working">
-        <span aria-hidden="true" style="--x---fg: #FF263C; --x-color: #FF263C;">
-          <span data-bot-mark-mirror="" style="--x-color: #FF263C;">
-            <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+      <span data-sidebar-item-label="">Working row</span>
+    </button>
+  </div>
+  <div>
+    <button type="button" draggable="true" data-row="working-current" aria-current="page">
+      <span data-icon-size-owner="">
+        <span role="img" aria-label="Working">
+          <span aria-hidden="true" style="--x---fg: #00BCA6; --x-color: #00BCA6;">
+            <span data-bot-mark-mirror="" style="--x-color: #00BCA6;">
+              <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+            </span>
           </span>
         </span>
+        <span style="width:6px;height:6px;background-color:#20c060"></span>
       </span>
-    </span>
-    <span data-sidebar-item-label="">Anchor row</span>
-  </a>
+      <span data-sidebar-item-label="">Current row</span>
+    </button>
+  </div>
+  <div>
+    <a href="/bot/sample" data-row="working-anchor">
+      <span data-icon-size-owner="">
+        <span role="img" aria-label="Working">
+          <span aria-hidden="true" style="--x---fg: #FF263C; --x-color: #FF263C;">
+            <span data-bot-mark-mirror="" style="--x-color: #FF263C;">
+              <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+            </span>
+          </span>
+        </span>
+        <span style="width:6px;height:6px;background-color:#20c060"></span>
+      </span>
+      <span data-sidebar-item-label="">Anchor row</span>
+    </a>
+  </div>
   <section>
-    <button type="button" aria-expanded="true"><span>Group</span></button>
     <div>
-      <button type="button" data-row="working-nested">
+      <button type="button" draggable="true" data-row="working-nested">
         <span data-icon-size-owner="">
           <span role="img" aria-label="Working">
             <span aria-hidden="true" style="--x---fg: #1084FE; --x-color: #1084FE;">
@@ -78,45 +91,59 @@
               </span>
             </span>
           </span>
+          <span style="width:6px;height:6px;background-color:#20c060"></span>
         </span>
         <span data-sidebar-item-label="">Nested row</span>
       </button>
     </div>
   </section>
-  <button type="button" data-row="pinned-primary">
-    <span data-icon-size-owner="">
-      <span>
-        <span style="--x---fg: #FF263C; --x-color: #FF263C;">
-          <span data-bot-gaze-mark=""><svg width="16" height="16"><use href="#bot-gaze-src" fill="currentColor"></use></svg></span>
+  <div>
+    <button type="button" draggable="true" data-row="pinned-primary">
+      <span data-icon-size-owner="">
+        <span>
+          <span aria-hidden="true" style="--x---fg: #FF263C; --x-color: #FF263C;">
+            <span data-bot-gaze-mark="">
+              <span><span><svg id="bot-gaze-still-pinned" width="16" height="16"><use href="#bot-gaze-still-sample-body" fill="currentColor"></use></svg></span></span>
+              <span data-bot-gaze-head=""></span>
+            </span>
+          </span>
         </span>
+        <span role="img" aria-label="Primary Bot" style="width:10px;height:10px"></span>
       </span>
-      <span role="img" aria-label="Primary Bot"><svg width="6" height="6" fill="currentColor"><use href="#bot-gaze-src"></use></svg></span>
-    </span>
-    <span data-sidebar-item-label="">Pinned row</span>
-    <span role="img" aria-label="Pinned" data-slot="sidebar-item-trailing" style="--x-color: var(--grok-text-primary);"><svg fill="currentColor" width="16" height="16"><use href="#icon-pin-sample"></use></svg></span>
-  </button>
-  <button type="button" data-row="idle-hover">
-    <span data-icon-size-owner="">
-      <span>
-        <span style="--x---fg: #1084FE; --x-color: #1084FE;">
-          <span data-bot-gaze-mark=""><svg width="16" height="16"><use href="#bot-gaze-src" fill="currentColor"></use></svg></span>
-        </span>
-      </span>
-    </span>
-    <span data-sidebar-item-label="">Idle hover row</span>
-  </button>
-  <button type="button" data-row="working-hover">
-    <span data-icon-size-owner="">
-      <span role="img" aria-label="Working">
-        <span aria-hidden="true" style="--x---fg: #00BCA6; --x-color: #00BCA6;">
-          <span data-bot-mark-mirror="" style="--x-color: #00BCA6;">
-            <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+      <span data-sidebar-item-label="">Pinned row</span>
+      <span role="img" aria-label="Pinned" data-slot="sidebar-item-trailing"><svg fill="currentColor" width="16" height="16"><use href="#icon-pin-sample"></use></svg></span>
+    </button>
+  </div>
+  <div>
+    <button type="button" draggable="true" data-row="idle-hover">
+      <span data-icon-size-owner="">
+        <span>
+          <span aria-hidden="true" style="--x---fg: #1084FE; --x-color: #1084FE;">
+            <span data-bot-gaze-mark="">
+              <span><span><svg id="bot-gaze-still-hover" width="16" height="16"><use href="#bot-gaze-still-sample-body" fill="currentColor"></use></svg></span></span>
+              <span data-bot-gaze-head=""></span>
+            </span>
           </span>
         </span>
       </span>
-    </span>
-    <span data-sidebar-item-label="">Working hover row</span>
-  </button>
+      <span data-sidebar-item-label="">Idle hover row</span>
+    </button>
+  </div>
+  <div>
+    <button type="button" draggable="true" data-row="working-hover">
+      <span data-icon-size-owner="">
+        <span role="img" aria-label="Working">
+          <span aria-hidden="true" style="--x---fg: #00BCA6; --x-color: #00BCA6;">
+            <span data-bot-mark-mirror="" style="--x-color: #00BCA6;">
+              <span aria-hidden="true" style="width:16px;height:16px;display:inline-block"><svg width="16" height="16"><use href="#grok-web-bot-mark-source-sample"></use></svg></span>
+            </span>
+          </span>
+        </span>
+        <span style="width:6px;height:6px;background-color:#20c060"></span>
+      </span>
+      <span data-sidebar-item-label="">Working hover row</span>
+    </button>
+  </div>
 </aside>
 </body>
 </html>

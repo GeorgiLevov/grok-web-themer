@@ -752,6 +752,9 @@ html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-labe
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
 }
 html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) svg:not([data-bot-gaze-mark] svg):not(button:has([data-bot-gaze-mark]) [role="img"][aria-label="Primary Bot"] svg):not([data-icon-size-owner]:has([data-bot-gaze-mark], [data-bot-mark-mirror], [style*="--x---fg"], use[href*="bot-mark"]) svg):not([style*="--x---fg"] svg) { color: currentColor !important; }
+html[data-wg-enabled="true"] :is(#app-sidebar, aside:has([data-sidebar-item-label])) :is(button, a) [style*="--x---fg"] svg {
+  color: var(--x-color) !important;
+}
 
 /* F5. Chips: scoped glass only. */
 html[data-wg-enabled="true"] :is([data-slot="composer-pill-row"] > * > button, [role="list"] > [role="listitem"] > button) {
