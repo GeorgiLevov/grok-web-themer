@@ -788,105 +788,91 @@ html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrus
 }
 
 /* --- Opaque signed-in shells --- */
-/* TARGET: Settings dialog and the account menu in a Radix popper.
-   STABLE: role=dialog outside the consent SDK, data-radix-popper-content-wrapper around a menu that is not the model menu.
-   OneTrust stays off these rules. The model menu stays on the 0.80 rule. */
+/* Settings and the account menu have their own blocks below.
+   Other dialogs stay on the F6 root fill. Other menus stay on the F6 menu fill. */
 /* wg-opaque-glass */
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  background-image: none !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  color: #f5f6f8 !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
-}
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, nav, aside, ul, li, header, form, fieldset, main) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  background-image: none !important;
-  color: #f5f6f8 !important;
-}
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(h1, h2, h3, h4, p, span, label, a, button, li, [role="button"]) {
-  color: #f5f6f8 !important;
-  -webkit-text-fill-color: #f5f6f8 !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has([role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"])) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  background-image: none !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  color: #f5f6f8 !important;
-  border-radius: 12px !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
-}
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  background-image: none !important;
-  color: #f5f6f8 !important;
-}
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button, span, p) {
-  color: #f5f6f8 !important;
-  -webkit-text-fill-color: #f5f6f8 !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
 /* /wg-opaque-glass */
 
 /* --- Settings dialog fixed glass --- */
-/* TARGET: Settings dialog root, its content shell, and the nav column.
-   STABLE: role=dialog with data-open, nav inside it, data-settings-shell and data-settings-scroll-viewport.
-   Blur is fixed. The user --wg-blur var stays on the composer and the sidebar.
-   OneTrust is excluded. */
+/* TARGET: The Settings dialog only: its root, nav, and content shell.
+   STABLE: a dialog that contains [data-settings-shell], from the signed-in capture.
+   Ring and radius sit on the root. Overflow clips the right panel to that radius.
+   Blur is fixed. Children keep their own background images. OneTrust is excluded. */
 /* wg-settings-glass */
-html[data-wg-enabled="true"] [role="dialog"][data-open]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [role="dialog"][data-open]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(nav, section, [role="region"], [data-settings-shell], [data-settings-scroll-viewport]) {
+html[data-wg-enabled="true"] [role="dialog"][data-open]:has([data-settings-shell]):not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   background-image: none !important;
   backdrop-filter: blur(24px) saturate(1.25) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
   color: #f5f6f8 !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden !important;
+}
+html[data-wg-enabled="true"] [role="dialog"][data-open]:has([data-settings-shell]):not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(nav, section, [role="region"], [data-settings-shell], [data-settings-scroll-viewport]) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) button[aria-current="true"] {
+  background-color: #3a3f4b !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
 }
 /* /wg-settings-glass */
 
 /* --- Account menu fixed glass --- */
-/* TARGET: Base UI account menu popups and the positioner that wraps them.
-   STABLE: role=menu with data-open, or a direct wrapper around that menu.
-   The conversation title menu and the model menu keep their own rules. OneTrust is excluded. */
+/* TARGET: The account menu only, and the positioner that wraps it.
+   STABLE: role=menu aria-label=Account with data-open.
+   Ring and radius are on the menu root. Children keep their fills. OneTrust is excluded. */
 /* wg-profile-glass */
-html[data-wg-enabled="true"] [role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header),
-html[data-wg-enabled="true"] div:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][data-open]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"])) {
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-label="Account"][data-open]),
+html[data-wg-enabled="true"] div:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-label="Account"][data-open]) {
   background-color: rgba(18, 20, 26, 0.98) !important;
-  background-image: none !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
   backdrop-filter: blur(24px) saturate(1.25) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
   color: #f5f6f8 !important;
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
 }
+html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button, p) {
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
 /* /wg-profile-glass */
 
 /* --- Chat title trigger --- */
-/* TARGET: The near-white conversation title pill and the menu it opens.
+/* TARGET: The conversation title pill and the menu it opens.
    STABLE: data-testid=conversation-title-trigger on the button, data-testid=conversation-title-menu on the menu.
-   The header and the conversation-title node are transparent in the signed-in capture, so they are not painted. */
+   Hover, focus, and open lighten the fill only. No backdrop-filter on the trigger.
+   The header and the conversation-title node stay transparent. */
 /* wg-title-trigger */
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"],
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:hover,
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:focus-visible,
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"][aria-expanded="true"],
-html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"][data-state="open"] {
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] {
   background-color: rgba(18, 20, 26, 0.98) !important;
   background-image: none !important;
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   border-radius: 999px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
-  backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
+}
+html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]) {
+  background-color: #3a3f4b !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32) !important;
 }
 html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] :is(span, [data-sidebar-item-label]) {
   color: #f5f6f8 !important;
@@ -895,20 +881,20 @@ html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] :i
 /* /wg-title-trigger */
 
 /* wg-title-menu */
-html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li) {
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
   background-color: rgba(18, 20, 26, 0.98) !important;
-  background-image: none !important;
   color: #f5f6f8 !important;
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
   backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
   -webkit-backdrop-filter: blur(var(--wg-blur, 0px)) saturate(1.25) !important;
 }
-html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button, span) {
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
-  background-color: transparent !important;
-  background-image: none !important;
 }
 /* /wg-title-menu */

@@ -12,17 +12,25 @@
     Transcript line behind the dialog. Transcript line behind the dialog.
     Transcript line behind the dialog. Transcript line behind the dialog.
   </div>
-  <div role="dialog" aria-modal="true" aria-label="Settings" style="position:fixed;left:220px;top:70px;width:760px;height:500px;z-index:2;display:flex">
-    <nav aria-label="Settings" style="width:200px;display:flex;flex-direction:column;gap:8px;padding:16px">
-      <button type="button">Account</button>
-      <button type="button">Appearance</button>
-    </nav>
-    <div id="settings-panel" style="flex:1;padding:28px 32px">
-      <h2>Account</h2>
-      <p>Sample</p>
-      <label>Birth Year</label>
-      <label>Language</label>
-      <div id="settings-empty" style="height:200px"></div>
+  <div role="dialog" data-open aria-modal="true" aria-label="Settings" style="position:fixed;left:220px;top:70px;width:760px;height:500px;z-index:2">
+    <div data-settings-shell style="display:flex;width:100%;height:100%">
+      <nav aria-label="Settings" style="width:200px;display:flex;flex-direction:column;gap:8px;padding:16px">
+        <button type="button" data-settings-tab="account" aria-current="true">Account</button>
+        <button type="button" data-settings-tab="appearance">Appearance</button>
+      </nav>
+      <div id="settings-panel" data-settings-scroll-viewport style="flex:1;padding:28px 32px">
+        <h2>Account</h2>
+        <p>Sample</p>
+        <label>Birth Year</label>
+        <label>Language</label>
+        <button id="filled" type="button" style="background:#1d6b4f;color:#fff">Save</button>
+        <button id="sw-on" type="button" role="switch" aria-checked="true" style="background:#1d6b4f"><span id="thumb-on" style="display:inline-block;width:16px;height:16px;background:#f4f1ea"> </span></button>
+        <button id="sw-off" type="button" role="switch" aria-checked="false" style="background:#3a3f4b"><span id="thumb-off" style="display:inline-block;width:16px;height:16px;background:#8b909a"> </span></button>
+        <input id="check" type="checkbox" checked>
+        <span id="badge" style="background:#b45309;color:#fff">3</span>
+        <div id="shot" style="width:48px;height:48px;background-image:url('https://grok.com/__wg/rain-texture.webp')"></div>
+        <div id="settings-empty" style="height:120px"></div>
+      </div>
     </div>
   </div>
 </body>
