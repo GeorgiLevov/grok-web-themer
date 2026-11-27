@@ -158,7 +158,8 @@ const statePaint = () => {
         nodes: nodes.map((el) => ({ name: nameOf(el), ...read(el) })),
       };
     }),
-    pin: read(document.querySelector('#app-sidebar [data-slot="sidebar-item-trailing"]')),
+    pin: read(document.querySelector('#app-sidebar [data-slot="sidebar-item-trailing"][aria-label="Pinned"]')),
+    unread: read(document.querySelector('#app-sidebar [data-row="unread"] [role="img"][aria-label="Unread"]')),
   };
 };
 const diffRows = (left, right) => {
@@ -224,5 +225,8 @@ for (const line of stateFails) console.log("state-fail", line);
 assert.equal(stateFails.length, 0, stateFails.join("\n"));
 assert.notEqual(stateOn.pin.color, stateOff.pin.color, "Pinned icon must stay recolored");
 assert.match(stateOn.pin.color, /rgb\(245, 24[56], 24[568]\)/, "Pinned icon stays light, got " + stateOn.pin.color);
+assert.ok(stateOff.unread, "fixture has no Unread dot");
+assert.equal(stateOn.unread.bg, stateOff.unread.bg, "Unread dot bg ON " + stateOn.unread.bg + " OFF " + stateOff.unread.bg);
+assert.equal(stateOn.unread.color, stateOff.unread.color, "Unread dot color ON " + stateOn.unread.color + " OFF " + stateOff.unread.color);
 
 console.log("avatar-parity.test.mjs: pass");
