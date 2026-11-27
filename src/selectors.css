@@ -741,7 +741,7 @@ html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-p
 /* Dialogs: grok light surfaces inside stay white because dialog subtrees are excluded from the
    transparent rule, while bare `h1` / sidebar rules paint the heading white. Clear inner fills
    and lift text; keep form controls readable. */
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :where(div, section, header, nav, aside, main, ul, li, form, fieldset) {
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :where(div, section, header, nav, aside, main, ul, li, form, fieldset):where(:not([role="switch"]):not([role="switch"] *):not([data-checked]):not([data-unchecked]):not([data-checked] *):not([data-unchecked] *)) {
   background-color: transparent !important;
 }
 html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(h1, h2, h3, h4, p, span, label, a, button, li, div) {
@@ -817,10 +817,29 @@ html[data-wg-enabled="true"] [role="dialog"][data-open]:has([data-settings-shell
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) button[aria-current="true"] {
-  background-color: #3a3f4b !important;
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
+  box-shadow: none !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(
+  button[aria-current="true"],
+  button[aria-current="page"],
+  [aria-selected="true"],
+  [data-active]:not([data-active="false"]),
+  [data-selected]:not([data-selected="false"])
+) {
+  background-color: #5a6478 !important;
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"] {
+  background-color: #787e8a !important;
+  color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"]:is([aria-checked="true"], [data-checked]) {
+  background-color: #ecf2ec !important;
+}
+html[data-wg-enabled="true"] [role="dialog"]:has([data-settings-shell]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [role="switch"] > span {
+  background-color: #080a0e !important;
 }
 /* /wg-settings-glass */
 
@@ -847,6 +866,14 @@ html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(
 html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li, header) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   color: #f5f6f8 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-style: none !important;
+}
+html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
+  box-shadow: none !important;
+  outline: none !important;
+  border-style: none !important;
 }
 html[data-wg-enabled="true"] [role="menu"][aria-label="Account"][data-open]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button, p) {
   color: #f5f6f8 !important;
@@ -866,13 +893,13 @@ html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   border-radius: 999px !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 0 0 1px #f5f6f8 !important;
 }
 html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-state="open"], [data-popup-open]) {
-  background-color: #3a3f4b !important;
+  background-color: #646e82 !important;
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 0 0 0 1px #f5f6f8 !important;
 }
 html[data-wg-enabled="true"] button[data-testid="conversation-title-trigger"] :is(span, [data-sidebar-item-label]) {
   color: #f5f6f8 !important;
@@ -892,6 +919,14 @@ html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"
 html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(div, section, ul, li) {
   background-color: rgba(18, 20, 26, 0.98) !important;
   color: #f5f6f8 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-style: none !important;
+}
+html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) * {
+  box-shadow: none !important;
+  outline: none !important;
+  border-style: none !important;
 }
 html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"], a, button) {
   color: #f5f6f8 !important;

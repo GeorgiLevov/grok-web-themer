@@ -39,7 +39,11 @@ const TRIGGER_END = "/* /wg-title-trigger */";
 const SETTINGS_START = "/* wg-settings-glass */";
 const SETTINGS_END = "/* /wg-settings-glass */";
 const PROFILE_SEL = '[role="menu"][aria-label="Account"][data-open]';
-const STATE_FILL = "rgb(58, 63, 75)";
+const TAB_FILL = "rgb(90, 100, 120)";
+const HOVER_FILL = "rgb(100, 110, 130)";
+const OFF_TRACK = "rgb(120, 126, 138)";
+const ON_TRACK = "rgb(236, 242, 236)";
+const THUMB_FILL = "rgb(8, 10, 14)";
 const TRIGGER = 'button[data-testid="conversation-title-trigger"]';
 
 function alphaOf(color) {
@@ -233,7 +237,7 @@ async function testSettingsCapture() {
   await page.locator('[data-settings-tab][aria-current="true"]').evaluate((el) => el.scrollIntoView({ block: "center" }));
   const current = await bgOf(page, '[data-settings-tab][aria-current="true"]');
   const idle = await bgOf(page, '[data-settings-tab]:not([aria-current="true"])');
-  assert.equal(current, STATE_FILL);
+  assert.equal(current, TAB_FILL);
   assert.notEqual(current, idle);
   const tabContrast = await contrastAgainstSurface(page, '[data-settings-tab][aria-current="true"]', '[data-settings-tab][aria-current="true"]');
   assert.ok(tabContrast.ratio >= 4.5, `active tab contrast ${tabContrast.ratio.toFixed(2)}`);
@@ -320,9 +324,11 @@ async function testChatTitleTrigger() {
   assert.ok(alphaOf(shell.title) < 0.2, `title node must stay clear, got ${shell.title}`);
   assert.ok(alphaOf(shell.header) < 0.2, `header must stay clear, got ${shell.header}`);
 
+  let defaultBg;
   for (const size of [{ w: 1472, h: 1080 }, { w: 1920, h: 1080 }]) {
     await page.setViewportSize({ width: size.w, height: size.h });
     const bg = await bgOf(page, TRIGGER);
+    defaultBg = bg;
     assert.ok(alphaOf(bg) >= 0.92, `${size.w} trigger alpha ${bg}`);
     assert.match(bg, /rgba?\(\s*18,\s*20,\s*26/);
     const contrast = await contrastAgainstSurface(page, TRIGGER, TRIGGER);
@@ -340,15 +346,20 @@ async function testChatTitleTrigger() {
     return { w: r.width, h: r.height, pad: c.padding, margin: c.margin, display: c.display, position: c.position, bf: c.backdropFilter };
   });
   assert.equal(before.bf, "none", "title trigger drops backdrop-filter");
+  const edge = await page.locator(TRIGGER).evaluate((el) => getComputedStyle(el).boxShadow);
+  assert.match(edge, /245,\s*246,\s*248/, `title edge ${edge}`);
+  assert.ok(ratio([245, 246, 248], [11, 13, 18]) >= 3, "title edge vs rain base");
+  assert.ok(ratio([245, 246, 248], [51, 62, 72]) >= 3, "title edge vs bright rain");
   const openBg = await bgOf(page, `${TRIGGER}[aria-expanded="true"][data-state="open"]`);
-  assert.equal(openBg, STATE_FILL);
+  assert.equal(openBg, HOVER_FILL);
+  assert.notEqual(openBg, defaultBg);
   const openContrast = await contrastAgainstSurface(page, TRIGGER, TRIGGER);
   assert.ok(openContrast.ratio >= 4.5, `open trigger contrast ${openContrast.ratio.toFixed(2)}`);
   console.log(`chat-title-trigger open contrast ${openContrast.ratio.toFixed(2)}:1`);
 
   await page.locator(TRIGGER).hover();
   const hoverBg = await bgOf(page, TRIGGER);
-  assert.equal(hoverBg, STATE_FILL, `hover ${hoverBg}`);
+  assert.equal(hoverBg, HOVER_FILL, `hover ${hoverBg}`);
   const after = await page.locator(TRIGGER).evaluate((el) => {
     const c = getComputedStyle(el);
     const r = el.getBoundingClientRect();
@@ -360,7 +371,7 @@ async function testChatTitleTrigger() {
   const focused = await page.locator(TRIGGER).evaluate((el) => el.matches(":focus-visible"));
   assert.equal(focused, true, "trigger accepts focus-visible");
   const focusBg = await bgOf(page, TRIGGER);
-  assert.equal(focusBg, STATE_FILL, `focus-visible ${focusBg}`);
+  assert.equal(focusBg, HOVER_FILL, `focus-visible ${focusBg}`);
 
   await page.locator(TRIGGER).evaluate((el) => {
     el.removeAttribute("aria-expanded");
@@ -369,7 +380,7 @@ async function testChatTitleTrigger() {
     el.setAttribute("data-popup-open", "");
   });
   const popupBg = await bgOf(page, `${TRIGGER}[data-popup-open]`);
-  assert.equal(popupBg, STATE_FILL);
+  assert.equal(popupBg, HOVER_FILL);
 
   await stripMarker(page, TRIGGER_START, TRIGGER_END);
   const dropped = await contrastAgainstSurface(page, TRIGGER, TRIGGER);
@@ -481,11 +492,14 @@ async function testSettingsControlsKeepFill() {
   const off = await fills(page);
   await setTheme(page, { blur: 0, dark: 0 });
   const on = await fills(page);
-  for (const key of ["filled", "on", "off", "thumbOn", "thumbOff", "check", "badge", "shot"]) {
+  for (const key of ["filled", "check", "badge", "shot"]) {
     assert.equal(on[key].bg, off[key].bg, `${key} background changed ${on[key].bg} vs ${off[key].bg}`);
   }
-  assert.notEqual(on.on.bg, on.off.bg, "switch on and off must differ");
-  assert.notEqual(on.thumbOn.bg, on.thumbOff.bg, "switch thumbs must differ");
+  assert.equal(on.on.bg, ON_TRACK);
+  assert.equal(on.off.bg, OFF_TRACK);
+  assert.notEqual(on.on.bg, on.off.bg);
+  assert.equal(on.thumbOn.bg, THUMB_FILL);
+  assert.equal(on.thumbOff.bg, THUMB_FILL);
   assert.equal(on.shot.image, off.shot.image);
   assert.match(on.shot.image, /rain-texture/);
   const triggerCss = fs.readFileSync(path.join(ROOT, "src", "selectors.css"), "utf8");
@@ -544,6 +558,77 @@ async function testGenericDialogUntouched() {
   await browser.close();
 }
 
+function parseRgb(color) {
+  const m = String(color).match(/rgba?\(([^)]+)\)/);
+  return m[1].split(",").slice(0, 3).map((s) => Math.round(Number(s.trim())));
+}
+
+async function assertNoDescendantRings(page, rootSel) {
+  const hits = await page.locator(rootSel).evaluate((root) => {
+    const out = [];
+    for (const el of root.querySelectorAll("*")) {
+      const c = getComputedStyle(el);
+      if (c.boxShadow !== "none" || c.outlineStyle !== "none") {
+        out.push(`${el.tagName}#${el.id}.${el.getAttribute("role") || ""} shadow=${c.boxShadow} outline=${c.outlineStyle}`);
+      }
+    }
+    return out.slice(0, 6);
+  });
+  assert.deepEqual(hits, [], `${rootSel} descendant rings: ${hits.join(" | ")}`);
+}
+
+async function testSwitchActiveTabAndRings() {
+  const { browser, page } = await withTheme(SETTINGS);
+  const panel = await bgOf(page, "[data-settings-scroll-viewport]");
+  const on = await bgOf(page, "#sw-on");
+  const off = await bgOf(page, "#sw-off");
+  const thumbOn = await bgOf(page, "#thumb-on");
+  const thumbOff = await bgOf(page, "#thumb-off");
+  for (const [name, color] of [["on", on], ["off", off], ["thumb on", thumbOn], ["thumb off", thumbOff]]) {
+    assert.notEqual(color, panel, `${name} matches the panel ${color}`);
+  }
+  assert.notEqual(on, off, "switch on and off match");
+  assert.ok(ratio(parseRgb(on), parseRgb(off)) >= 3, `switch state contrast ${ratio(parseRgb(on), parseRgb(off)).toFixed(2)}`);
+  assert.ok(ratio(parseRgb(thumbOn), parseRgb(on)) >= 3, "thumb vs on track");
+  assert.ok(ratio(parseRgb(thumbOff), parseRgb(off)) >= 3, "thumb vs off track");
+  console.log(`switch on/off contrast ${ratio(parseRgb(on), parseRgb(off)).toFixed(2)}:1`);
+  for (const sel of ['[aria-current="true"]', '[aria-selected="true"]', '[data-active="true"]', '[data-selected="true"]']) {
+    assert.equal(await bgOf(page, sel), TAB_FILL, sel);
+  }
+  assert.notEqual(await bgOf(page, '[data-settings-tab="data"]'), TAB_FILL);
+  const tabContrast = await contrastAgainstSurface(page, '[aria-current="true"]', '[aria-current="true"]');
+  assert.ok(tabContrast.ratio >= 4.5, `active tab contrast ${tabContrast.ratio.toFixed(2)}`);
+  await assertNoDescendantRings(page, '[role="dialog"]');
+  await browser.close();
+
+  const menus = await withTheme(PROFILE);
+  await assertNoDescendantRings(menus.page, '[role="menu"][aria-label="Account"]');
+  const rootShadow = await menus.page.locator('[role="menu"][aria-label="Account"]').evaluate((el) => getComputedStyle(el).boxShadow);
+  assert.match(rootShadow, /inset/);
+  await menus.browser.close();
+
+  const title = await withTheme(TITLE_MENU);
+  await assertNoDescendantRings(title.page, '[role="menu"][data-testid="conversation-title-menu"]');
+  await title.browser.close();
+
+  const capture = await openFixture(SETTINGS_CAPTURE, { scheme: "light" });
+  await injectExtension(capture.page);
+  await setTheme(capture.page, { enabled: false });
+  const count = () => capture.page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    const sel = 'button[aria-label*="close" i], [data-testid*="close" i], header button';
+    return dialog.querySelectorAll(sel).length;
+  });
+  const closedOff = await count();
+  await setTheme(capture.page, { blur: 0, dark: 0 });
+  const onCount = await count();
+  assert.equal(closedOff, 0);
+  assert.equal(onCount, 0);
+  console.log("settings fixture has no close button");
+  await assertNoDescendantRings(capture.page, '[role="dialog"]');
+  await capture.browser.close();
+}
+
 async function testConversationActionsMenu() {
   const { browser, page } = await withTheme(ACTIONS);
   const current = {
@@ -566,6 +651,7 @@ async function testConversationActionsMenu() {
 await testSettingsDialog();
 await testSettingsCapture();
 await testSettingsControlsKeepFill();
+await testSwitchActiveTabAndRings();
 await testGenericDialogUntouched();
 await testProfileMenu();
 await testConversationActionsMenu();
