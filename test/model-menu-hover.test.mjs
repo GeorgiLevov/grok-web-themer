@@ -10,7 +10,7 @@ const chrome = process.env.CHROME || "/usr/bin/google-chrome";
 const css =
   fs.readFileSync(path.join(ROOT, "src", "rain-skin.css"), "utf8") +
   fs.readFileSync(path.join(ROOT, "src", "selectors.css"), "utf8");
-const html = fs.readFileSync(path.join(ROOT, "test", "fixtures", "model-menu-redacted.html"), "utf8")
+const html = fs.readFileSync(path.join(ROOT, "test", "fixtures", "model-menu-hover-redacted.html"), "utf8")
   .replace("<html>", '<html data-wg-enabled="true">');
 const SHELL = [11, 13, 18];
 

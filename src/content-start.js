@@ -5,7 +5,6 @@
  */
 (function () {
   const {
-    DEFAULTS,
     readEnabledCache,
     readVarsCache,
     alphaScale,
@@ -39,6 +38,6 @@
   ROOT.style.setProperty("--wg-alpha-scale", String(alphaScale(vars.wgDarkness)));
   ROOT.style.setProperty("--wg-glass-fill", String(glassFill()));
   ROOT.style.setProperty("--wg-panel-alpha", "0.65");
-  const shell = shellBackgroundRgb(DEFAULTS.wgBlur);
+  const shell = shellBackgroundRgb();
   ROOT.style.setProperty("background-color", `rgb(${shell.r}, ${shell.g}, ${shell.b})`);
 })();
