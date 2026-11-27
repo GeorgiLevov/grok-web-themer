@@ -38,7 +38,8 @@ const TRIGGER_START = "/* wg-title-trigger */";
 const TRIGGER_END = "/* /wg-title-trigger */";
 const SETTINGS_START = "/* wg-settings-glass */";
 const SETTINGS_END = "/* /wg-settings-glass */";
-const PROFILE_SEL = '[role="menu"][aria-label^="Account menu"]';
+const PROFILE_SEL = "#account-menu";
+const DEAD_PROFILE = '[role="menu"][aria-label^="Account menu"]';
 const ACTIONS_SEL = '[role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"])';
 const TAB_FILL = "rgb(99, 110, 122)";
 const HOVER_FILL = "rgb(228, 233, 242)";
@@ -145,6 +146,7 @@ async function testSettingsDialog() {
   const contrast = await contrastAgainstSurface(page, "#settings-panel h2", "#settings-empty");
   assert.ok(contrast.ratio >= 4.5, `settings contrast ${contrast.ratio.toFixed(2)}`);
   console.log(`settings-dialog contrast ${contrast.ratio.toFixed(2)}:1 bg rgb(${contrast.bg.join(",")})`);
+  await assertSettingsHeaderClear(page);
 
   await stripMarker(page, SETTINGS_START, SETTINGS_END);
   const stripped = await bgOf(page, "#settings-panel");
@@ -155,13 +157,13 @@ async function testSettingsDialog() {
 async function testProfileMenu() {
   const { browser, page } = await withTheme(PROFILE);
   const wrap = await bgOf(page, "[data-radix-popper-content-wrapper]");
-  const menu = await bgOf(page, '[role="menu"][aria-label^="Account menu"]');
+  const menu = await bgOf(page, "#account-menu");
   assert.ok(alphaOf(wrap) >= 0.92, `popper alpha ${wrap}`);
   assert.ok(alphaOf(menu) >= 0.92, `menu alpha ${menu}`);
-  const menuBlur = await page.locator('[role="menu"][aria-label^="Account menu"]').evaluate((el) => getComputedStyle(el).backdropFilter);
+  const menuBlur = await page.locator("#account-menu").evaluate((el) => getComputedStyle(el).backdropFilter);
   assert.ok(blurPx(menuBlur) >= 24, `profile blur ${menuBlur}`);
   const profileChrome = await page.evaluate(() => {
-    const menu = document.querySelector('[role="menu"][aria-label^="Account menu"]');
+    const menu = document.querySelector("#account-menu");
     const child = document.querySelector("#menu-empty");
     const root = getComputedStyle(menu);
     const inner = getComputedStyle(child);
@@ -183,9 +185,24 @@ async function testProfileMenu() {
   assert.ok(contrast.ratio >= 4.5, `profile contrast ${contrast.ratio.toFixed(2)}`);
   console.log(`profile-menu contrast ${contrast.ratio.toFixed(2)}:1 bg rgb(${contrast.bg.join(",")})`);
 
+  const trigger = await page.locator("#account-trigger").evaluate((el) => ({
+    label: el.getAttribute("aria-label"),
+    popup: el.getAttribute("aria-haspopup"),
+    controls: el.getAttribute("aria-controls"),
+    hook: el.hasAttribute("data-account-trigger"),
+  }));
+  assert.equal(trigger.label, "Account menu for Sample User, sample@example.com");
+  assert.equal(trigger.popup, "menu");
+  assert.equal(trigger.controls, "account-menu");
+  assert.equal(trigger.hook, true);
+  const menuLabel = await page.locator("#account-menu").getAttribute("aria-label");
+  assert.equal(menuLabel, null);
+  assert.equal(await page.locator(DEAD_PROFILE).count(), 0);
+  assert.equal(fs.readFileSync(path.join(ROOT, "src", "selectors.css"), "utf8").includes(DEAD_PROFILE), false);
+  await assertMenuHighlight(page, "#item-rest", "#item-hot");
   await stripMarker(page, MARK_START, MARK_END);
-  await stripMarker(page, "/* wg-profile-glass */", "/* /wg-profile-glass */");
-  const stripped = await bgOf(page, '[role="menu"][aria-label^="Account menu"]');
+  await stripMarker(page, "/* wg-actions-menu */", "/* /wg-actions-menu */");
+  const stripped = await bgOf(page, "#account-menu");
   assert.ok(alphaOf(stripped) < 0.92, `removing the fix must drop menu alpha, got ${stripped}`);
   await browser.close();
 }
@@ -249,6 +266,7 @@ async function testSettingsCapture() {
   const contrast = await contrastAgainstSurface(page, '[role="dialog"] h1', '[role="dialog"] h1');
   assert.ok(contrast.ratio >= 4.5, `settings label contrast ${contrast.ratio.toFixed(2)}`);
   console.log(`settings-capture contrast ${contrast.ratio.toFixed(2)}:1 bg rgb(${contrast.bg.join(",")})`);
+  await assertSettingsHeaderClear(page);
 
   const crop = await page.evaluate(() => {
     const dialog = document.querySelector('[role="dialog"][data-open]');
@@ -312,9 +330,46 @@ async function stripMarker(page, start, end) {
   }, { start, end });
 }
 
+async function installGrokTitleUtilities(page) {
+  await page.evaluate(() => {
+    const s = document.createElement("style");
+    s.id = "grok-title-utilities";
+    s.textContent = `
+      .grok-12vss7j:not(#\\#):not(#\\#):not(#\\#) { background-color: oklab(0.996 0 0 / 0.935); }
+      .grok-kdkhuw:not(#\\#):not(#\\#):not(#\\#) { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+      .grok-1rj04oc:hover:not(#\\#):not(#\\#):not(#\\#) { background-image: linear-gradient(white, white); }
+      .grok-1t137rt:not(#\\#):not(#\\#):not(#\\#) { outline-style: none; }
+    `;
+    document.head.appendChild(s);
+  });
+}
+
+async function assertSettingsHeaderClear(page) {
+  const rows = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    return [...dialog.querySelectorAll("header, header nav, header h1, header h2, header h3")].map((el) => {
+      const c = getComputedStyle(el);
+      return { tag: el.tagName, id: el.id, border: c.borderStyle, outline: c.outlineStyle, shadow: c.boxShadow };
+    });
+  });
+  assert.ok(rows.length > 0, "settings fixture has no content header");
+  for (const row of rows) {
+    assert.equal(row.border, "none", `header border ${JSON.stringify(row)}`);
+    assert.equal(row.outline, "none", `header outline ${JSON.stringify(row)}`);
+    assert.equal(row.shadow, "none", `header shadow ${JSON.stringify(row)}`);
+  }
+}
+
 async function testChatTitleTrigger() {
   const { browser, page } = await withTheme(TITLE);
   await paintCapturedTrigger(page);
+  await installGrokTitleUtilities(page);
+  const restShadow = await page.locator(TRIGGER).evaluate((el) => getComputedStyle(el).boxShadow);
+  assert.match(restShadow, /2px/);
+  assert.match(restShadow, /255,\s*255,\s*255/);
+  assert.match(restShadow, /8,\s*10,\s*14/);
+  const restBg = await bgOf(page, TRIGGER);
+  assert.match(restBg, /rgba?\(\s*18,\s*20,\s*26/);
   const shell = await page.evaluate(() => {
     const title = document.querySelector('[data-testid="conversation-title"]');
     const header = title.closest("header");
@@ -679,7 +734,7 @@ async function testSwitchActiveTabAndRings() {
   const menus = await withTheme(PROFILE);
   const rest = await bgOf(menus.page, "#item-rest");
   const hot = await bgOf(menus.page, "#item-hot");
-  const root = await bgOf(menus.page, '[role="menu"][aria-label^="Account menu"]');
+  const root = await bgOf(menus.page, "#account-menu");
   const chip = await bgOf(menus.page, "#chip");
   assert.ok(alphaOf(rest) === 0, `menu rest fill ${rest}`);
   assert.notEqual(hot, root, "highlight matches the menu root");
@@ -693,8 +748,8 @@ async function testSwitchActiveTabAndRings() {
   await menus.page.locator("#item-rest").evaluate((el) => el.focus({ focusVisible: true }));
   const menuOutline = await menus.page.locator("#item-rest").evaluate((el) => getComputedStyle(el).outlineStyle);
   assert.notEqual(menuOutline, "none", "menu focus outline");
-  await assertNoDescendantRings(menus.page, '[role="menu"][aria-label^="Account menu"]');
-  const rootShadow = await menus.page.locator('[role="menu"][aria-label^="Account menu"]').evaluate((el) => getComputedStyle(el).boxShadow);
+  await assertNoDescendantRings(menus.page, "#account-menu");
+  const rootShadow = await menus.page.locator("#account-menu").evaluate((el) => getComputedStyle(el).boxShadow);
   assert.match(rootShadow, /inset/);
   await menus.browser.close();
 

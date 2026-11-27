@@ -8,10 +8,10 @@
   <div id="promo" style="position:fixed;left:16px;bottom:16px;width:280px;padding:16px;background:#f4f1ea;color:#111;font:700 22px/1.2 sans-serif;z-index:0">
     Team promo card behind the menu. Team promo card behind the menu.
   </div>
+  <button id="account-trigger" type="button" data-account-trigger aria-haspopup="menu" aria-controls="account-menu" aria-label="Account menu for Sample User, sample@example.com">Sample User</button>
   <div data-radix-popper-content-wrapper style="position:fixed;left:24px;bottom:24px;z-index:2;min-width:240px">
-    <div role="menu" data-open aria-labelledby="account-label" aria-label="Account menu for Sample User, sample@example.com" style="display:flex;flex-direction:column;min-width:220px;padding:8px">
-      <span id="account-label" style="position:absolute;width:1px;height:1px;overflow:hidden">Account menu for Sample User, sample@example.com</span>
-      <div>Sample name</div>
+    <div id="account-menu" role="menu" data-open aria-labelledby="account-trigger" style="display:flex;flex-direction:column;min-width:220px;padding:8px">
+      <div>Sample User</div>
       <div>sample@example.com</div>
       <div id="chip" style="background:#b45309;color:#fff;width:28px">1</div>
       <button id="item-rest" type="button" role="menuitem" style="display:block;text-align:left;border:0">Dashboard</button>
