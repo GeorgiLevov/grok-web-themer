@@ -924,7 +924,7 @@ html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"
 /* TARGET: Base UI menus whose name comes from aria-labelledby, including the account menu,
    the conversation actions menu, sidebar row menus, and the composer "+" menu.
    STABLE: role=menu with aria-labelledby and no aria-label.
-   Excluded: the Model picker (aria-label=Model), OneTrust, and conversation-title-menu. */
+   Excluded: the Model picker (aria-label=Model; row hover in wg-model-menu-hover), OneTrust, and conversation-title-menu. */
 /* wg-actions-menu */
 html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"])) {
   background-color: rgba(18, 20, 26, 0.98) !important;
@@ -959,6 +959,28 @@ html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):no
   outline-offset: 2px !important;
 }
 /* /wg-actions-menu */
+
+/* wg-model-menu-hover */
+/* TARGET: Model picker rows (composer model button). GRK-09.
+   STABLE: role=menu aria-label=Model; Base UI rows role=menuitemcheckbox with data-highlighted.
+   Panel stays F6 (rgba(16,18,24,0.80)). Only the row highlight changes: the same fill as wg-actions-menu. */
+html[data-wg-enabled="true"] [role="menu"][aria-label="Model"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted]) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+/* /wg-model-menu-hover */
+
+/* wg-language-picker-hover */
+/* TARGET: Settings language rows. The list is cmdk inside the settings dialog.
+   STABLE: [cmdk-list] [cmdk-item]. Hover and keyboard set data-selected=true.
+   OneTrust is excluded. */
+html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) [cmdk-list] [cmdk-item]:is(:hover, [data-selected="true"]) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+/* /wg-language-picker-hover */
 
 /* --- Chat title trigger --- */
 /* TARGET: The conversation title pill.
