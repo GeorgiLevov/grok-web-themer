@@ -172,10 +172,11 @@ const diffRows = (left, right) => {
         if (a.nodes[n][key] !== b.nodes[n][key]) bits.push(a.nodes[n].name + " " + key + " ON " + b.nodes[n][key] + " OFF " + a.nodes[n][key]);
       }
     }
-    if (bits.length) fails.push(a.row + ": " + bits[0]);
+    if (bits.length) fails.push(a.row + ": " + bits.join(" | "));
   }
   return fails;
 };
+const named = (row, pred) => (row.nodes || []).find(pred);
 
 const opened = await openFixture(STATES, { scheme: "light" });
 await injectExtension(opened.page);
@@ -202,6 +203,22 @@ const restOn = { rows: stateOn.rows.filter((row) => !hoverIds.includes(row.row))
 const restFails = diffRows(restOff, restOn);
 const hoverFails = diffRows({ rows: hoverOff }, { rows: hoverOn });
 const stateFails = restFails.concat(hoverFails);
+const watched = stateOff.rows.filter((row) => row.row && row.row.startsWith("working"));
+assert.ok(watched.length >= 1, "fixture has no Working row");
+for (let i = 0; i < watched.length; i++) {
+  const offRow = watched[i];
+  const onRow = [...stateOn.rows, ...hoverOn].find((row) => row.row === offRow.row);
+  const dotOff = named(offRow, (node) => node.name === "span");
+  const dots = offRow.nodes.filter((node) => node.name === "span" && node.bg === "rgb(32, 192, 96)");
+  assert.ok(dots.length === 1, offRow.row + " missing the 6x6 status dot");
+  const dotOn = onRow.nodes[offRow.nodes.indexOf(dots[0])];
+  if (dotOn.bg !== dots[0].bg) stateFails.push(offRow.row + " status-dot bg ON " + dotOn.bg + " OFF " + dots[0].bg);
+  const svgOff = named(offRow, (node) => node.name === "svg");
+  const svgOn = onRow.nodes[offRow.nodes.indexOf(svgOff)];
+  if (!svgOff || svgOn.color === "rgb(245, 245, 245)" || svgOn.color !== svgOff.color) {
+    stateFails.push(offRow.row + " working-svg color ON " + (svgOn && svgOn.color) + " OFF " + (svgOff && svgOff.color));
+  }
+}
 console.log("sidebar-bot-states rows", stateOff.rows.length, "failing", stateFails.length);
 for (const line of stateFails) console.log("state-fail", line);
 assert.equal(stateFails.length, 0, stateFails.join("\n"));
