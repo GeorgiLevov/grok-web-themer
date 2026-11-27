@@ -14,7 +14,7 @@ Firefox loads the upload helper before the background script, so an image upload
 
 Remove image stays hidden until an image is stored. A later slider edit is not replaced by an older storage read.
 
-Sidebar rows use a solid hover and focus fill so the row stands out from the row at rest. The active row keeps its own fill. The New chat pill is unchanged.
+Sidebar rows use a solid hover and focus fill, plus a 1px light rim, so the row stands out on mid rain. The active row keeps its own fill and uses the same rim. The New chat pill is unchanged.
 
 A reload paints the last Blur and Darkness on the first frame. The first load after install shows the defaults until the page finishes loading.
 

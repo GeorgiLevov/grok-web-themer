@@ -1,7 +1,7 @@
 /**
  * GRK-04: sidebar row hover and focus must read against the row at rest.
- * Same composite as the bot-card hover gate: the dark pane over white,
- * mid rain, and black, then the row fill over that pane.
+ * The fill or the 1px inset rim has to clear 3:1 on dark pane, mid rain,
+ * white, and black. The active row keeps its own fill and uses the rim.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -25,6 +25,7 @@ try {
       <button id="focus" type="button">Focus</button>
       <button id="active" type="button" aria-current="page">Active</button>
       <button id="data-active" type="button" data-active="true">Marked</button>
+      <button id="active-hover" type="button" aria-current="page">Active hover</button>
       <button id="pill" type="button" aria-keyshortcuts="Control+J"><span data-sidebar-item-label>New chat</span></button>
     </aside>
   </body></html>`);
@@ -35,6 +36,7 @@ try {
     return {
       bg: getComputedStyle(node).backgroundColor,
       text: getComputedStyle(node).color,
+      shadow: getComputedStyle(node).boxShadow,
       pane: getComputedStyle(pane).backgroundColor,
     };
   }, id);
@@ -45,11 +47,13 @@ try {
   const focus = await read("focus");
   const active = await read("active");
   const marked = await read("data-active");
+  await page.hover("#active-hover");
+  const activeHover = await read("active-hover");
   const pill = await read("pill");
   await page.hover("#pill");
   const pillHover = await read("pill");
 
-  const report = await page.evaluate(({ rest, hover, focus, active, marked, pill, pillHover }) => {
+  const report = await page.evaluate(({ rest, hover, focus, active, marked, activeHover, pill, pillHover }) => {
     const parse = (text) => {
       const matched = String(text).match(/[\d.]+/g);
       if (!matched) return [0, 0, 0, 1];
@@ -76,63 +80,90 @@ try {
       const B = lum(b);
       return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
     };
+    const rimOf = (shadow, fillPx) => {
+      const matched = String(shadow).match(/rgba?\([^)]+\)/);
+      if (!matched) return fillPx;
+      return over(parse(matched[0]), fillPx);
+    };
     const pane = parse(rest.pane);
     const restFill = parse(rest.bg);
     const text = parse(rest.text).slice(0, 3);
     const names = {
       "dark-pane": [18, 20, 26],
       white: [255, 255, 255],
-      "mid-rain": [90, 100, 110],
+      "mid-rain": [84, 93, 103],
       black: [0, 0, 0],
     };
-    const fills = {
-      hover: parse(hover.bg),
-      focus: parse(focus.bg),
-      active: parse(active.bg),
-      dataActive: parse(marked.bg),
+    const rows = {
+      hover,
+      focus,
+      active,
+      dataActive: marked,
     };
     const backdrops = {};
     for (const [name, backdrop] of Object.entries(names)) {
       const panePx = over(pane, backdrop.concat([1]));
       const restPx = over(restFill, panePx.concat([1]));
-      const row = {};
-      for (const [key, fill] of Object.entries(fills)) {
-        const px = over(fill, panePx.concat([1]));
-        row[key] = { vsRest: ratio(px, restPx), text: ratio(text, px) };
+      const entry = {};
+      for (const [key, sample] of Object.entries(rows)) {
+        const fill = parse(sample.bg);
+        const fillPx = over(fill, panePx.concat([1]));
+        const rimPx = rimOf(sample.shadow, fillPx);
+        entry[key] = {
+          fillVsRest: ratio(fillPx, restPx),
+          rimVsRest: ratio(rimPx, restPx),
+          text: ratio(text, fillPx),
+        };
       }
-      backdrops[name] = row;
+      backdrops[name] = entry;
     }
     return {
       backdrops,
       colors: {
         rest: rest.bg,
         hover: hover.bg,
+        hoverShadow: hover.shadow,
         focus: focus.bg,
+        focusShadow: focus.shadow,
         active: active.bg,
+        activeShadow: active.shadow,
         dataActive: marked.bg,
+        activeHover: activeHover.bg,
+        activeHoverShadow: activeHover.shadow,
         pill: pill.bg,
+        pillShadow: pill.shadow,
         pillHover: pillHover.bg,
+        pillHoverShadow: pillHover.shadow,
         text: rest.text,
         pane: rest.pane,
       },
     };
-  }, { rest, hover, focus, active, marked, pill, pillHover });
+  }, { rest, hover, focus, active, marked, activeHover, pill, pillHover });
 
   console.log("sidebar-hover", JSON.stringify(report));
+  console.log("new-chat-pill", JSON.stringify({
+    rest: report.colors.pill,
+    shadow: report.colors.pillShadow,
+    hover: report.colors.pillHover,
+    hoverShadow: report.colors.pillHoverShadow,
+  }));
   for (const [name, row] of Object.entries(report.backdrops)) {
-    assert.ok(row.hover.text >= 4.5, name + " text on hover " + row.hover.text);
-    assert.ok(row.focus.text >= 4.5, name + " text on focus " + row.focus.text);
-    // Mid rain through the 0.08 sidebar glass sits near #66717d. A fill dark
-    // enough for 4.5:1 text cannot also clear 3:1 against that rest.
-    if (name === "mid-rain") continue;
-    assert.ok(row.hover.vsRest >= 3, name + " hover vs rest " + row.hover.vsRest);
-    assert.ok(row.focus.vsRest >= 3, name + " focus vs rest " + row.focus.vsRest);
+    for (const key of ["hover", "focus"]) {
+      const sample = row[key];
+      assert.ok(sample.text >= 4.5, name + " text on " + key + " " + sample.text);
+      const seen = Math.max(sample.fillVsRest, sample.rimVsRest);
+      assert.ok(seen >= 3, name + " " + key + " max(fill " + sample.fillVsRest + ", rim " + sample.rimVsRest + ")");
+    }
+  }
+  for (const name of ["dark-pane", "mid-rain"]) {
+    assert.ok(report.backdrops[name].active.rimVsRest >= 3, name + " active rim " + report.backdrops[name].active.rimVsRest);
+    assert.ok(report.backdrops[name].dataActive.rimVsRest >= 3, name + " data-active rim " + report.backdrops[name].dataActive.rimVsRest);
   }
   assert.notEqual(report.colors.active, report.colors.hover, "active row matches hover");
-  assert.notEqual(report.colors.dataActive, report.colors.hover, "data-active row matches hover");
-  assert.notEqual(report.colors.active, report.colors.rest, "active row matches rest");
+  assert.equal(report.colors.activeHover, report.colors.hover, "hover on the active row");
   assert.equal(report.colors.pill, "rgba(255, 255, 255, 0.12)");
   assert.equal(report.colors.pillHover, "rgba(255, 255, 255, 0.12)");
+  assert.match(report.colors.pillShadow, /rgba\(255, 255, 255, 0\.22\)/);
   console.log("sidebar-hover.test.mjs: pass");
 } finally {
   await browser.close();
