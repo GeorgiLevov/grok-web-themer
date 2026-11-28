@@ -265,8 +265,9 @@
         const el = findBgLayer();
         const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
         raf(() => {
-          ROOT.setAttribute("data-wg-bg-shown", "1");
+          if (el) el.style.opacity = "0";
           commitHiddenOpacity();
+          ROOT.setAttribute("data-wg-bg-shown", "1");
           if (el) el.style.opacity = "1";
         });
       } else if (isGecko()) {
