@@ -102,6 +102,14 @@ function pathsFromManifest(manifestPath, repoRoot) {
           queue.push(linked);
         }
       }
+      for (const match of text.matchAll(/\.getURL\(\s*["']([^"']+)["']\s*\)/g)) {
+        const ref = match[1];
+        if (!ref || ref.includes("..") || ref.startsWith("/")) continue;
+        const linked = path.normalize(ref).replace(/\\/g, "/");
+        if (paths.has(linked) || !fs.existsSync(path.join(repoRoot, linked))) continue;
+        paths.add(linked);
+        queue.push(linked);
+      }
     }
   }
 

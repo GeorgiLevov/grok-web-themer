@@ -11,7 +11,6 @@
     cacheEnabledOnPage,
     cacheVarsOnPage,
     cacheHasCustom,
-    readVarsCache,
     alphaScale,
     glassFill,
     rainOverlayAlpha,
@@ -108,13 +107,23 @@
     if (img.complete) finish();
   }
 
+  function commitHiddenOpacity() {
+    if (typeof getComputedStyle !== "function") return;
+    void getComputedStyle(ROOT, "::after").opacity;
+    const layer = findBgLayer();
+    if (layer) void getComputedStyle(layer).opacity;
+  }
+
   function revealCustom() {
     if (prefersReducedMotion()) {
       ROOT.setAttribute("data-wg-bg-shown", "1");
       return;
     }
     const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
-    raf(() => raf(() => ROOT.setAttribute("data-wg-bg-shown", "1")));
+    raf(() => raf(() => {
+      commitHiddenOpacity();
+      ROOT.setAttribute("data-wg-bg-shown", "1");
+    }));
   }
 
   function holdForCustom() {
@@ -255,6 +264,7 @@
         const el = findBgLayer();
         const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
         raf(() => {
+          commitHiddenOpacity();
           if (el) el.style.opacity = "1";
           ROOT.setAttribute("data-wg-bg-shown", "1");
         });
@@ -309,7 +319,9 @@
     }
     return Promise.resolve(ext.storage.local.get(["bgKind", "bgMode", "bgTile", "bgRev"]))
       .then((meta) => {
-        if (!meta || meta.bgKind !== "upload") {
+        const rev = Number(meta && meta.bgRev);
+        const stored = Boolean(meta) && meta.bgKind === "upload" && Number.isFinite(rev);
+        if (!stored) {
           clearCustomLayer();
           restoreRain();
           return null;
@@ -349,7 +361,7 @@
     if (!ROOT.style.getPropertyValue("--wg-enabled")) {
       return false;
     }
-    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-hold") === "image" || ROOT.getAttribute("data-wg-bg") === "upload";
+    const custom = ROOT.getAttribute("data-wg-hold") === "image" || ROOT.getAttribute("data-wg-bg") === "upload";
     const texture = ROOT.style.getPropertyValue("--wg-texture");
     if (custom) {
       if (texture) return false;
@@ -375,7 +387,7 @@
   }
 
   function paintRootState(vars) {
-    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-bg") === "upload";
+    const custom = ROOT.getAttribute("data-wg-bg") === "upload";
     if (custom) {
       ROOT.setAttribute("data-wg-hold", "image");
       ROOT.style.removeProperty("--wg-texture");

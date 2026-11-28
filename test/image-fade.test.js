@@ -1,7 +1,7 @@
 "use strict";
 
-// Item 10: a stored custom image must not paint rain at document_start.
 // The fade starts only after decode. Reduced motion swaps with no transition.
+// A hasCustom flag on its own does not hide the rain at document_start.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -52,8 +52,8 @@ function runStart(data) {
     "grok-web-themer:enabled": "true",
     "grok-web-themer:vars": JSON.stringify({ wgBlur: 0, wgDarkness: 0, wgSchema: 3, hasCustom: true }),
   });
-  assert.equal(flagged.props["--wg-texture"], undefined, "flag set must not paint rain at document_start");
-  assert.equal(flagged.attrs["data-wg-hold"], "image");
+  assert.match(flagged.props["--wg-texture"], /rain-texture\.webp/, "a cache flag alone must not hide the rain");
+  assert.equal(flagged.attrs["data-wg-hold"], undefined);
   assert.equal(flagged.attrs["data-wg-enabled"], "true");
   assert.match(flagged.props["background-color"], /rgb\(18,\s*20,\s*26\)/);
   assert.equal(flagged.props["--wg-panel-alpha"], "0.65");

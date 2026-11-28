@@ -77,8 +77,6 @@ const popup = {
 };
 popup.globalThis = popup;
 vm.createContext(popup);
-vm.runInContext(read("src/bg-validate.js"), popup);
-vm.runInContext(read("src/svg-sanitize.js"), popup);
 vm.runInContext(read("src/settings.js"), popup);
 vm.runInContext(read("src/storage-migrate.js"), popup);
 vm.runInContext(read("popup/popup.js"), popup);

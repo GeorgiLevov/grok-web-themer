@@ -112,8 +112,6 @@ function runPopup(local) {
   };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  vm.runInContext(read("src/bg-validate.js"), ctx);
-  vm.runInContext(read("src/svg-sanitize.js"), ctx);
   vm.runInContext(read("src/settings.js"), ctx);
   vm.runInContext(read("src/storage-migrate.js"), ctx);
   vm.runInContext(read("popup/popup.js"), ctx);
