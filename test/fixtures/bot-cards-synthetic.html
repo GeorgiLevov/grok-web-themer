@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>bot cards synthetic</title>
+<style>
+  body { margin: 24px; background: #2c2c2b; color: #2c2c2b; font: 16px/1.4 sans-serif; }
+  section[data-slot="request-card-root"] { background: #f4f1ea; color: #2c2c2b; padding: 12px; margin: 0 0 16px; width: 360px; }
+  [data-slot="request-card-title"] { color: rgb(44, 44, 43); margin: 0; }
+  [role="group"] > div { display: flex; gap: 8px; align-items: center; padding: 6px; color: #2c2c2b; }
+  [role="group"] > div > span[aria-hidden="true"] { background: #dbeafe; color: #2c2c2b; padding: 2px 6px; }
+  [data-slot="request-card-detail"] { color: #2c2c2b; }
+  [data-slot="badge"] { color: #2c2c2b; background: #e5e7eb; padding: 2px 6px; }
+  button { color: #2c2c2b; background: transparent; border: 0; font: inherit; }
+  button[aria-label^="View messages with"] { display: inline-flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+  <section data-frame="card" data-slot="request-card-root" data-state="live">
+    <div data-slot="request-card-header">
+      <h2 data-slot="request-card-title">Sample question</h2>
+      <button type="button" aria-label="Dismiss">×</button>
+    </div>
+    <div role="group" aria-label="Choices">
+      <div tabindex="0">
+        <span aria-hidden="true">A</span>
+        <span>First choice</span>
+      </div>
+      <div>
+        <span aria-hidden="true">B</span>
+        <span>Second choice</span>
+      </div>
+    </div>
+  </section>
+
+  <section data-frame="card" data-slot="request-card-root" data-state="dismissed">
+    <div data-slot="request-card-header">
+      <h2 data-slot="request-card-title">Dismissed question</h2>
+    </div>
+    <div role="group" aria-label="Dismissed choices">
+      <div>
+        <span aria-hidden="true">A</span>
+        <span>Kept choice</span>
+      </div>
+    </div>
+  </section>
+
+  <section data-frame="card" data-slot="request-card-root" data-state="running">
+    <div data-slot="request-card-titlebar">Sample agent</div>
+    <div data-slot="request-card-detail"><span>Status</span> <span>In progress</span></div>
+    <span data-slot="badge" data-variant="running">Running</span>
+    <button type="button" data-slot="split-button-action">Open</button>
+    <button type="button" data-slot="split-button-toggle" aria-label="More actions">▾</button>
+  </section>
+
+  <section data-frame="card" data-slot="request-card-root" data-state="done">
+    <div data-slot="request-card-titlebar">Finished agent</div>
+    <div data-slot="request-card-detail"><span>Status</span> <span>Complete</span></div>
+    <span data-slot="badge" data-variant="success">Done</span>
+    <button type="button" data-slot="split-button-action">Open</button>
+    <button type="button" data-slot="split-button-toggle" aria-label="More actions">▾</button>
+  </section>
+
+  <button type="button" aria-label="View messages with Sample Bot">
+    <span aria-hidden="true" style="--x---fg: #1084FE; --x-color: #1084FE; color: var(--x-color);">
+      <span data-bot-gaze-mark="">M</span>
+    </span>
+    <span>Messaged</span>
+  </button>
+</body>
+</html>

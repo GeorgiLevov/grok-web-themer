@@ -21,9 +21,10 @@ export function alphaScale(darkness) {
   return Math.min(0.95, Math.max(0.45, raw));
 }
 
-/** Black overlay on the rain. Alpha is 0.5 × darkness, so 1 is twice as dark as 0. */
+/** Black overlay. New 0 is alpha 0.5 (old darkness 1). New 1 is alpha 0.75. */
 export function rainOverlayAlpha(darkness) {
-  return 0.5 * darkness;
+  const d = Math.min(MAX_DARKNESS, Math.max(MIN_DARKNESS, Number(darkness) || 0));
+  return 0.5 + 0.25 * d;
 }
 
 /** @deprecated v1 filter brightness (migration reference). */

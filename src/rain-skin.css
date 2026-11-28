@@ -24,8 +24,10 @@ html {
   --wg-texture: none;
   /* One black overlay. Alpha = 0.5 × darkness, so darkness 1 is half the luma of 0. */
   --wg-rain-overlay: calc(0.5 * var(--wg-darkness, 0));
-  /* Panel fill: lower at min blur so backdrop-filter reads visibly. */
-  --wg-glass-fill: clamp(0.36, calc(0.42 + 0.024 * var(--wg-blur-num, 0)), 0.84);
+  /* Panel fill is fixed at the default Blur slider value (0px -> 0.32). */
+  --wg-glass-fill: 0.32;
+  /* Panel backdrop blur is fixed at the default Blur slider value. */
+  --wg-panel-blur: 0px;
 }
 
 /* No theme when explicitly disabled via attribute (content script default is on). */
@@ -35,8 +37,8 @@ html[data-wg-enabled="false"] {
 
 html[data-wg-enabled="true"] {
   color-scheme: dark;
-  /* Inline brightness/contrast from the content script is a flat tint. Kill it
-     so backdrop-filter on chrome blurs the rain instead of a filtered group. */
+  /* Never filter html. A filter here blurs the UI and becomes a containing
+     block for grok fixed layers. The background image blurs on html::after. */
   filter: none !important;
   background-color: #12141a;
   /* Rain is painted once, on html::after, so the overlay is the only visible layer. */

@@ -124,7 +124,7 @@ async function testThrottledWrites() {
   let setCalls = 0;
   let lastSet = null;
   const stored = {
-    wgSchema: 2,
+    wgSchema: 3,
     wgEnabled: true,
     wgBlur: 16,
     wgDarkness: 0,
@@ -168,7 +168,7 @@ async function testThrottledWrites() {
 
 async function testSetFailureRereadsStorage() {
   const stored = {
-    wgSchema: 2,
+    wgSchema: 3,
     wgEnabled: true,
     wgBlur: 20,
     wgDarkness: 0.4,
@@ -211,7 +211,7 @@ async function testChangeFlushesImmediately() {
   const ext = {
     storage: {
       sync: {
-        get: () => Promise.resolve({ wgSchema: 2, wgBlur: 16 }),
+        get: () => Promise.resolve({ wgSchema: 3, wgBlur: 16 }),
         set: (patch) => {
           setCalls += 1;
           return Promise.resolve(patch);
@@ -255,7 +255,7 @@ async function testResetWritesDefaults() {
     i18n: messagesApi(),
     storage: {
       sync: {
-        get: () => Promise.resolve({ wgSchema: 2, wgEnabled: false, wgBlur: 24, wgDarkness: 0.6 }),
+        get: () => Promise.resolve({ wgSchema: 3, wgEnabled: false, wgBlur: 24, wgDarkness: 0.6 }),
         set: (patch) => {
           sets.push({ ...patch });
           return Promise.resolve();
@@ -288,7 +288,7 @@ async function testResetCancelsPendingDebounce() {
     i18n: messagesApi(),
     storage: {
       sync: {
-        get: () => Promise.resolve({ wgSchema: 2, wgEnabled: true, wgBlur: 0, wgDarkness: 0 }),
+        get: () => Promise.resolve({ wgSchema: 3, wgEnabled: true, wgBlur: 0, wgDarkness: 0 }),
         set: (patch) => {
           sets.push({ ...patch });
           return Promise.resolve();
@@ -319,7 +319,7 @@ async function testPopupUiShowsDefaultsAfterReset() {
     i18n: messagesApi(),
     storage: {
       sync: {
-        get: () => Promise.resolve({ wgSchema: 2, wgEnabled: true, wgBlur: 24, wgDarkness: 0.6 }),
+        get: () => Promise.resolve({ wgSchema: 3, wgEnabled: true, wgBlur: 24, wgDarkness: 0.6 }),
         set: () => Promise.resolve(),
         remove: () => Promise.resolve(),
       },

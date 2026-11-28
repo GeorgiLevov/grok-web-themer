@@ -21,11 +21,22 @@
     blur: document.getElementById("wg-blur"),
     darkness: document.getElementById("wg-darkness"),
     reset: document.getElementById("wg-reset"),
+    removeImage: document.getElementById("wg-remove-image"),
+    upload: document.getElementById("wg-upload"),
+    cover: document.getElementById("wg-cover"),
+    repeat: document.getElementById("wg-repeat"),
+    tile: document.getElementById("wg-tile"),
+    tileRow: document.getElementById("wg-tile-row"),
+    extra: document.getElementById("wg-bg-extra"),
+    error: document.getElementById("wg-error"),
     blurVal: document.getElementById("wg-blur-val"),
     darknessVal: document.getElementById("wg-darkness-val"),
   };
 
   let pendingWriteTimer = null;
+  // Bumped on every user edit. A storage read or write that started
+  // before the latest edit must not repaint the controls.
+  let uiSeq = 0;
 
   function message(key, substitution) {
     if (!ext || !ext.i18n || typeof ext.i18n.getMessage !== "function") {
@@ -62,19 +73,29 @@
       syncUi(mapFromStorage({}));
       return;
     }
+    const seq = uiSeq;
     Promise.resolve(runSchemaMigration(ext.storage.sync))
       .then(() => ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => syncUi(mapFromStorage(items)))
-      .catch(() => syncUi(mapFromStorage({})));
+      .then((items) => {
+        if (seq === uiSeq) syncUi(mapFromStorage(items));
+      })
+      .catch(() => {
+        if (seq === uiSeq) syncUi(mapFromStorage({}));
+      });
   }
 
   function persistAfterWriteFailure() {
     if (!ext || !ext.storage || !ext.storage.sync) {
       return;
     }
+    const seq = uiSeq;
     Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
-      .then((items) => syncUi(mapFromStorage(items)))
-      .catch(() => syncUi(mapFromStorage({})));
+      .then((items) => {
+        if (seq === uiSeq) syncUi(mapFromStorage(items));
+      })
+      .catch(() => {
+        if (seq === uiSeq) syncUi(mapFromStorage({}));
+      });
   }
 
   function writeToSync(vars) {
@@ -82,8 +103,11 @@
       syncUi(vars);
       return;
     }
+    const seq = uiSeq;
     Promise.resolve(ext.storage.sync.set(vars))
-      .then(() => syncUi(vars))
+      .then(() => {
+        if (seq === uiSeq) syncUi(vars);
+      })
       .catch(() => persistAfterWriteFailure());
   }
 
@@ -108,18 +132,119 @@
   }
 
   function resetToDefaults() {
+    uiSeq += 1;
     cancelPendingWrite();
     const vars = mapForStorage(DEFAULTS);
     syncUi(vars);
     writeToSync(vars);
   }
 
+  function classOff(el, off) {
+    if (!el) return;
+    const parts = String(el.className || "").split(/\s+/).filter((name) => name && name !== "wg-off");
+    if (off) parts.push("wg-off");
+    el.className = parts.join(" ");
+  }
+
+  function showError(text) {
+    if (els.error) els.error.textContent = text || "";
+  }
+
+  function clampTile(value) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return 32;
+    return Math.min(1024, Math.max(32, n));
+  }
+
+  function syncImageControls(kind, mode) {
+    const on = kind === "upload";
+    classOff(els.extra, !on);
+    if (els.removeImage) {
+      els.removeImage.disabled = !on;
+      els.removeImage.hidden = !on;
+    }
+    const repeat = mode === "repeat" || (els.repeat && els.repeat.checked && mode !== "cover");
+    if (els.repeat && mode) els.repeat.checked = mode === "repeat";
+    if (els.cover && mode) els.cover.checked = mode !== "repeat";
+    classOff(els.tileRow, !(on && (mode === "repeat" || (els.repeat && els.repeat.checked))));
+    if (els.tile) els.tile.disabled = !(on && repeat);
+  }
+
+  function loadImageState() {
+    if (!ext || !ext.storage || !ext.storage.local) {
+      syncImageControls("rain", "cover");
+      return;
+    }
+    Promise.resolve(ext.storage.local.get(["bgKind", "bgMode", "bgTile"]))
+      .then((items) => {
+        const mode = items && items.bgMode === "repeat" ? "repeat" : "cover";
+        if (els.tile && items && items.bgTile) els.tile.value = String(clampTile(items.bgTile));
+        syncImageControls(items && items.bgKind, mode);
+      })
+      .catch(() => syncImageControls("rain", "cover"));
+  }
+
+  function writeImageMeta(patch) {
+    if (!ext || !ext.storage || !ext.storage.local) return Promise.resolve();
+    return Promise.resolve(ext.storage.local.get(["bgRev", "bgKind", "bgMode", "bgTile"])).then((items) => {
+      const rev = Number(items && items.bgRev) || 0;
+      const next = { ...(patch || {}) };
+      delete next.bgRev;
+      return ext.storage.local.set({
+        bgKind: "upload",
+        bgMode: items && items.bgMode === "repeat" ? "repeat" : "cover",
+        bgTile: Number(items && items.bgTile) || 0,
+        ...next,
+        bgRev: rev,
+      });
+    });
+  }
+
+  function removeImage() {
+    const idb = globalThis.wgBgIdb;
+    const cleared = idb && typeof idb.deleteCustom === "function" ? idb.deleteCustom() : null;
+    Promise.resolve(cleared)
+      .then(() => {
+        if (!ext || !ext.storage || !ext.storage.local) {
+          return null;
+        }
+        return Promise.resolve(ext.storage.local.get(["bgRev"])).then((items) => {
+          const rev = Number(items && items.bgRev) || 0;
+          return ext.storage.local.set({
+            bgKind: "rain",
+            bgMode: "cover",
+            bgTile: 0,
+            bgRev: rev + 1,
+          });
+        });
+      })
+      .then(() => {
+        syncImageControls("rain", "cover");
+      })
+      .catch(() => syncImageControls("upload", "cover"));
+  }
+
+  function openUploadTab() {
+    if (!ext || !ext.runtime || !ext.tabs || typeof ext.tabs.create !== "function") return;
+    ext.tabs.create({ url: ext.runtime.getURL("upload/upload.html") });
+  }
+
+  function onMode() {
+    if (els.extra && String(els.extra.className || "").split(/\s+/).includes("wg-off")) return;
+    const mode = els.repeat && els.repeat.checked ? "repeat" : "cover";
+    const tile = mode === "repeat" ? clampTile(els.tile && els.tile.value) : 0;
+    syncImageControls("upload", mode);
+    writeImageMeta({ bgMode: mode, bgTile: tile }).catch(() => showError(message("popupErrorRead")));
+  }
+
   function onControlInput() {
+    uiSeq += 1;
     updateLabels(readUi());
     schedulePersist();
   }
 
   function onControlChange() {
+    uiSeq += 1;
     updateLabels(readUi());
     persistNow();
   }
@@ -129,6 +254,11 @@
     el.addEventListener("change", onControlChange);
   }
   els.reset.addEventListener("click", resetToDefaults);
+  if (els.removeImage) els.removeImage.addEventListener("click", removeImage);
+  if (els.upload) els.upload.addEventListener("click", openUploadTab);
+  if (els.cover) els.cover.addEventListener("change", onMode);
+  if (els.repeat) els.repeat.addEventListener("change", onMode);
+  if (els.tile) els.tile.addEventListener("change", onMode);
 
   const hooks = globalThis.wgPopupTestHooks;
   if (hooks && typeof hooks === "object") {
@@ -144,4 +274,5 @@
   }
 
   loadFromStorage();
+  loadImageState();
 })();

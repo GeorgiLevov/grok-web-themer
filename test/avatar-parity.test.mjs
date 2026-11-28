@@ -158,7 +158,8 @@ const statePaint = () => {
         nodes: nodes.map((el) => ({ name: nameOf(el), ...read(el) })),
       };
     }),
-    pin: read(document.querySelector('#app-sidebar [data-slot="sidebar-item-trailing"]')),
+    pin: read(document.querySelector('#app-sidebar [data-slot="sidebar-item-trailing"][aria-label="Pinned"]')),
+    unread: read(document.querySelector('#app-sidebar [data-row="unread"] [role="img"][aria-label="Unread"]')),
   };
 };
 const diffRows = (left, right) => {
@@ -208,7 +209,6 @@ assert.ok(watched.length >= 1, "fixture has no Working row");
 for (let i = 0; i < watched.length; i++) {
   const offRow = watched[i];
   const onRow = [...stateOn.rows, ...hoverOn].find((row) => row.row === offRow.row);
-  const dotOff = named(offRow, (node) => node.name === "span");
   const dots = offRow.nodes.filter((node) => node.name === "span" && node.bg === "rgb(32, 192, 96)");
   assert.ok(dots.length === 1, offRow.row + " missing the 6x6 status dot");
   const dotOn = onRow.nodes[offRow.nodes.indexOf(dots[0])];
@@ -224,5 +224,32 @@ for (const line of stateFails) console.log("state-fail", line);
 assert.equal(stateFails.length, 0, stateFails.join("\n"));
 assert.notEqual(stateOn.pin.color, stateOff.pin.color, "Pinned icon must stay recolored");
 assert.match(stateOn.pin.color, /rgb\(245, 24[56], 24[568]\)/, "Pinned icon stays light, got " + stateOn.pin.color);
+assert.ok(stateOff.unread, "fixture has no Unread dot");
+assert.equal(stateOn.unread.bg, stateOff.unread.bg, "Unread dot bg ON " + stateOn.unread.bg + " OFF " + stateOff.unread.bg);
+assert.equal(stateOn.unread.color, stateOff.unread.color, "Unread dot color ON " + stateOn.unread.color + " OFF " + stateOff.unread.color);
+
+const chipFile = path.join(FIX, "bot-cards-synthetic.html");
+const chip = await openFixture(chipFile, { scheme: "light" });
+await injectExtension(chip.page);
+const chipPaint = () => {
+  const read = (el) => {
+    const c = getComputedStyle(el);
+    return { bg: c.backgroundColor, color: c.color, fill: c.fill, webkit: c.webkitTextFillColor };
+  };
+  const root = document.querySelector("button[aria-label^='View messages with'] span[aria-hidden='true']");
+  return {
+    mark: read(root),
+    gaze: read(root.querySelector("[data-bot-gaze-mark]")),
+  };
+};
+await setTheme(chip.page, { enabled: false, blur: 0, dark: 0 });
+const chipOff = await chip.page.evaluate(chipPaint);
+await setTheme(chip.page, { enabled: true, blur: 16, dark: 0 });
+const chipOn = await chip.page.evaluate(chipPaint);
+await chip.browser.close();
+for (const key of ["bg", "color", "fill", "webkit"]) {
+  assert.equal(chipOn.mark[key], chipOff.mark[key], "chip avatar " + key + " ON " + chipOn.mark[key] + " OFF " + chipOff.mark[key]);
+  assert.equal(chipOn.gaze[key], chipOff.gaze[key], "chip gaze " + key + " ON " + chipOn.gaze[key] + " OFF " + chipOff.gaze[key]);
+}
 
 console.log("avatar-parity.test.mjs: pass");

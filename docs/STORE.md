@@ -48,4 +48,4 @@ The PNG icons in the package are designer-provided finals (see repository `asset
 
 ## Version
 
-Package version comes from `manifest.json` (currently **0.2.4**). Raise it only when you release a new build to a store.
+Package version comes from `manifest.json` (currently **0.2.5**). Raise it only when you release a new build to a store.

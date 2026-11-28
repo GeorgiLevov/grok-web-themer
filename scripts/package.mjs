@@ -70,6 +70,12 @@ function pathsFromManifest(manifestPath, repoRoot) {
       paths.add(p);
     }
   }
+  if (manifest.background?.service_worker) {
+    paths.add(manifest.background.service_worker);
+  }
+  for (const script of manifest.background?.scripts || []) {
+    paths.add(script);
+  }
 
   const queue = [...paths];
   while (queue.length) {
@@ -84,6 +90,25 @@ function pathsFromManifest(manifestPath, repoRoot) {
           paths.add(linked);
           queue.push(linked);
         }
+      }
+    }
+    if (rel.endsWith(".js")) {
+      const text = fs.readFileSync(abs, "utf8");
+      for (const match of text.matchAll(/importScripts\(\s*["']([^"']+)["']\s*\)/g)) {
+        const imported = path.resolve(path.dirname(abs), match[1]);
+        const linked = path.relative(repoRoot, imported).replace(/\\/g, "/");
+        if (!paths.has(linked)) {
+          paths.add(linked);
+          queue.push(linked);
+        }
+      }
+      for (const match of text.matchAll(/\.getURL\(\s*["']([^"']+)["']\s*\)/g)) {
+        const ref = match[1];
+        if (!ref || ref.includes("..") || ref.startsWith("/")) continue;
+        const linked = path.normalize(ref).replace(/\\/g, "/");
+        if (paths.has(linked) || !fs.existsSync(path.join(repoRoot, linked))) continue;
+        paths.add(linked);
+        queue.push(linked);
       }
     }
   }
@@ -216,6 +241,13 @@ export function packageExtension(repoRoot = root) {
     const edgeManifestPath = path.join(edgeStaging, "manifest.json");
     const edgeManifest = JSON.parse(fs.readFileSync(edgeManifestPath, "utf8"));
     delete edgeManifest.browser_specific_settings;
+    const scripts = edgeManifest.background?.scripts || [];
+    const worker = scripts.includes("src/background.js")
+      ? "src/background.js"
+      : edgeManifest.background?.service_worker || scripts[0];
+    if (worker) {
+      edgeManifest.background = { service_worker: worker };
+    }
     fs.writeFileSync(edgeManifestPath, `${JSON.stringify(edgeManifest, null, 2)}\n`);
     webExtBuild(edgeStaging, distDir, edgeName);
   } finally {

@@ -128,6 +128,11 @@ function testFirefoxManifestKeepsGecko() {
     GECKO_ID,
     "Firefox zip gecko id"
   );
+  assert.deepEqual(manifest.background.scripts, ["src/bg-idb.js", "src/background.js"]);
+  assert.ok(
+    manifest.background.scripts.indexOf("src/bg-idb.js") < manifest.background.scripts.indexOf("src/background.js"),
+    "Firefox loads bg-idb.js before background.js"
+  );
 }
 
 function testEdgeManifestMv3() {
@@ -135,11 +140,13 @@ function testEdgeManifestMv3() {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "__MSG_extensionName__");
   assert.equal(manifest.default_locale, "en");
-  assert.equal(manifest.version, "0.2.4");
+  assert.equal(manifest.version, "0.2.5");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);
   assert.equal(manifest.browser_specific_settings, undefined);
+  assert.equal(manifest.background.service_worker, "src/background.js");
+  assert.equal(manifest.background.scripts, undefined);
   const block = JSON.stringify(manifest);
   assert.ok(!block.includes('"gecko"'), "Edge zip manifest must not contain gecko keys");
 
@@ -164,7 +171,7 @@ function testWalkDirSkipsDotfiles() {
 
 function testDotfilesNotPackaged() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-dot-"));
-  for (const rel of ["manifest.json", "src", "popup", "assets", "_locales"]) {
+  for (const rel of ["manifest.json", "src", "popup", "upload", "assets", "_locales"]) {
     const from = path.join(root, rel);
     const to = path.join(tmp, rel);
     if (fs.statSync(from).isDirectory()) {
@@ -238,7 +245,7 @@ function testDownloadsNotPackaged() {
   );
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wg-pkg-downloads-"));
-  for (const rel of ["manifest.json", "src", "popup", "assets", "downloads", "_locales"]) {
+  for (const rel of ["manifest.json", "src", "popup", "upload", "assets", "downloads", "_locales"]) {
     const from = path.join(root, rel);
     const to = path.join(tmp, rel);
     if (fs.statSync(from).isDirectory()) {
@@ -272,7 +279,7 @@ function testDownloadsNotPackaged() {
 
 function testRuntimeFileCount() {
   const files = collectRuntimeRelativePaths(root);
-  assert.equal(files.length, 19, "runtime file count includes _locales and popup/i18n.js");
+  assert.equal(files.length, 25, "runtime file count includes the upload tab, background, and image helpers");
   assert.ok(files.includes("_locales/en/messages.json"));
   assert.ok(files.includes("popup/i18n.js"));
   for (const [label, zipPath] of [
@@ -280,7 +287,7 @@ function testRuntimeFileCount() {
     ["Edge", edgeZip],
   ]) {
     const entries = listZipEntries(zipPath);
-    assert.equal(entries.length, 19, `${label} zip file count`);
+    assert.equal(entries.length, 25, `${label} zip file count`);
     assert.ok(entries.includes("_locales/en/messages.json"), `${label} locale file`);
   }
 }

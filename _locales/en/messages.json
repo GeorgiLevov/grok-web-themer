@@ -4,7 +4,7 @@
     "description": "Extension name: toolbar title, popup heading, and browser add-on name."
   },
   "extensionDescription": {
-    "message": "Firefox and Chromium theme for grok.com. Rain is the default skin. Custom backgrounds are planned.",
+    "message": "Firefox and Chromium theme for grok.com. Rain is the default skin. You can upload your own background image.",
     "description": "Extension description shown in the browser add-on details."
   },
   "popupSubtitle": {
@@ -17,7 +17,43 @@
   },
   "popupReset": {
     "message": "Reset to defaults",
-    "description": "Popup: button that restores all settings to defaults."
+    "description": "Popup: button that restores slider settings to defaults. It does not remove an uploaded image."
+  },
+  "popupBackground": {
+    "message": "Background",
+    "description": "Popup: label for the background row."
+  },
+  "popupUpload": {
+    "message": "Upload image",
+    "description": "Popup: label for the background file picker."
+  },
+  "popupCover": {
+    "message": "Cover",
+    "description": "Popup: fit the uploaded image to the window, centered."
+  },
+  "popupRepeat": {
+    "message": "Repeat",
+    "description": "Popup: tile the uploaded image."
+  },
+  "popupTile": {
+    "message": "Tile size",
+    "description": "Popup: tile size in pixels. Shown only while Repeat is selected."
+  },
+  "popupErrorSize": {
+    "message": "File is larger than 10 MB.",
+    "description": "Popup: error when the file is over the size cap."
+  },
+  "popupErrorType": {
+    "message": "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF.",
+    "description": "Popup: error when the file type is not allowed."
+  },
+  "popupErrorRead": {
+    "message": "The image could not be read.",
+    "description": "Popup: error when the file cannot be decoded or stored."
+  },
+  "popupRemoveImage": {
+    "message": "Remove image",
+    "description": "Popup: button that deletes the uploaded image and restores rain. Slider values stay."
   },
   "popupBlur": {
     "message": "Blur",

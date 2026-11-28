@@ -68,8 +68,8 @@ function testContentScriptsNeverWriteSync() {
 }
 
 function testPackagedZipsHaveNoForbiddenSignals() {
-  const zipPath = path.join(root, "dist", `grok-web-themer-firefox-${manifest.version}.zip`);
-  assert.ok(fs.existsSync(zipPath), `run npm run package first: ${zipPath}`);
+  const zipPath = path.join(root, "downloads", "grok-web-themer-firefox.zip");
+  assert.ok(fs.existsSync(zipPath), `committed firefox zip is missing: ${zipPath}`);
   const entries = execFileSync("unzip", ["-l", zipPath], { encoding: "utf8" })
     .split("\n")
     .map((line) => {

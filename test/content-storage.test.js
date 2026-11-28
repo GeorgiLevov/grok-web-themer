@@ -77,7 +77,11 @@ function runContentScript(contextExtras) {
   const doc = makeDocumentElement();
   const listeners = [];
   const context = {
-    document: { documentElement: doc.root },
+    document: {
+      documentElement: doc.root,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    },
     localStorage: doc.localStorage,
     console,
     ...contextExtras,
@@ -115,7 +119,7 @@ async function drainPromises() {
 }
 
 function schemaV2(extra = {}) {
-  return { wgSchema: 2, ...extra };
+  return { wgSchema: 3, ...extra };
 }
 
 async function testFirefoxPromiseOnlyStorage() {

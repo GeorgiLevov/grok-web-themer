@@ -9,7 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 function testManifestVersion() {
   assert.equal(manifest.manifest_version, 3, "manifest_version must be 3");
-  assert.equal(manifest.version, "0.2.4");
+  assert.equal(manifest.version, "0.2.5");
 }
 
 function testMatches() {
@@ -26,11 +26,20 @@ function testMatches() {
 
 function testPermissions() {
   assert.deepEqual(manifest.permissions, ["storage"], 'permissions must be ["storage"] only');
-  assert.equal(manifest.host_permissions, undefined, "no host_permissions key in PR1");
+  assert.equal(manifest.host_permissions, undefined, "no host_permissions");
+  assert.equal(manifest.optional_host_permissions, undefined, "no optional_host_permissions");
+  assert.equal(
+    manifest.permissions.includes("unlimitedStorage"),
+    false,
+    "no unlimitedStorage"
+  );
 }
 
 function testNoRemoteCode() {
-  assert.equal(manifest.background, undefined, "no background service worker");
+  assert.deepEqual(manifest.background.scripts, ["src/bg-idb.js", "src/background.js"]);
+  assert.equal(manifest.background.service_worker, undefined);
+  assert.equal(manifest.options_ui, undefined, "background controls live in the popup");
+  assert.ok(!JSON.stringify(manifest.background).includes("http"), "background stays local");
   assert.ok(manifest.action?.default_popup, "action.default_popup required");
   assert.equal(manifest.action.default_popup, "popup/popup.html");
   assert.equal(manifest.default_locale, "en");

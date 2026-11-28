@@ -114,12 +114,6 @@ async function testChatHooksAndContrast() {
     const br = bubble.getBoundingClientRect();
     const log = bubble.closest(`[role="log"]`);
     const lr = log.getBoundingClientRect();
-    const shot = (rect) => {
-      const c = document.createElement("canvas");
-      c.width = Math.max(2, Math.round(rect.width));
-      c.height = Math.max(2, Math.round(rect.height));
-      return { x: rect.x, y: rect.y, w: c.width, h: c.height };
-    };
     const bubbleClip = { x: br.x + 6, y: br.y + 6, width: Math.max(8, br.width - 12), height: Math.max(8, br.height - 12) };
     const paneClip = { x: lr.x + 24, y: br.y, width: 48, height: Math.max(8, br.height) };
     return { bubbleClip, paneClip, shadow: getComputedStyle(bubble).boxShadow };

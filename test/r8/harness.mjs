@@ -155,7 +155,7 @@ export async function probe(page, targets = TARGETS) {
           if (r.cssRules && r.media) { if (matchMedia(r.media.mediaText).matches) walk(r.cssRules, r.media.mediaText, file); continue; }
           if (!r.selectorText) continue;
           for (const s of splitSel(r.selectorText)) {
-            let ok = false; try { ok = el.matches(s); } catch {}
+            let ok = false; try { ok = el.matches(s); } catch { ok = false; }
             if (ok) {
               const decl = {};
               for (const p of ["background", "background-color", "color", "backdrop-filter", "opacity", "filter", "transform", "isolation", "border", "box-shadow", "min-width", "min-height"]) {
@@ -254,7 +254,9 @@ export async function compare(page, a, b) {
       sa += la; sa2 += la * la; sb += lb; sb2 += lb * lb;
     }
     const m = n / 3;
-    return { mae: +(sum / n).toFixed(2), stdA: +Math.sqrt(sa2 / m - (sa / m) ** 2).toFixed(2), stdB: +Math.sqrt(sb2 / m - (sb / m) ** 2).toFixed(2), meanA: +(sa / m).toFixed(1), meanB: +(sb / m).toFixed(1) };
+    const varA = Math.max(0, sa2 / m - (sa / m) ** 2);
+    const varB = Math.max(0, sb2 / m - (sb / m) ** 2);
+    return { mae: +(sum / n).toFixed(2), stdA: +Math.sqrt(varA).toFixed(2), stdB: +Math.sqrt(varB).toFixed(2), meanA: +(sa / m).toFixed(1), meanB: +(sb / m).toFixed(1) };
   }, { a: a.toString("base64"), b: b.toString("base64") });
 }
 

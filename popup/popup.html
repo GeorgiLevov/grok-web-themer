@@ -31,9 +31,33 @@
     <span class="wg-value" id="wg-darkness-val"></span>
   </label>
 
+  <details class="wg-expand" id="wg-bg">
+    <summary data-i18n="popupBackground"></summary>
+    <button type="button" id="wg-upload" class="wg-upload" data-i18n="popupUpload"></button>
+    <div id="wg-bg-extra" class="wg-off">
+      <div class="wg-modes">
+        <label>
+          <input type="radio" name="wg-mode" id="wg-cover" value="cover" checked />
+          <span data-i18n="popupCover"></span>
+        </label>
+        <label>
+          <input type="radio" name="wg-mode" id="wg-repeat" value="repeat" />
+          <span data-i18n="popupRepeat"></span>
+        </label>
+      </div>
+      <label class="wg-tile wg-off" id="wg-tile-row" for="wg-tile">
+        <span data-i18n="popupTile"></span>
+        <input id="wg-tile" type="number" min="32" max="1024" step="1" value="32" />
+      </label>
+    </div>
+    <p id="wg-error" class="wg-error" role="alert"></p>
+  </details>
+
   <button type="button" id="wg-reset" class="wg-reset" data-i18n="popupReset"></button>
+  <button type="button" id="wg-remove-image" class="wg-reset" data-i18n="popupRemoveImage" hidden disabled></button>
 
   <script src="../src/ext.js"></script>
+  <script src="../src/bg-idb.js"></script>
   <script src="../src/settings.js"></script>
   <script src="../src/storage-migrate.js"></script>
   <script src="i18n.js"></script>

@@ -178,7 +178,7 @@ function createMockDom() {
       return 1;
     },
     clearTimeout() {},
-    setInterval(fn, _ms) {
+    setInterval(_fn, _ms) {
       return 99;
     },
     clearInterval() {},
