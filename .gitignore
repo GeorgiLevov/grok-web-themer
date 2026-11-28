@@ -7,3 +7,5 @@ dist/
 .cursor/
 AGENTS.md
 vendor/development-best-practices/
+
+.vscode/
