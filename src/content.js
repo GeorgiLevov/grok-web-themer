@@ -265,13 +265,15 @@
         const el = findBgLayer();
         const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
         raf(() => {
+          ROOT.setAttribute("data-wg-bg-shown", "1");
           commitHiddenOpacity();
           if (el) el.style.opacity = "1";
-          ROOT.setAttribute("data-wg-bg-shown", "1");
         });
-      } else {
-        const el = isGecko() ? findBgLayer() : null;
+      } else if (isGecko()) {
+        const el = findBgLayer();
+        ROOT.setAttribute("data-wg-bg-shown", "1");
         if (el) el.style.opacity = "1";
+      } else {
         revealCustom();
       }
     });

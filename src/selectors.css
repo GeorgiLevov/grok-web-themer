@@ -122,7 +122,8 @@ html[data-wg-enabled="true"][data-wg-bg-shown="1"]::after {
 }
 
 /* Firefox paints the upload on its own element. ::after keeps only the darkness gradient.
-   That gradient is already at its final alpha. It does not fade. The image layer fades. */
+   It stays hidden until data-wg-bg-shown, then appears at full opacity with no fade.
+   The image layer is the only piece that fades. */
 html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"]::after {
   background-image: linear-gradient(
     rgba(0, 0, 0, var(--wg-rain-overlay, 0)),
@@ -132,7 +133,6 @@ html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"]::afte
   background-position: center;
   background-repeat: no-repeat;
   transform: none;
-  opacity: 1;
   transition: none;
 }
 

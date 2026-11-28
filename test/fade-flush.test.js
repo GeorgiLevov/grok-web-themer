@@ -34,8 +34,16 @@ function runPaint(origin) {
       documentElement: rootEl,
       body: { style: { setProperty() {}, removeProperty() {} }, className: "" },
       createElement() {
+        const style = {};
+        Object.defineProperty(style, "opacity", {
+          get() { return this._opacity || ""; },
+          set(value) {
+            this._opacity = value;
+            if (value === "1") order.push("image");
+          },
+        });
         return {
-          style: {},
+          style,
           parentNode: null,
           setAttribute() {},
           getAttribute() { return null; },
@@ -52,10 +60,15 @@ function runPaint(origin) {
       },
     },
     getComputedStyle(el, pseudo) {
-      assert.notEqual(attrs["data-wg-bg-shown"], "1", "flush happens before shown");
+      const gecko = origin.startsWith("moz-extension:");
       if (pseudo === "::after") {
+        if (gecko) {
+          assert.equal(attrs["data-wg-bg-shown"], "1", "Firefox flush runs after the overlay turns on");
+        } else {
+          assert.notEqual(attrs["data-wg-bg-shown"], "1", "Chromium flush runs before shown");
+        }
         order.push("flush-after");
-        return { opacity: "0" };
+        return { opacity: gecko ? "1" : "0" };
       }
       assert.equal(el.style.opacity, "0", "the Firefox layer is still hidden when flushed");
       order.push("flush-layer");
@@ -133,8 +146,12 @@ async function main() {
   assert.ok(firefox.order.indexOf("flush-after") >= 0, "Firefox flushes ::after");
   assert.ok(firefox.order.indexOf("flush-layer") >= 0, "Firefox flushes the layer");
   assert.ok(
-    firefox.order.indexOf("flush-layer") < firefox.order.indexOf("shown"),
-    "Firefox layer flush runs before shown"
+    firefox.order.indexOf("shown") < firefox.order.indexOf("flush-after"),
+    "Firefox turns the overlay on before the flush"
+  );
+  assert.ok(
+    firefox.order.indexOf("flush-layer") < firefox.order.indexOf("image"),
+    "Firefox flush runs before the image fade starts"
   );
 
   console.log("fade-flush.test.js: pass");

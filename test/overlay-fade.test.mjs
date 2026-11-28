@@ -91,7 +91,7 @@ async function sampleFirefox(page) {
       const image = getComputedStyle(layer);
       const bg = after.backgroundImage;
       const alphaMatch = bg.match(/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([0-9.]+)\s*\)/) || bg.match(/rgb\(\s*0\s+0\s+0\s*\/\s*([0-9.]+)\s*\)/);
-      rows.push({
+      const row = {
         imageOpacity: Number(image.opacity),
         overlayOpacity: Number(after.opacity),
         overlayAlpha: alphaMatch ? Number(alphaMatch[1]) : 0,
@@ -101,17 +101,64 @@ async function sampleFirefox(page) {
           if (raw.endsWith("s")) return Number.parseFloat(raw) * 1000;
           return 0;
         })(),
-      });
+      };
+      rows.push(row);
+      return row;
     }
-    read();
-    layer.style.opacity = "1";
+    const shell = read();
     html.setAttribute("data-wg-bg-shown", "1");
+    void getComputedStyle(html, "::after").opacity;
+    void getComputedStyle(layer).opacity;
+    layer.style.opacity = "1";
     const start = performance.now();
     while (performance.now() - start < 450) {
       await new Promise((r) => requestAnimationFrame(r));
       read();
     }
-    return rows;
+    return { shell, rows };
+  });
+}
+
+function shellRgb(row) {
+  const covered = (row.overlayOpacity || 0) * (row.overlayAlpha || 0);
+  return mix(SHELL, [0, 0, 0], covered).map((v) => Math.round(v));
+}
+
+async function sampleRain(browser) {
+  const htmlPath = "/tmp/wg-rain-luma.html";
+  fs.writeFileSync(htmlPath, `<!DOCTYPE html><html data-wg-enabled="true" style="--wg-rain-overlay:0.5;--wg-blur:0px;--wg-texture:url('file:///agent/repos/grok-web-themer/assets/rain-texture.webp')"><head><style>${css}</style></head><body></body></html>`);
+  const rainPage = await browser.newPage();
+  await rainPage.goto("file://" + htmlPath);
+  return rainPage.evaluate(async () => {
+    const html = document.documentElement;
+    const after = getComputedStyle(html, "::after");
+    const bg = after.backgroundImage;
+    const alphaMatch = bg.match(/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([0-9.]+)\s*\)/) || bg.match(/rgb\(\s*0\s+0\s+0\s*\/\s*([0-9.]+)\s*\)/);
+    const img = new Image();
+    img.src = "file:///agent/repos/grok-web-themer/assets/rain-texture.webp";
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("rain")); });
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const alpha = alphaMatch ? Number(alphaMatch[1]) : 0;
+    let sum = 0;
+    let n = 0;
+    for (let i = 0; i < px.length; i += 16) {
+      const r = px[i] * (1 - alpha);
+      const g = px[i + 1] * (1 - alpha);
+      const b = px[i + 2] * (1 - alpha);
+      sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      n += 1;
+    }
+    return {
+      opacity: after.opacity,
+      overlayAlpha: alpha,
+      texture: bg.includes("rain-texture.webp"),
+      meanLuma: sum / n,
+    };
   });
 }
 
@@ -145,12 +192,18 @@ async function sampleChromium(page) {
 }
 
 const chrome = process.env.CHROME || "/usr/bin/google-chrome";
-const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox"] });
+const browser = await chromium.launch({
+  executablePath: chrome,
+  headless: true,
+  args: ["--no-sandbox", "--allow-file-access-from-files"],
+});
 try {
   const page = await browser.newPage({ viewport: { width: 320, height: 240 } });
   await page.setContent(PAGE, { waitUntil: "load" });
 
-  const firefox = assessFirefox(await sampleFirefox(page));
+  const firefoxSample = await sampleFirefox(page);
+  assert.deepEqual(shellRgb(firefoxSample.shell), [18, 20, 26], "firefox shell frame is the stock dark colour");
+  const firefox = assessFirefox(firefoxSample.rows);
   assert.equal(firefox.ok, true, "firefox " + firefox.reason + " max " + firefox.max + " final " + firefox.final);
   assert.ok(firefox.imageFrames > 2, "firefox fade was sampled");
   assert.ok(firefox.max <= firefox.final + 1e-6, "firefox composited luma stays at or under final");
@@ -159,6 +212,19 @@ try {
   assert.equal(chromiumFrames.ok, true, "chromium " + chromiumFrames.reason);
   assert.ok(chromiumFrames.imageFrames > 2, "chromium fade was sampled");
   assert.ok(chromiumFrames.max <= chromiumFrames.final + 1e-6, "chromium composited luma stays at or under final");
+
+  const rain = await sampleRain(browser);
+  assert.equal(rain.opacity, "1", "rain overlay stays visible");
+  assert.ok(Math.abs(rain.overlayAlpha - 0.5) < 0.001, "rain overlay alpha stays 0.5");
+  assert.equal(rain.texture, true, "rain still uses the texture");
+  assert.equal(Number(rain.meanLuma.toFixed(2)), 12.75, "rain luma stays at the e361 composite");
+
+  const ungated = await page.addStyleTag({
+    content: `html[data-wg-enabled="true"][data-wg-bg-host="gecko"]::after { opacity: 1 !important; }`,
+  });
+  const darkShell = shellRgb((await sampleFirefox(page)).shell);
+  assert.notDeepEqual(darkShell, [18, 20, 26], "an always-on overlay must fail the shell test");
+  await ungated.evaluate((node) => node.remove());
 
   await page.addStyleTag({
     content: `
@@ -171,7 +237,7 @@ try {
       }
     `,
   });
-  const mutated = assessFirefox(await sampleFirefox(page));
+  const mutated = assessFirefox((await sampleFirefox(page)).rows);
   assert.equal(mutated.ok, false, "an overlay transition must fail the frame log");
 
   console.log("overlay-fade", JSON.stringify({
