@@ -8,11 +8,11 @@ Firefox and Chromium theme for [grok.com](https://grok.com). You can upload your
 
 ## Screenshots
 
-![Themed chat on grok.com](media/theme-chat.png)
+![Home with rain theme](media/home-rain.jpg)
 
-![Default rain theme](media/theme-default.png)
+![Chat with question card](media/chat-question.jpg)
 
-![Settings panel](media/settings-popup.png)
+![Settings with custom background](media/settings-custom.jpg)
 
 ## Features
 
