@@ -16,29 +16,42 @@
     "description": "Popup: label beside the on/off switch."
   },
   "popupReset": {
-    "message": "Reset to defaults",
-    "description": "Popup: button that restores slider settings to defaults. It does not remove an uploaded image."
+    "message": "Reset settings",
+    "description": "Popup: button that restores Theme/Blur/Darkness defaults. It does not remove an uploaded image."
   },
   "popupBackground": {
     "message": "Background",
-    "description": "Popup: label for the background row."
+    "description": "Popup: heading for the background section."
   },
   "popupUpload": {
     "message": "Upload image",
-    "description": "Popup: label for the background file picker."
+    "description": "Popup: label for the background file picker when no custom image is stored."
+  },
+  "popupReplaceImage": {
+    "message": "Replace image",
+    "description": "Popup: label for the background file picker when a custom image is already stored."
+  },
+  "popupFitMode": {
+    "message": "How the image fills the page",
+    "description": "Popup: legend above Cover / Repeat."
   },
   "popupCover": {
-    "message": "Cover",
-    "description": "Popup: fit the uploaded image to the window, centered."
+    "message": "Cover — fill the window",
+    "description": "Popup: fit the uploaded image to the window, centered, cropping overflow."
   },
   "popupRepeat": {
-    "message": "Repeat",
-    "description": "Popup: tile the uploaded image."
+    "message": "Repeat — tile the image",
+    "description": "Popup: tile the uploaded image across the page."
   },
   "popupTile": {
     "message": "Tile size",
     "description": "Popup: tile size in pixels. Shown only while Repeat is selected."
   },
+  "popupImageNamed": {
+    "message": "Using: $1",
+    "description": "Popup: shows the stored custom background file name. $1 is the file name."
+  },
+
   "popupErrorSize": {
     "message": "File is larger than 10 MB.",
     "description": "Popup: error when the file is over the size cap."
@@ -51,8 +64,25 @@
     "message": "The image could not be read.",
     "description": "Popup: error when the file cannot be decoded or stored."
   },
+  "popupErrorSanitize": {
+    "message": "That SVG could not be cleaned safely.",
+    "description": "Upload: error when SVG sanitize rejects the file."
+  },
+  "popupErrorRemove": {
+    "message": "The image could not be removed. Try again.",
+    "description": "Popup: error when remove image fails partway."
+  },
+  "popupUploadSaving": {
+    "message": "Saving…",
+    "description": "Upload: status while the file is being stored."
+  },
+  "popupClose": {
+    "message": "Close settings",
+    "description": "Settings modal: accessible name for the close control."
+  },
+
   "popupRemoveImage": {
-    "message": "Remove image",
+    "message": "Reset image",
     "description": "Popup: button that deletes the uploaded image and restores rain. Slider values stay."
   },
   "popupBlur": {

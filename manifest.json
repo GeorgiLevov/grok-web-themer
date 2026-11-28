@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_extensionName__",
   "short_name": "__MSG_extensionName__",
-  "version": "0.2.5",
+  "version": "0.2.7",
   "description": "__MSG_extensionDescription__",
   "homepage_url": "https://github.com/GeorgiLevov/grok-web-themer",
   "icons": {
@@ -26,7 +26,6 @@
     "scripts": ["src/bg-idb.js", "src/background.js"]
   },
   "action": {
-    "default_popup": "popup/popup.html",
     "default_title": "__MSG_extensionName__",
     "default_icon": {
       "16": "assets/icons/icon-16.png",
@@ -44,13 +43,31 @@
     },
     {
       "matches": ["https://grok.com/*"],
-      "js": ["src/ext.js", "src/settings.js", "src/surface-guard.js", "src/content.js"],
+      "js": [
+        "src/ext.js",
+        "src/settings.js",
+        "src/surface-guard.js",
+        "src/content.js",
+        "src/settings-modal.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/rain-texture.webp"],
+      "resources": [
+        "assets/rain-texture.webp",
+        "popup/popup.html",
+        "popup/popup.css",
+        "popup/popup.js",
+        "popup/i18n.js",
+        "src/ext.js",
+        "src/bg-idb.js",
+        "src/settings.js",
+        "src/storage-migrate.js",
+        "src/bg-validate.js",
+        "src/svg-sanitize.js"
+      ],
       "matches": ["https://grok.com/*"]
     }
   ]

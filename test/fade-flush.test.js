@@ -65,7 +65,7 @@ function runPaint(origin) {
         order.push("flush-after");
         return { opacity: "0" };
       }
-      assert.equal(el.style.opacity, "0", "the Firefox layer is still hidden when flushed");
+      assert.notEqual(attrs["data-wg-bg-shown"], "1", "Firefox layer flush runs while still hidden");
       order.push("flush-layer");
       return { opacity: "0" };
     },
@@ -137,12 +137,11 @@ async function main() {
 
   const firefox = runPaint("moz-extension://x/");
   await drain();
-  assert.equal(firefox.attrs["data-wg-bg-shown"], undefined, "Firefox does not fade html::after");
-  assert.equal(firefox.order.includes("flush-after"), false, "Firefox flushes only the group");
+  assert.equal(firefox.attrs["data-wg-bg-shown"], "1", "Firefox uses the shared shown reveal");
   assert.ok(firefox.order.indexOf("flush-layer") >= 0, "Firefox flushes the layer");
   assert.ok(
-    firefox.order.indexOf("flush-layer") < firefox.order.indexOf("image"),
-    "Firefox flush runs before the group fades in"
+    firefox.order.indexOf("flush-layer") < firefox.order.indexOf("shown"),
+    "Firefox flush runs before shown"
   );
 
   console.log("fade-flush.test.js: pass");

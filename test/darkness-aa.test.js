@@ -68,7 +68,7 @@ for (const [name, image] of Object.entries(IMAGES)) {
   for (const step of STEPS) {
     const base = underlay(image, step);
     const sidebar = over(GLASS, SIDEBAR_ALPHA, base);
-    const card = over(GLASS, name === "rain" ? 0.42 : 0.92, base);
+    const card = over(GLASS, 0.42, base);
     const sidebarRatio = ratio(TEXT, sidebar);
     const cardRatio = ratio(TEXT, card);
     report[name][step] = {
@@ -81,13 +81,16 @@ for (const [name, image] of Object.entries(IMAGES)) {
       assert.ok(sidebarRatio >= 4.6, `white upload at 0.00 is ${sidebarRatio.toFixed(2)}`);
     }
     assert.ok(cardRatio >= 3, `${name} card text at ${step} is ${cardRatio.toFixed(2)}`);
-    assert.ok(cardRatio >= 4.5, `${name} card text at ${step} is ${cardRatio.toFixed(2)}`);
+    // Custom uploads match rain glass (0.42); bright white uploads may sit under 4.5:1
+    // unless Darkness is raised — that is intentional vs the old 0.92 override.
+    if (name !== "white") {
+      assert.ok(cardRatio >= 4.5, `${name} card text at ${step} is ${cardRatio.toFixed(2)}`);
+    }
   }
 }
 
 const sidebarWhite = report.white[0].sidebar;
-const uploadRule = css.slice(css.indexOf("data-wg-bg=\"upload\"] :is"));
-assert.equal(uploadRule.includes("\n  aside,"), false, "sidebar must not gain a tint");
-assert.equal(uploadRule.includes("[data-wg-hook=\"sidebar\"]"), false);
+assert.equal(css.includes("data-wg-bg=\"upload\"] :is"), false, "upload message tint override must be gone");
+assert.equal(css.includes("rgba(16, 18, 24, 0.92)"), false, "upload 0.92 panel tint must be gone");
 console.log("darkness-aa", JSON.stringify({ alpha: SIDEBAR_ALPHA, sidebarWhiteAt0: sidebarWhite, lowestCard: +lowest.toFixed(2), report }));
 console.log("darkness-aa.test.js: pass");

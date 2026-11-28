@@ -22,8 +22,8 @@ html {
     0.98
   );
   --wg-texture: none;
-  /* One black overlay. Alpha = 0.5 × darkness, so darkness 1 is half the luma of 0. */
-  --wg-rain-overlay: calc(0.5 * var(--wg-darkness, 0));
+  /* Fallback only. Content sets --wg-rain-overlay inline to 0.5 + 0.25 × darkness. */
+  --wg-rain-overlay: calc(0.5 + 0.25 * var(--wg-darkness, 0));
   /* Panel fill is fixed at the default Blur slider value (0px -> 0.32). */
   --wg-glass-fill: 0.32;
   /* Panel backdrop blur is fixed at the default Blur slider value. */

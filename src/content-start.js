@@ -2,8 +2,8 @@
  * Runs at document_start to avoid a flash of the native grok.com theme.
  * Reads the on/off cache and the last Blur and Darkness.
  * A missing or bad cache uses the defaults. Theme off still wins.
- * A stored custom image paints the shell colour here, not the rain.
- * Storage confirms the image later. A stale flag is cleared on that check.
+ * While a background (rain or custom) is undecided or loading, hold the shell
+ * colour so stock Grok never races the themed image. Content.js decodes then reveals.
  */
 (function () {
   const {
@@ -14,7 +14,6 @@
     rainOverlayAlpha,
     shellBackgroundRgb,
   } = wgSettings;
-  const ext = wgExt;
   const ROOT = document.documentElement;
 
   const cached = readEnabledCache();
@@ -24,14 +23,8 @@
   }
 
   const vars = readVarsCache();
-  if (vars.hasCustom === true) {
-    ROOT.setAttribute("data-wg-hold", "image");
-  } else if (ext && ext.runtime && ext.runtime.getURL) {
-    ROOT.style.setProperty(
-      "--wg-texture",
-      `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`
-    );
-  }
+  // Shell hold until content.js decides rain vs custom and finishes decode.
+  ROOT.setAttribute("data-wg-hold", "image");
 
   ROOT.setAttribute("data-wg-enabled", "true");
   ROOT.style.setProperty("--wg-enabled", "1");

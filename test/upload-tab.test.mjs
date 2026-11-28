@@ -47,6 +47,9 @@ function runUpload(file) {
         remove() { closed += 1; },
       },
       storage: {
+        sync: {
+          get: () => Promise.resolve({ wgSchema: 3, wgEnabled: true, wgBlur: 0, wgDarkness: 0 }),
+        },
         local: {
           get: () => Promise.resolve({ ...stored }),
           set: (patch) => {
@@ -65,6 +68,7 @@ function runUpload(file) {
   };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
+  vm.runInContext(read("src/settings.js"), ctx);
   vm.runInContext(read("src/bg-validate.js"), ctx);
   vm.runInContext(read("src/svg-sanitize.js"), ctx);
   vm.runInContext(read("upload/upload.js"), ctx);
@@ -137,7 +141,7 @@ async function settle() {
   });
   page.handlers["file:change"]();
   await settle();
-  assert.equal(page.error.textContent, sentence("popupErrorRead"));
+  assert.equal(page.error.textContent, sentence("popupErrorSanitize"));
   assert.equal(page.puts.length, 0, "an unsafe SVG is not stored");
   assert.equal(page.stored.bgRev, 3);
   assert.equal(page.closed, 0, "an unsafe SVG stays open");

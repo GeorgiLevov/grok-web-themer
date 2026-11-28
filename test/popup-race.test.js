@@ -44,9 +44,19 @@ function run(ext) {
     "wg-darkness-val": { textContent: "" },
   };
   const timers = [];
+  const shell = { getBoundingClientRect: () => ({ height: 400 }) };
   const ctx = {
     console,
-    document: { getElementById: (id) => els[id] ?? null },
+    document: {
+      getElementById: (id) => els[id] ?? null,
+      querySelector: (sel) => (sel === ".wg-shell" ? shell : null),
+      documentElement: { classList: { add() {} }, scrollHeight: 400 },
+      body: shell,
+    },
+    location: { search: "" },
+    URLSearchParams,
+    setTimeout,
+    clearTimeout,
     wgPopupClock: {
       setTimeout(fn) {
         timers.push(fn);

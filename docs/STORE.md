@@ -14,10 +14,21 @@ You get two files in `dist/`:
 
 | File | Store |
 |------|--------|
-| `dist/grok-web-themer-firefox-<version>.zip` | [Firefox Add-ons Developer Hub](https://addons.mozilla.org/developers/) |
+| `dist/grok-web-themer-firefox-<version>.zip` | [Firefox Add-ons Developer Hub](https://addons.mozilla.org/developers/) — listing: https://addons.mozilla.org/en-US/firefox/addon/grok-web-themer/ |
 | `dist/grok-web-themer-edge-<version>.zip` | [Microsoft Edge Add-ons Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/) |
 
 Use the zip that matches the store. Do not upload the Firefox zip to Edge or the Edge zip to Firefox.
+
+## Refresh committed download zips
+
+After `npm run package`, copy the store builds into `downloads/` (unversioned names used by drift tests and manual installs):
+
+```bash
+cp dist/grok-web-themer-firefox-<version>.zip downloads/grok-web-themer-firefox.zip
+cp dist/grok-web-themer-edge-<version>.zip downloads/grok-web-themer-chromium.zip
+```
+
+`downloads/grok-web-themer-chromium.zip` is the Edge/Chromium package (same bytes as the edge zip). Update the byte sizes and SHA-256 lines in [downloads/README.md](../downloads/README.md).
 
 ### Firefox (AMO)
 
@@ -48,4 +59,8 @@ The PNG icons in the package are designer-provided finals (see repository `asset
 
 ## Version
 
-Package version comes from `manifest.json` (currently **0.2.5**). Raise it only when you release a new build to a store.
+Package version comes from `manifest.json` (currently **0.2.7**). Raise it only when you release a new build to a store.
+
+## AMO release notes (0.2.7)
+
+Toolbar opens an in-page settings modal on grok.com (centered window elsewhere). Blur and Darkness update while you drag. Upload stays in the panel. Selected answers, live assistant glass, and nested menus get clearer theming.

@@ -102,14 +102,14 @@ html[data-wg-enabled="true"]::after {
   background-position: center, var(--wg-bg-position, center);
   background-repeat: no-repeat, var(--wg-bg-repeat, no-repeat);
   transform: scaleX(-1);
-  opacity: 1;
+  opacity: 0;
+  transition: opacity 400ms ease;
 }
 
 /* A custom image uses the same layer. It is not mirrored.
-   It fades in after it has decoded. Until then the shell colour shows. */
+   Rain and custom both wait for decode, then luxuriously fade in. */
 html[data-wg-enabled="true"][data-wg-bg="upload"]::after {
   transform: none;
-  transition: opacity 400ms ease;
 }
 
 html[data-wg-enabled="true"][data-wg-hold="image"]:not([data-wg-bg-shown="1"])::after {
@@ -122,7 +122,8 @@ html[data-wg-enabled="true"][data-wg-bg-shown="1"]::after {
 }
 
 /* Firefox image mode does not use the html overlay. One group fades.
-   The image is blurred on ::before. The darkness gradient sits on ::after, unblurred. */
+   The image is blurred on ::before. The darkness gradient sits on ::after, unblurred.
+   Opacity is driven by data-wg-bg-shown, same as Chromium. */
 html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"]::after {
   content: none;
   background-image: none;
@@ -137,8 +138,12 @@ html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[d
   pointer-events: none !important;
   background-size: 0 0 !important;
   transform: translateZ(0);
-  opacity: 1;
+  opacity: 0;
   transition: opacity 400ms ease;
+}
+
+html[data-wg-enabled="true"][data-wg-bg-shown="1"][data-wg-bg-host="gecko"] div[data-wg-bg-layer] {
+  opacity: 1;
 }
 
 html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[data-wg-bg-layer]::before {
@@ -418,7 +423,6 @@ html[data-wg-enabled="true"] [data-theme="light"] footer form,
 html.light[data-wg-enabled="true"] [role="dialog"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
 html[data-wg-enabled="true"].light [role="dialog"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
 html[data-theme="light"][data-wg-enabled="true"] [role="dialog"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper],
 html.light[data-wg-enabled="true"] [class*="sidebar-wrapper"],
 html[data-theme="light"][data-wg-enabled="true"] [class*="sidebar-wrapper"] {
   background: rgba(16, 18, 24, calc(var(--wg-alpha-scale) * 1.05)) !important;
@@ -624,7 +628,7 @@ html[data-wg-enabled="true"] :is(
 }
 
 html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+html[data-wg-enabled="true"] [role="dialog"]:not([data-wg-settings-dialog]):not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
   background-color: rgba(16, 18, 24, 0.08) !important;
   background-image: none !important;
   border-style: none;
@@ -648,8 +652,9 @@ html[data-wg-enabled="true"] [class~="isolate"] {
   isolation: auto !important;
 }
 
-/* Assistant replies stay on the rain. A heavy card would hide the droplets
-   and the text. */
+/* Assistant / Grok replies: transparent on rain (same idea as bot chat text).
+   Request cards keep their own glass. User bubbles keep glass elsewhere. */
+html[data-wg-enabled="true"] [data-testid="assistant-message"],
 html[data-wg-enabled="true"] [data-message-author="assistant"],
 html[data-wg-enabled="true"] article[aria-label*="Grok" i],
 html[data-wg-enabled="true"] article[aria-label*="Assistant" i],
@@ -849,7 +854,7 @@ html[data-wg-enabled="true"] :is([data-slot="composer-pill-row"] > * > button, [
    (menuitem rows keep grok's light-mode dark text colour). */
 html[data-wg-enabled="true"] [role="listbox"],
 html[data-wg-enabled="true"] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *),
-html[data-wg-enabled="true"] [role="dialog"]:not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
+html[data-wg-enabled="true"] [role="dialog"]:not([data-wg-settings-dialog]):not([class*="cookie"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
   background-color: rgba(16, 18, 24, 0.80) !important;
 }
 html[data-wg-enabled="true"] [role="listbox"] :is([role^="menuitem"], [role="option"], [role^="menuitem"] *, [role="option"] *, a, span, div),
@@ -1000,11 +1005,17 @@ html[data-wg-enabled="true"] [role="menu"][data-testid="conversation-title-menu"
    STABLE: role=menu with aria-labelledby and no aria-label.
    Excluded: the Model picker (aria-label=Model; row hover in wg-model-menu-hover), OneTrust, and conversation-title-menu. */
 /* wg-actions-menu */
-html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *):has(> [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"])) {
-  background-color: rgba(18, 20, 26, 0.98) !important;
-  backdrop-filter: blur(24px) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
-  color: #f5f6f8 !important;
+/* Popper/portal wrappers stay filter-free so nested fixed/absolute submenus
+   are not trapped in a backdrop-filter containing block. Glass is on role=menu. */
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper]:not(#onetrust-pc-sdk):not(#onetrust-consent-sdk),
+html[data-wg-enabled="true"] [data-base-ui-portal]:not(#onetrust-pc-sdk):not(#onetrust-consent-sdk) {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  overflow: visible !important;
+  contain: none !important;
 }
 html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) {
   background-color: rgba(18, 20, 26, 0.98) !important;
@@ -1044,6 +1055,70 @@ html[data-wg-enabled="true"] [role="menu"][aria-label="Model"]:not(#onetrust-pc-
   -webkit-text-fill-color: #f5f6f8 !important;
 }
 /* /wg-model-menu-hover */
+
+/* wg-nested-menus */
+/* TARGET: Nested Base UI / Radix submenus (Add to Project, Move to) and portal menus
+   that are not the Model picker or conversation-title menu.
+   STABLE: [data-base-ui-portal] [role=menu], nested popper wrappers. Same glass as actions menu.
+   Model (aria-label=Model) keeps F6 fill/radius; wrappers stay filter-free above. */
+html[data-wg-enabled="true"] [data-base-ui-portal] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-consent-sdk),
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-consent-sdk) {
+  background-color: rgba(18, 20, 26, 0.98) !important;
+  background-image: none !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  color: #f5f6f8 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+}
+html[data-wg-enabled="true"] [data-base-ui-portal] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]) :is([role="menuitem"], [role^="menuitem"]),
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]) :is([role="menuitem"], [role^="menuitem"]) {
+  background-color: transparent !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+html[data-wg-enabled="true"] [data-base-ui-portal] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted], [data-state="open"]),
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not([aria-label="Model"]):not([data-testid="conversation-title-menu"]) :is([role="menuitem"], [role^="menuitem"]):is(:hover, :focus-visible, [data-highlighted], [data-state="open"]) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+}
+/* Checked / selected menu rows. Must beat actions-menu / portal transparent fills
+   (same :not(OneTrust) chain + checked attrs) and the actions-menu * { box-shadow:none }. */
+html[data-wg-enabled="true"] [role="menu"][aria-labelledby]:not([aria-label]):not([data-testid="conversation-title-menu"]):not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(
+  [role="menuitemcheckbox"][aria-checked="true"],
+  [role="menuitemradio"][aria-checked="true"],
+  [role^="menuitem"][aria-checked="true"],
+  [role^="menuitem"][data-checked],
+  [role^="menuitem"][data-state="checked"]
+),
+html[data-wg-enabled="true"] [data-base-ui-portal] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-consent-sdk) :is(
+  [role="menuitemcheckbox"][aria-checked="true"],
+  [role="menuitemradio"][aria-checked="true"],
+  [role^="menuitem"][aria-checked="true"],
+  [role^="menuitem"][data-checked],
+  [role^="menuitem"][data-state="checked"]
+),
+html[data-wg-enabled="true"] [data-radix-popper-content-wrapper] [role="menu"]:not(#onetrust-pc-sdk):not(#onetrust-consent-sdk) :is(
+  [role="menuitemcheckbox"][aria-checked="true"],
+  [role="menuitemradio"][aria-checked="true"],
+  [role^="menuitem"][aria-checked="true"],
+  [role^="menuitem"][data-checked],
+  [role^="menuitem"][data-state="checked"]
+),
+html[data-wg-enabled="true"] [role="menu"][aria-label]:not(#onetrust-pc-sdk):not(#onetrust-pc-sdk *):not(#onetrust-consent-sdk):not(#onetrust-consent-sdk *) :is(
+  [role="menuitemcheckbox"][aria-checked="true"],
+  [role="menuitemradio"][aria-checked="true"],
+  [role^="menuitem"][aria-checked="true"],
+  [role^="menuitem"][data-checked],
+  [role^="menuitem"][data-state="checked"]
+) {
+  background-color: #636e7a !important;
+  color: #f5f6f8 !important;
+  -webkit-text-fill-color: #f5f6f8 !important;
+  box-shadow: inset 0 0 0 1px rgba(142, 182, 255, 0.55) !important;
+}
+/* /wg-nested-menus */
 
 /* wg-language-picker-hover */
 /* TARGET: Settings language rows. The list is cmdk inside the settings dialog.
@@ -1156,30 +1231,104 @@ html[data-wg-enabled="true"] [data-slot="request-card-detail"] * {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
-html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div {
+/* Choice rows: legacy [role=group] > div and live questionnaire labels. */
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"] {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   background-color: rgba(255, 255, 255, 0.06) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
   border-radius: 8px !important;
 }
-html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div :not(span[aria-hidden="true"]) {
+html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div :not(span[aria-hidden="true"]),
+html[data-wg-enabled="true"] [data-slot="request-card-root"] [data-slot="questionnaire-choice"] :is(
+  [data-slot="questionnaire-choice-label"],
+  [data-slot="questionnaire-choice-shortcut"]
+) {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
 }
 html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:hover,
-html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"]:hover,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"]:focus-within {
   background-color: #66717d !important;
 }
-html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within {
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:focus-within,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"]:focus-within {
   outline: 2px solid #8eb6ff !important;
   outline-offset: 2px !important;
 }
-html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div > span[aria-hidden="true"] {
+/* Selected / pressed answer rows — whole option, not letter-only (BOT-02 / BOT-03).
+   Live Grok uses label[data-slot=questionnaire-choice][data-checked]. */
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:is(
+  [aria-checked="true"],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [data-selected="true"],
+  [data-checked],
+  [data-state="on"],
+  [data-state="checked"],
+  :active
+),
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"]:is(
+  [data-checked],
+  [aria-checked="true"],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [data-selected="true"],
+  [data-state="on"],
+  [data-state="checked"],
+  :has(input:checked),
+  :active
+) {
+  background-color: #66717d !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 2px #8eb6ff,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+}
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"]:is(
+  [data-checked],
+  [aria-checked="true"],
+  :has(input:checked)
+) :is([data-slot="questionnaire-choice-label"], [data-slot="questionnaire-choice-shortcut"], span) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-wg-enabled="true"] [data-slot="request-card-root"] [role="group"] > div > span[aria-hidden="true"],
+html[data-wg-enabled="true"] [data-slot="request-card-root"] [data-slot="questionnaire-choice-shortcut"] {
   color: #f5f6f8 !important;
   -webkit-text-fill-color: #f5f6f8 !important;
   background-color: #2c3548 !important;
   border-radius: 4px !important;
+}
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"] > div:is(
+  [aria-checked="true"],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [data-selected="true"],
+  [data-checked],
+  [data-state="on"],
+  [data-state="checked"],
+  :active
+) > span[aria-hidden="true"],
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [data-slot="questionnaire-choice"]:is(
+  [data-checked],
+  :has(input:checked),
+  :active
+) [data-slot="questionnaire-choice-shortcut"] {
+  background-color: #1e3a8a !important;
+  color: #dbeafe !important;
+  -webkit-text-fill-color: #dbeafe !important;
+}
+/* Dismissed choice rows stay quieter than selected. */
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"][aria-label="Dismissed" i] > div,
+html[data-wg-enabled="true"] section[data-frame="card"][data-slot="request-card-root"] [role="group"][aria-label*="Dismissed" i] > div {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  opacity: 0.85;
 }
 html[data-wg-enabled="true"] [data-slot="request-card-header"] button,
 html[data-wg-enabled="true"] section[data-slot="request-card-root"] button:not([data-slot="split-button-action"]):not([data-slot="split-button-toggle"]) {
@@ -1237,17 +1386,4 @@ html[data-wg-enabled="true"] button[aria-label^="View messages with"] {
 }
 html[data-wg-enabled="true"] button[aria-label^="View messages with"]:hover {
   background-color: #3a4454 !important;
-}
-/* Custom background: fixed minimum panel tint so text stays AA over a light image.
-   This does not use the Blur slider. The sidebar is not in this list: it keeps
-   the same glass as over the rain, so the upload shows through it. */
-html[data-wg-enabled="true"][data-wg-bg="upload"] :is(
-  form,
-  [data-testid="user-message"],
-  [data-testid="assistant-message"],
-  [data-wg-hook="composer"],
-  [data-wg-hook="message-user"],
-  [data-wg-hook="message-assistant"]
-) {
-  background-color: rgba(16, 18, 24, 0.92) !important;
 }

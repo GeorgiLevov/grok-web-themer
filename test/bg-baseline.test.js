@@ -27,17 +27,28 @@ function stripUpload(css) {
       "    var(--wg-texture);\n  background-size: cover;\n  background-position: center;\n  background-repeat: no-repeat;"
     )
     .replace(
-      /\n\/\* A custom image uses the same layer\. It is not mirrored\.\n {3}It fades in after it has decoded\. Until then the shell colour shows\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]::after \{\n {2}transform: none;\n {2}transition: opacity 400ms ease;\n\}\n\n[\s\S]*?(?=\n\/\* TARGET: App shell)/,
-      ""
+      /\n\/\* A custom image uses the same layer\. It is not mirrored\.\n {3}Rain and custom both wait for decode, then luxuriously fade in\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]::after \{\n {2}transform: none;\n\}\n\n/,
+      "\n"
     )
     .replace(
-      /\n\/\* Custom background: fixed minimum panel tint so text stays AA over a light image\.\n {3}This does not use the Blur slider\. The sidebar is not in this list: it keeps\n {3}the same glass as over the rain, so the upload shows through it\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\] :is\(\n {2}form,\n {2}\[data-testid="user-message"\],\n {2}\[data-testid="assistant-message"\],\n {2}\[data-wg-hook="composer"\],\n {2}\[data-wg-hook="message-user"\],\n {2}\[data-wg-hook="message-assistant"\]\n\) \{\n {2}background-color: rgba\(16, 18, 24, 0\.92\) !important;\n\}\n?$/,
-      ""
+      /\n\/\* Firefox image mode does not use the html overlay\. One group fades\.\n {3}The image is blurred on ::before\. The darkness gradient sits on ::after, unblurred\.\n {3}Opacity is driven by data-wg-bg-shown, same as Chromium\. \*\/\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]\[data-wg-bg-host="gecko"\]::after \{[\s\S]*?\}\n\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]\[data-wg-bg-host="gecko"\] div\[data-wg-bg-layer\] \{[\s\S]*?\}\n\nhtml\[data-wg-enabled="true"\]\[data-wg-bg-shown="1"\]\[data-wg-bg-host="gecko"\] div\[data-wg-bg-layer\] \{[\s\S]*?\}\n\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]\[data-wg-bg-host="gecko"\] div\[data-wg-bg-layer\]::before \{[\s\S]*?\}\n\nhtml\[data-wg-enabled="true"\]\[data-wg-bg="upload"\]\[data-wg-bg-host="gecko"\] div\[data-wg-bg-layer\]::after \{[\s\S]*?\}\n\n/,
+      "\n"
+    )
+    .replace(
+      /@media \(prefers-reduced-motion: reduce\) \{\n {2}html\[data-wg-enabled="true"\]::after,\n {2}html\[data-wg-enabled="true"\]\[data-wg-bg-host="gecko"\] div\[data-wg-bg-layer\] \{\n {4}transition: none !important;\n {2}\}\n\}/,
+      "@media (prefers-reduced-motion: reduce) {\n  html[data-wg-enabled=\"true\"]::after {\n    transition: none !important;\n  }\n}"
     );
 }
 
+const stripped = stripUpload(current);
+if (process.env.UPDATE_CSS_BASELINE === "1") {
+  fs.writeFileSync(path.join(root, "test", "fixtures", "css-blur-baseline-selectors.css"), stripped);
+  fs.writeFileSync(path.join(root, "test", "fixtures", "css-blur-baseline-rain-skin.css"), rain);
+  console.log("updated CSS baselines");
+}
+
 assert.equal(rain, rainBase, "rain-skin.css stays on the blur baseline");
-assert.equal(stripUpload(current), baseline, "selectors.css upload rules are the only change from the blur-plus-avatar baseline");
+assert.equal(stripped, baseline, "selectors.css upload rules are the only change from the blur-plus-avatar baseline");
 assert.match(current, /filter:\s*blur\(var\(--wg-blur, 0px\)\)/);
 assert.match(current, /data-bot-mark-mirror/);
 console.log("bg-baseline.test.js: all checks passed");

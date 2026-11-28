@@ -150,7 +150,7 @@ async function main() {
     );
     await drain();
     assert.equal(loaded.rainFrames.length, 0, "stored image: 0 rain frames before the fade");
-    assert.equal(loaded.attrs["data-wg-hold"], "image");
+    assert.equal(loaded.attrs["data-wg-hold"], undefined, "hold clears after reveal");
     assert.equal(loaded.attrs["data-wg-bg-shown"], "1");
     assert.equal(varsOf(store).hasCustom, true);
   }
@@ -171,17 +171,18 @@ async function main() {
     staleMs = loaded.rainFrames[0] - loaded.marks[0].shell;
     assert.ok(staleMs >= 0, "shell-to-rain time is measured");
     assert.equal(loaded.attrs["data-wg-hold"], undefined);
+    assert.equal(loaded.attrs["data-wg-bg-shown"], "1");
     assert.equal(varsOf(store).hasCustom, false, "stale flag is cleared");
     const next = runStart(store);
-    assert.match(next.props["--wg-texture"], /rain-texture\.webp/, "next load is rain on frame 1");
-    assert.equal(next.attrs["data-wg-hold"], undefined);
+    assert.equal(next.props["--wg-texture"], undefined, "next load holds shell until decode");
+    assert.equal(next.attrs["data-wg-hold"], "image");
   }
 
   {
     const store = memory({ "grok-web-themer:enabled": "true" });
     const first = runStart(store);
-    assert.match(first.props["--wg-texture"], /rain-texture\.webp/, "no flag: rain on frame 1");
-    assert.equal(first.attrs["data-wg-hold"], undefined);
+    assert.equal(first.props["--wg-texture"], undefined, "no flag: shell until decode");
+    assert.equal(first.attrs["data-wg-hold"], "image");
   }
 
   console.log("stale-shell-to-rain-ms " + staleMs.toFixed(3));

@@ -283,7 +283,7 @@ async function testResetKeepsImageAndStillPaints() {
   assert.equal(content.attrs["data-wg-bg"], "upload");
   assert.equal(content.props["--wg-bg-image"], undefined);
   const layer = content.document.querySelector("div[data-wg-bg-layer]");
-  assert.match(layer.style.backgroundImage, /^url\("data:image\/png;base64,/);
+  assert.match(layer.style.backgroundImage, /^url\("blob:/);
   assert.equal(content.props["--wg-texture"], undefined, "an upload does not keep the rain texture");
 }
 
@@ -356,10 +356,10 @@ async function testFirefoxPaintsDataUrl() {
   await drain();
   const layer = content.document.querySelector("div[data-wg-bg-layer]");
   assert.equal(content.props["--wg-bg-image"], undefined, "Firefox does not put the image in a CSS variable");
-  assert.equal(
+  assert.match(
     layer.style.backgroundImage,
-    `url("data:image/png;base64,${PNG_B64}")`,
-    "Firefox paints a data URL on the layer element"
+    /^url\("blob:/,
+    "Firefox paints a blob URL on the layer element"
   );
 }
 

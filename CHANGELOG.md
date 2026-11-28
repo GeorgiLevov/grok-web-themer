@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.7
+
+Toolbar click opens an in-page settings modal on grok.com (centered standalone window elsewhere). Blur and Darkness paint live while you drag. Upload stays in the panel. Selected request-card answers use a strong rim and badge. Live assistant messages get the same glass family as bot cards. Nested Base UI menus and checked menu rows share the opaque glass treatment.
+
+## 0.2.6
+
+Background reveal is a single pipeline: decide rain vs custom, hold the shell while the image loads, wait until it is decoded, then fade it in. Chromium and Firefox share the same reveal. Custom images use blob URLs on both engines. Chunk fetches run in parallel. Upload shows a saving state and clearer errors. Remove image re-reads storage on failure. Popup writes a first-paint mirror for blur and darkness. Repo docs match the live AMO listing.
+
 ## 0.2.5
 
 Blur changes only the background image. Panel fill and panel backdrop-filter stay at the default slider values.

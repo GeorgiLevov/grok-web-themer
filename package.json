@@ -1,6 +1,6 @@
 {
   "name": "grok-web-themer",
-  "version": "0.2.5",
+  "version": "0.2.7",
   "private": true,
   "description": "Firefox and Chromium theme for grok.com. Rain is the default skin.",
   "repository": {
@@ -28,6 +28,7 @@
     "test:first-paint-vars": "node test/first-paint-vars.test.js",
     "test:fixture-toggle": "node test/fixture-toggle.test.mjs",
     "test:popup-storage": "node test/popup-storage.test.js",
+    "test:settings-modal": "node test/settings-modal.test.js",
     "test:popup-remove-hidden": "node test/popup-remove-hidden.test.mjs",
     "test:popup-race": "node test/popup-race.test.js",
     "test:icons": "node test/icons.test.js",
@@ -60,6 +61,7 @@
     "test:bg-rev": "node test/bg-rev.test.mjs",
     "test:upload-tab": "node test/upload-tab.test.mjs",
     "test:model-menu-hover": "node test/model-menu-hover.test.mjs",
+    "test:nested-menu": "node test/nested-menu.test.mjs",
     "test:language-picker-hover": "node test/language-picker-hover.test.mjs",
     "test:i18n": "node test/i18n.test.js",
     "test:bg-validate": "node test/bg-validate.test.js",
@@ -70,10 +72,13 @@
     "test:live-firefox": "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 xvfb-run -a node scripts/live-firefox-gate.mjs",
     "fixtures:grok-shell": "node scripts/build-grok-fixture.mjs",
     "test:edge-load": "xvfb-run -a node scripts/edge-load-screenshot.mjs",
-    "test": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:rain-stack && npm run test:blur-layer && npm run test:panel-alpha && npm run test:contrast && npm run test:darkness-migration && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:first-paint-vars && npm run test:content-storage && npm run test:content-script-policy && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:popup-remove-hidden && npm run test:popup-race && npm run test:icons && npm run test:fixture-toggle && npm run test:live-dom-gate && npm run test:signed-in-fixture && npm run test:signed-in-surfaces && npm run test:avatars && npm run test:bot-cards && npm run test:sidebar-hover && npm run test:composer-ssr && npm run test:sidebar-upload && npm run test:darkness-floor && npm run test:darkness-aa && npm run test:image-fade && npm run test:fade-flush && npm run test:overlay-fade && npm run test:stale-has-custom && npm run test:popup-upload && npm run test:bg-rev && npm run test:upload-tab && npm run test:model-menu-hover && npm run test:language-picker-hover && npm run test:i18n && npm run test:bg-validate && npm run test:custom-bg-reset && npm run test:bg-baseline && npm run test:svg-sanitize && npm run test:package && npm run test:zip-source-drift && npm run test:firefox-background && npm run test:firefox-bg-paint",
+    "test:unit": "npm run test:manifest && npm run test:selectors && npm run test:css-urls && npm run test:rain-stack && npm run test:blur-layer && npm run test:panel-alpha && npm run test:contrast && npm run test:darkness-migration && npm run test:storage-settings && npm run test:ext-shim && npm run test:content-start && npm run test:first-paint-vars && npm run test:content-storage && npm run test:content-script-policy && npm run test:surface-guard && npm run test:content-root-heal && npm run test:popup-storage && npm run test:popup-race && npm run test:settings-modal && npm run test:icons && npm run test:darkness-floor && npm run test:darkness-aa && npm run test:image-fade && npm run test:fade-flush && npm run test:stale-has-custom && npm run test:bg-rev && npm run test:upload-tab && npm run test:i18n && npm run test:bg-validate && npm run test:custom-bg-reset && npm run test:bg-baseline && npm run test:package && npm run test:zip-source-drift",
+    "test:browser": "npm run test:popup-remove-hidden && npm run test:popup-upload && npm run test:fixture-toggle && npm run test:live-dom-gate && npm run test:signed-in-fixture && npm run test:signed-in-surfaces && npm run test:avatars && npm run test:bot-cards && npm run test:sidebar-hover && npm run test:composer-ssr && npm run test:sidebar-upload && npm run test:overlay-fade && npm run test:model-menu-hover && npm run test:nested-menu && npm run test:language-picker-hover && npm run test:svg-sanitize && npm run test:firefox-background && npm run test:firefox-bg-paint",
+    "test": "npm run test:unit && npm run test:browser",
     "lint": "eslint .",
     "contrast": "node scripts/contrast.mjs",
-    "checks": "npm run lint && npm run lint:firefox && npm run package && npm run test && npm run lint:zip && npm run test:edge-load"
+    "checks:ci": "npm run lint && npm run lint:firefox && npm run package && npm run test:unit && npm run lint:zip",
+    "checks": "npm run checks:ci && npm run test:browser && npm run test:edge-load"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

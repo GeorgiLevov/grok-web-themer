@@ -6,6 +6,8 @@
   const ext = wgExt;
   const file = document.getElementById("wg-file");
   const error = document.getElementById("wg-error");
+  const status = document.getElementById("wg-status");
+  let busy = false;
 
   function message(key) {
     if (!ext || !ext.i18n || typeof ext.i18n.getMessage !== "function") return "";
@@ -14,6 +16,12 @@
 
   function showError(text) {
     if (error) error.textContent = text || "";
+  }
+
+  function setBusy(on) {
+    busy = on === true;
+    if (file) file.disabled = busy;
+    if (status) status.textContent = busy ? message("popupUploadSaving") : "";
   }
 
   function isUnsafeSvg(text) {
@@ -39,6 +47,7 @@
 
   function storeImage(bytes, mime, name) {
     const idb = globalThis.wgBgIdb;
+    const { writePaintMirror, mapFromStorage, STORAGE_KEYS } = wgSettings;
     return Promise.resolve(idb.putCustom({
       blob: new Blob([bytes], { type: mime }),
       type: mime,
@@ -52,8 +61,11 @@
         bgMode: items && items.bgMode === "repeat" ? "repeat" : "cover",
         bgTile: Number(items && items.bgTile) || 0,
         bgRev: rev + 1,
+        wgPaintHasCustom: true,
       });
-    }).then(() => closeSelf());
+    }).then(() => Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))).then((syncItems) =>
+      writePaintMirror(ext.storage.local, mapFromStorage(syncItems || {}), true)
+    ).then(() => closeSelf());
   }
 
   function onFile() {
@@ -62,12 +74,13 @@
     const idb = globalThis.wgBgIdb;
     const picked = file && file.files && file.files[0];
     showError("");
-    if (!picked || !validate || !idb || !ext || !ext.storage) return;
+    if (busy || !picked || !validate || !idb || !ext || !ext.storage) return;
     if (picked.size > validate.MAX_BYTES) {
       showError(message("popupErrorSize"));
       return;
     }
     const named = picked.name || "";
+    setBusy(true);
     Promise.resolve(picked.arrayBuffer())
       .then((buf) => {
         const bytes = new Uint8Array(buf);
@@ -80,19 +93,20 @@
         if (verdict.mime === "image/svg+xml") {
           const text = new TextDecoder().decode(bytes);
           if (isUnsafeSvg(text)) {
-            showError(message("popupErrorRead"));
+            showError(message("popupErrorSanitize"));
             return null;
           }
           const clean = sanitize(text);
           if (!clean) {
-            showError(message("popupErrorRead"));
+            showError(message("popupErrorSanitize"));
             return null;
           }
           next = new TextEncoder().encode(clean);
         }
         return storeImage(next, verdict.mime, named);
       })
-      .catch(() => showError(message("popupErrorRead")));
+      .catch(() => showError(message("popupErrorRead")))
+      .finally(() => setBusy(false));
   }
 
   if (file) file.addEventListener("change", onFile);

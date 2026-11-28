@@ -495,16 +495,42 @@
     }
   }
 
+  let tagShellQueued = false;
+
+  function queueTagStableShell() {
+    if (tagShellQueued) {
+      return;
+    }
+    tagShellQueued = true;
+    const run = () => {
+      tagShellQueued = false;
+      if (!themeActive || ROOT.getAttribute("data-wg-enabled") !== "true") {
+        return;
+      }
+      tagStableShell();
+    };
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(run);
+      return;
+    }
+    if (typeof queueMicrotask === "function") {
+      queueMicrotask(run);
+      return;
+    }
+    globalThis.setTimeout(run, 0);
+  }
+
   function handleMutations(records) {
     if (!themeActive || ROOT.getAttribute("data-wg-enabled") !== "true") {
       return;
     }
-    tagStableShell();
+    let shouldTag = false;
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (node.nodeType !== 1) {
           continue;
         }
+        shouldTag = true;
         maybeScanAddedContainer(node);
         for (const child of node.children) {
           if (child.nodeType === 1) {
@@ -512,6 +538,12 @@
           }
         }
       }
+      if (record.type === "attributes") {
+        shouldTag = true;
+      }
+    }
+    if (shouldTag) {
+      queueTagStableShell();
     }
   }
 

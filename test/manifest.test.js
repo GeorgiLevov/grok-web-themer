@@ -9,7 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 function testManifestVersion() {
   assert.equal(manifest.manifest_version, 3, "manifest_version must be 3");
-  assert.equal(manifest.version, "0.2.5");
+  assert.equal(manifest.version, "0.2.7");
 }
 
 function testMatches() {
@@ -38,10 +38,21 @@ function testPermissions() {
 function testNoRemoteCode() {
   assert.deepEqual(manifest.background.scripts, ["src/bg-idb.js", "src/background.js"]);
   assert.equal(manifest.background.service_worker, undefined);
-  assert.equal(manifest.options_ui, undefined, "background controls live in the popup");
+  assert.equal(manifest.options_ui, undefined, "settings live in the in-page modal / standalone popup");
   assert.ok(!JSON.stringify(manifest.background).includes("http"), "background stays local");
-  assert.ok(manifest.action?.default_popup, "action.default_popup required");
-  assert.equal(manifest.action.default_popup, "popup/popup.html");
+  assert.equal(manifest.action?.default_popup, undefined, "toolbar click opens in-page modal via action.onClicked");
+  assert.ok(
+    (manifest.content_scripts || []).some((entry) =>
+      (entry.js || []).includes("src/settings-modal.js")
+    ),
+    "settings-modal content script required"
+  );
+  assert.ok(
+    (manifest.web_accessible_resources || []).some((block) =>
+      (block.resources || []).includes("popup/popup.html")
+    ),
+    "popup.html must be web-accessible for the modal iframe"
+  );
   assert.equal(manifest.default_locale, "en");
   assert.equal(manifest.action.default_title, "__MSG_extensionName__");
   assert.equal(manifest.name, "__MSG_extensionName__");
@@ -94,7 +105,8 @@ function testChromiumIgnoresGeckoKeys() {
 function testWebAccessibleResources() {
   const war = manifest.web_accessible_resources;
   assert.ok(Array.isArray(war) && war.length === 1, "one web_accessible_resources block");
-  assert.deepEqual(war[0].resources, ["assets/rain-texture.webp"], "only rain-texture.webp");
+  assert.ok(war[0].resources.includes("assets/rain-texture.webp"), "rain texture WAR");
+  assert.ok(war[0].resources.includes("popup/popup.html"), "settings modal iframe WAR");
   assert.deepEqual(war[0].matches, ["https://grok.com/*"], "WAR limited to grok.com");
 }
 

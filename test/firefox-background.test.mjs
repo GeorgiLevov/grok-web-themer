@@ -214,7 +214,7 @@ try {
   await client.request({ to: page.actor, type: "navigateTo", url: pageUrl });
   let layer = "";
   const deadline = Date.now() + 8000;
-  while (Date.now() < deadline && !layer.includes("data:image/png")) {
+  while (Date.now() < deadline && !layer.includes("blob:")) {
     await new Promise((resolve) => setTimeout(resolve, 250));
     const again = await client.request("listTabs");
     const tab = again.tabs.find((item) => String(item.url).includes("127.0.0.1")) || again.tabs[0];
@@ -226,15 +226,16 @@ try {
         const node = document.querySelector("div[data-wg-bg-layer]");
         const image = node ? node.style.backgroundImage : "";
         const html = document.documentElement.getAttribute("style") || "";
-        return JSON.stringify({ image, htmlHasData: html.includes("base64") });
+        const shown = document.documentElement.getAttribute("data-wg-bg-shown");
+        return JSON.stringify({ image, htmlHasData: html.includes("base64"), shown });
       })()`
     );
   }
   const painted = JSON.parse(layer || "{}");
   console.log("firefox content layer", String(painted.image || "").slice(0, 80));
-  assert.match(painted.image || "", /^url\("data:image\/png;base64,/);
-  assert.ok((painted.image || "").includes(PNG_B64), "content script paints the stored PNG");
-  assert.equal(painted.htmlHasData, false, "the data URL is not in the html style");
+  assert.match(painted.image || "", /^url\("blob:/);
+  assert.equal(painted.shown, "1", "shared reveal marks the layer shown");
+  assert.equal(painted.htmlHasData, false, "the image is not in the html style");
   console.log("firefox-background.test.mjs: pass");
 } finally {
   if (client) client.disconnect();

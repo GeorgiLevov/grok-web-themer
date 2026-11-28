@@ -134,10 +134,53 @@
     );
   }
 
-  function cacheVarsOnPage(vars) {
+  function cacheVarsOnPage(vars, hasCustom) {
     try {
       const prev = readVarsCache();
-      writeVarsCache(clampBlur(vars.wgBlur), clampDarkness(vars.wgDarkness), prev.hasCustom === true);
+      const flag = hasCustom === undefined ? prev.hasCustom === true : hasCustom === true;
+      writeVarsCache(clampBlur(vars.wgBlur), clampDarkness(vars.wgDarkness), flag);
+    } catch {
+      /* grok.com may block storage in edge cases */
+    }
+  }
+
+  /**
+   * Popup / upload write a mirror into extension storage.local so the next
+   * content pass can refresh the page localStorage first-paint cache.
+   */
+  function writePaintMirror(extStorageLocal, vars, hasCustom) {
+    if (!extStorageLocal || typeof extStorageLocal.set !== "function") {
+      return Promise.resolve();
+    }
+    const prev = typeof hasCustom === "boolean" ? hasCustom : undefined;
+    return Promise.resolve(
+      extStorageLocal.set({
+        wgPaintBlur: clampBlur(vars.wgBlur),
+        wgPaintDarkness: clampDarkness(vars.wgDarkness),
+        wgPaintEnabled: clampEnabled(vars.wgEnabled),
+        ...(prev === undefined ? {} : { wgPaintHasCustom: prev }),
+      })
+    );
+  }
+
+  function applyPaintMirrorToPage(items) {
+    if (!items) return;
+    try {
+      const prev = readVarsCache();
+      const hasCustom =
+        typeof items.wgPaintHasCustom === "boolean" ? items.wgPaintHasCustom : prev.hasCustom === true;
+      if (items.wgPaintBlur !== undefined || items.wgPaintDarkness !== undefined) {
+        writeVarsCache(
+          clampBlur(items.wgPaintBlur !== undefined ? items.wgPaintBlur : prev.wgBlur),
+          clampDarkness(items.wgPaintDarkness !== undefined ? items.wgPaintDarkness : prev.wgDarkness),
+          hasCustom
+        );
+      } else if (typeof items.wgPaintHasCustom === "boolean") {
+        writeVarsCache(prev.wgBlur, prev.wgDarkness, items.wgPaintHasCustom);
+      }
+      if (items.wgPaintEnabled === true || items.wgPaintEnabled === false) {
+        cacheEnabledOnPage(items.wgPaintEnabled);
+      }
     } catch {
       /* grok.com may block storage in edge cases */
     }
@@ -220,5 +263,7 @@
     cacheVarsOnPage,
     cacheHasCustom,
     readVarsCache,
+    writePaintMirror,
+    applyPaintMirrorToPage,
   };
 })();

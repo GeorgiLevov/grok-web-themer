@@ -41,12 +41,12 @@ function chromiumManifestBytes(source) {
 }
 
 const expected = collectRuntimeRelativePaths(ROOT);
-assert.equal(expected.length, 25, "source runtime file count");
+assert.equal(expected.length, 24, "source runtime file count");
 
 for (const zip of ZIPS) {
   const zipPath = path.join(ROOT, "downloads", zip.file);
   const entries = listZipFiles(zipPath);
-  assert.equal(entries.length, 25, `${zip.label} zip file count`);
+  assert.equal(entries.length, 24, `${zip.label} zip file count`);
   const packed = new Set(entries);
   const wanted = new Set(expected);
   for (const rel of expected) {

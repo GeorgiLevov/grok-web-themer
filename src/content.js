@@ -1,6 +1,11 @@
 /**
  * Reads storage.sync, applies theme vars, listens for live changes,
  * and self-heals root html/body state if grok hydration clears it.
+ *
+ * Background reveal: decide rain vs custom → hold shell → decode → luxuriously reveal.
+ * Practices: prefer-simple-readable-code-over-clever-tricks;
+ * design-reduced-motion-alternatives-and-explicit-opt-in-controls;
+ * opt-in-to-motion-with-prefers-reduced-motion.
  */
 (function () {
   const ext = wgExt;
@@ -12,6 +17,7 @@
     cacheVarsOnPage,
     cacheHasCustom,
     readVarsCache,
+    applyPaintMirrorToPage,
     alphaScale,
     glassFill,
     rainOverlayAlpha,
@@ -36,10 +42,15 @@
   ];
 
   let bgObjectUrl = null;
-
   let lastEnabledVars = null;
   let rootHealObserver = null;
   let rootHealing = false;
+  let loadGeneration = 0;
+  let bgRevealGeneration = 0;
+  let paintedRev = null;
+  let paintedImage = null;
+  let layerMeta = { bgMode: "cover", bgTile: 32 };
+  let shownKind = null;
 
   function revokeBgObjectUrl() {
     if (!bgObjectUrl) {
@@ -49,9 +60,11 @@
     bgObjectUrl = null;
   }
 
-  let paintedRev = null;
-  let paintedImage = null;
-  let layerMeta = { bgMode: "cover", bgTile: 32 };
+  function safeRemoveAttribute(name) {
+    if (typeof ROOT.removeAttribute === "function") {
+      ROOT.removeAttribute(name);
+    }
+  }
 
   function findBgLayer() {
     return document.querySelector("div[data-wg-bg-layer]");
@@ -68,15 +81,16 @@
     revokeBgObjectUrl();
     paintedRev = null;
     paintedImage = null;
-    ROOT.removeAttribute("data-wg-bg");
-    ROOT.removeAttribute("data-wg-bg-host");
+    shownKind = null;
+    safeRemoveAttribute("data-wg-bg");
+    safeRemoveAttribute("data-wg-bg-host");
     clearBgLayer();
     ROOT.style.removeProperty("--wg-bg-image");
     ROOT.style.removeProperty("--wg-bg-size");
     ROOT.style.removeProperty("--wg-bg-repeat");
     ROOT.style.removeProperty("--wg-bg-position");
-    ROOT.removeAttribute("data-wg-bg-shown");
-    ROOT.removeAttribute("data-wg-hold");
+    safeRemoveAttribute("data-wg-bg-shown");
+    safeRemoveAttribute("data-wg-hold");
   }
 
   function prefersReducedMotion() {
@@ -115,42 +129,37 @@
     if (layer) void getComputedStyle(layer).opacity;
   }
 
-  function revealCustom() {
+  function revealBackground(gen) {
+    if (gen !== bgRevealGeneration) {
+      return;
+    }
     if (prefersReducedMotion()) {
       ROOT.setAttribute("data-wg-bg-shown", "1");
       return;
     }
     const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
-    raf(() => raf(() => {
-      commitHiddenOpacity();
-      ROOT.setAttribute("data-wg-bg-shown", "1");
-    }));
+    raf(() =>
+      raf(() => {
+        if (gen !== bgRevealGeneration) {
+          return;
+        }
+        commitHiddenOpacity();
+        ROOT.setAttribute("data-wg-bg-shown", "1");
+      })
+    );
   }
 
-  function holdForCustom() {
+  function holdShell() {
     ROOT.setAttribute("data-wg-hold", "image");
+    safeRemoveAttribute("data-wg-bg-shown");
     ROOT.style.removeProperty("--wg-texture");
-    try {
-      cacheHasCustom(true);
-    } catch {
-      /* The shell colour still shows if the page blocks the flag. */
-    }
   }
 
-  function restoreRain() {
-    ROOT.removeAttribute("data-wg-hold");
-    ROOT.removeAttribute("data-wg-bg-shown");
-    try {
-      cacheHasCustom(false);
-    } catch {
-      /* Rain still paints from the texture set below. */
+  function rainTextureUrl() {
+    if (!ext || !ext.runtime || typeof ext.runtime.getURL !== "function") {
+      return "";
     }
-    if (ROOT.getAttribute("data-wg-enabled") === "true" && ext && ext.runtime && ext.runtime.getURL) {
-      ROOT.style.setProperty(
-        "--wg-texture",
-        `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`
-      );
-    }
+    return ext.runtime.getURL("assets/rain-texture.webp");
   }
 
   function bytesFromBase64(b64) {
@@ -220,64 +229,6 @@
     node.setAttribute("data-wg-bg-rev", String(paintedRev));
   }
 
-  function paintCustom(meta, payload) {
-    if (!meta || meta.bgKind !== "upload" || !payload || !payload.ok || !payload.base64) {
-      clearCustomLayer();
-      restoreRain();
-      return;
-    }
-    holdForCustom();
-    const mime = payload.mime || "application/octet-stream";
-    let previewUrl = "";
-    if (isGecko()) {
-      previewUrl = `data:${mime};base64,${payload.base64}`;
-    } else {
-      const bytes = bytesFromBase64(payload.base64);
-      const blob = new Blob([bytes], { type: mime });
-      revokeBgObjectUrl();
-      bgObjectUrl = URL.createObjectURL(blob);
-      previewUrl = bgObjectUrl;
-    }
-    whenDecoded(previewUrl, () => {
-      if (ROOT.getAttribute("data-wg-enabled") !== "true") {
-        revokeBgObjectUrl();
-        return;
-      }
-      layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
-      ROOT.setAttribute("data-wg-bg", "upload");
-      ROOT.removeAttribute("data-wg-bg-shown");
-      if (isGecko()) {
-        ROOT.style.removeProperty("--wg-bg-image");
-        ROOT.setAttribute("data-wg-bg-host", "gecko");
-        paintedImage = `url("${previewUrl}")`;
-        const el = ensureBgLayer(meta);
-        el.style.opacity = prefersReducedMotion() ? "1" : "0";
-        el.style.backgroundImage = paintedImage;
-        el.setAttribute("data-wg-bg-rev", String(meta.bgRev));
-      } else {
-        ROOT.removeAttribute("data-wg-bg-host");
-        clearBgLayer();
-        ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl || previewUrl}")`);
-      }
-      placeCustom(meta);
-      paintedRev = meta.bgRev;
-      if (isGecko() && !prefersReducedMotion()) {
-        const el = findBgLayer();
-        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
-        raf(() => {
-          if (el) el.style.opacity = "0";
-          if (typeof getComputedStyle === "function" && el) void getComputedStyle(el).opacity;
-          if (el) el.style.opacity = "1";
-        });
-      } else if (isGecko()) {
-        const el = findBgLayer();
-        if (el) el.style.opacity = "1";
-      } else {
-        revealCustom();
-      }
-    });
-  }
-
   function placeCustom(meta) {
     if (meta.bgMode === "repeat") {
       const tile = Math.min(1024, Math.max(32, Math.round(Number(meta.bgTile) || 32)));
@@ -296,51 +247,164 @@
       if (!head || !head.ok || head.base64 || !head.chunkCount) {
         return head;
       }
-      const parts = [];
-      let chain = Promise.resolve();
+      const requests = [];
       for (let index = 0; index < head.chunkCount; index += 1) {
-        chain = chain.then(() =>
-          Promise.resolve(
-            ext.runtime.sendMessage({ type: "getCustomBackgroundChunk", index })
-          ).then((part) => {
-            parts.push(part && part.base64 ? part.base64 : "");
-          })
+        requests.push(
+          Promise.resolve(ext.runtime.sendMessage({ type: "getCustomBackgroundChunk", index })).then(
+            (part) => (part && part.base64 ? part.base64 : "")
+          )
         );
       }
-      return chain.then(() => ({ ok: true, mime: head.mime, base64: parts.join("") }));
+      return Promise.all(requests).then((parts) => ({
+        ok: true,
+        mime: head.mime,
+        base64: parts.join(""),
+      }));
     });
   }
 
-  function loadCustomBackground() {
+  function paintCustom(meta, payload, gen) {
+    if (!meta || meta.bgKind !== "upload" || !payload || !payload.ok || !payload.base64) {
+      paintRain(gen);
+      return;
+    }
+    holdShell();
+    try {
+      cacheHasCustom(true);
+    } catch {
+      /* Shell still shows if the page blocks the flag. */
+    }
+    const mime = payload.mime || "application/octet-stream";
+    const bytes = bytesFromBase64(payload.base64);
+    const blob = new Blob([bytes], { type: mime });
+    revokeBgObjectUrl();
+    bgObjectUrl = URL.createObjectURL(blob);
+    const previewUrl = bgObjectUrl;
+    whenDecoded(previewUrl, () => {
+      if (gen !== bgRevealGeneration || ROOT.getAttribute("data-wg-enabled") !== "true") {
+        revokeBgObjectUrl();
+        return;
+      }
+      layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
+      ROOT.setAttribute("data-wg-bg", "upload");
+      safeRemoveAttribute("data-wg-bg-shown");
+      paintedImage = `url("${previewUrl}")`;
+      if (isGecko()) {
+        ROOT.style.removeProperty("--wg-bg-image");
+        ROOT.setAttribute("data-wg-bg-host", "gecko");
+        const el = ensureBgLayer(meta);
+        el.style.backgroundImage = paintedImage;
+        el.setAttribute("data-wg-bg-rev", String(meta.bgRev));
+      } else {
+        safeRemoveAttribute("data-wg-bg-host");
+        clearBgLayer();
+        ROOT.style.setProperty("--wg-bg-image", paintedImage);
+      }
+      placeCustom(meta);
+      paintedRev = meta.bgRev;
+      shownKind = "upload";
+      safeRemoveAttribute("data-wg-hold");
+      revealBackground(gen);
+    });
+  }
+
+  function paintRain(gen) {
+    holdShell();
+    try {
+      cacheHasCustom(false);
+    } catch {
+      /* Rain still paints after decode. */
+    }
+    revokeBgObjectUrl();
+    paintedRev = null;
+    paintedImage = null;
+    shownKind = null;
+    safeRemoveAttribute("data-wg-bg");
+    safeRemoveAttribute("data-wg-bg-host");
+    clearBgLayer();
+    ROOT.style.removeProperty("--wg-bg-image");
+    ROOT.style.removeProperty("--wg-bg-size");
+    ROOT.style.removeProperty("--wg-bg-repeat");
+    ROOT.style.removeProperty("--wg-bg-position");
+    const url = rainTextureUrl();
+    if (!url) {
+      safeRemoveAttribute("data-wg-hold");
+      return;
+    }
+    whenDecoded(url, () => {
+      if (gen !== bgRevealGeneration || ROOT.getAttribute("data-wg-enabled") !== "true") {
+        return;
+      }
+      ROOT.style.setProperty("--wg-texture", `url("${url}")`);
+      safeRemoveAttribute("data-wg-hold");
+      shownKind = "rain";
+      revealBackground(gen);
+    });
+  }
+
+  function decideAndRevealBackground() {
+    const gen = ++bgRevealGeneration;
     if (ROOT.getAttribute("data-wg-enabled") !== "true") {
       clearCustomLayer();
       return Promise.resolve();
     }
     if (!ext || !ext.storage || !ext.storage.local || !ext.runtime || !ext.runtime.sendMessage) {
+      paintRain(gen);
       return Promise.resolve();
     }
     return Promise.resolve(ext.storage.local.get(["bgKind", "bgMode", "bgTile", "bgRev"]))
       .then((meta) => {
+        if (gen !== bgRevealGeneration) {
+          return null;
+        }
         const rev = Number(meta && meta.bgRev);
         const stored = Boolean(meta) && meta.bgKind === "upload" && Number.isFinite(rev);
         if (!stored) {
-          clearCustomLayer();
-          restoreRain();
+          if (shownKind === "rain" && ROOT.getAttribute("data-wg-bg-shown") === "1") {
+            const url = rainTextureUrl();
+            if (url) {
+              ROOT.style.setProperty("--wg-texture", `url("${url}")`);
+            }
+            try {
+              cacheHasCustom(false);
+            } catch {
+              /* ignore */
+            }
+            return null;
+          }
+          paintRain(gen);
           return null;
         }
-        holdForCustom();
-        if (meta.bgRev === paintedRev && customLayerPainted()) {
+        holdShell();
+        try {
+          cacheHasCustom(true);
+        } catch {
+          /* ignore */
+        }
+        if (meta.bgRev === paintedRev && customLayerPainted() && shownKind === "upload") {
           layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
           placeCustom(meta);
           if (isGecko()) applyLayerBox(findBgLayer(), meta);
+          ROOT.setAttribute("data-wg-bg-shown", "1");
+          safeRemoveAttribute("data-wg-hold");
           return null;
         }
-        return fetchCustomPayload().then((payload) => paintCustom(meta, payload));
+        return fetchCustomPayload().then((payload) => {
+          if (gen !== bgRevealGeneration) {
+            return;
+          }
+          paintCustom(meta, payload, gen);
+        });
       })
       .catch(() => {
-        clearCustomLayer();
-        restoreRain();
+        if (gen === bgRevealGeneration) {
+          paintRain(gen);
+        }
       });
+  }
+
+  function loadCustomBackground() {
+    return decideAndRevealBackground();
   }
 
   function clearThemeInlineStyles() {
@@ -363,11 +427,14 @@
     if (!ROOT.style.getPropertyValue("--wg-enabled")) {
       return false;
     }
-    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-hold") === "image" || ROOT.getAttribute("data-wg-bg") === "upload";
+    const custom =
+      readVarsCache().hasCustom === true ||
+      ROOT.getAttribute("data-wg-bg") === "upload" ||
+      shownKind === "upload";
     const texture = ROOT.style.getPropertyValue("--wg-texture");
     if (custom) {
       if (texture) return false;
-    } else if (!texture) {
+    } else if (!texture && (shownKind === "rain" || ROOT.getAttribute("data-wg-bg-shown") === "1")) {
       return false;
     }
     if (String(ROOT.style.getPropertyValue("--wg-darkness")) !== String(vars.wgDarkness)) {
@@ -389,16 +456,22 @@
   }
 
   function paintRootState(vars) {
-    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-bg") === "upload";
+    const custom =
+      readVarsCache().hasCustom === true ||
+      ROOT.getAttribute("data-wg-bg") === "upload" ||
+      shownKind === "upload";
     if (custom) {
       ROOT.setAttribute("data-wg-hold", "image");
       ROOT.style.removeProperty("--wg-texture");
-    } else if (ext && ext.runtime && ext.runtime.getURL) {
-      if (typeof ROOT.removeAttribute === "function") ROOT.removeAttribute("data-wg-hold");
-      ROOT.style.setProperty(
-        "--wg-texture",
-        `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`
-      );
+    } else if (shownKind === "rain") {
+      safeRemoveAttribute("data-wg-hold");
+      const url = rainTextureUrl();
+      if (url) {
+        ROOT.style.setProperty("--wg-texture", `url("${url}")`);
+      }
+      ROOT.setAttribute("data-wg-bg-shown", "1");
+    } else {
+      holdShell();
     }
     ROOT.setAttribute("data-wg-enabled", "true");
     ROOT.style.setProperty("--wg-enabled", "1");
@@ -479,6 +552,7 @@
       rootHealing = true;
       stopRootHealObserver();
       lastEnabledVars = null;
+      bgRevealGeneration += 1;
       ROOT.setAttribute("data-wg-enabled", "false");
       clearThemeInlineStyles();
       if (globalThis.wgSurfaceGuard) {
@@ -491,7 +565,7 @@
     lastEnabledVars = { ...vars };
     cacheVarsOnPage(vars);
     paintRootState(vars);
-    loadCustomBackground();
+    decideAndRevealBackground();
     startRootHealObserver();
 
     if (globalThis.wgSurfaceGuard) {
@@ -499,15 +573,27 @@
     }
   }
 
-  let loadGeneration = 0;
-
   function loadAndApply() {
     const gen = ++loadGeneration;
     if (!ext || !ext.storage || !ext.storage.sync) {
       applyVars(mapFromStorage({}), gen);
       return Promise.resolve();
     }
-    return Promise.resolve(ext.storage.sync.get(STORAGE_KEYS))
+    const mirrorGet =
+      ext.storage.local && typeof ext.storage.local.get === "function"
+        ? Promise.resolve(
+            ext.storage.local.get([
+              "wgPaintBlur",
+              "wgPaintDarkness",
+              "wgPaintEnabled",
+              "wgPaintHasCustom",
+            ])
+          ).then((items) => {
+            applyPaintMirrorToPage(items);
+          }, () => {})
+        : Promise.resolve();
+    return mirrorGet
+      .then(() => Promise.resolve(ext.storage.sync.get(STORAGE_KEYS)))
       .then(
         (items) => {
           applyVars(mapFromStorage(items), gen);
@@ -551,7 +637,7 @@
               : (fn) => {
                   Promise.resolve().then(fn);
                 };
-          defer(() => loadCustomBackground());
+          defer(() => decideAndRevealBackground());
         }
         return;
       }
@@ -572,7 +658,25 @@
     });
   }
 
+  /** Live slider preview from the in-page settings modal (no background re-decide). */
+  function applyOptimistic(vars) {
+    const mapped = mapFromStorage(vars || {});
+    if (mapped.wgEnabled === false) {
+      applyVars(mapped);
+      return;
+    }
+    lastEnabledVars = { ...mapped };
+    cacheVarsOnPage(mapped);
+    paintRootState(mapped);
+    startRootHealObserver();
+    if (globalThis.wgSurfaceGuard) {
+      wgSurfaceGuard.start();
+    }
+  }
+
   globalThis.wgThemeDiagnostics = collectThemeDiagnostics;
+  globalThis.wgThemeApplyOptimistic = applyOptimistic;
+  globalThis.wgThemeApplyVars = applyVars;
   const hooks = globalThis.wgContentTestHooks;
   if (hooks && typeof hooks === "object") {
     Object.assign(hooks, {
@@ -581,7 +685,9 @@
       paintRootState,
       loadAndApply,
       applyVars,
+      applyOptimistic,
       loadCustomBackground,
+      decideAndRevealBackground,
       clearCustomLayer,
     });
   }

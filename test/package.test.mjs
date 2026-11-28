@@ -140,7 +140,7 @@ function testEdgeManifestMv3() {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "__MSG_extensionName__");
   assert.equal(manifest.default_locale, "en");
-  assert.equal(manifest.version, "0.2.5");
+  assert.equal(manifest.version, "0.2.7");
   assert.ok(manifest.action, "action required");
   assert.ok(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length >= 1);
   assert.deepEqual(manifest.permissions, ["storage"]);
@@ -279,15 +279,17 @@ function testDownloadsNotPackaged() {
 
 function testRuntimeFileCount() {
   const files = collectRuntimeRelativePaths(root);
-  assert.equal(files.length, 25, "runtime file count includes the upload tab, background, and image helpers");
+  assert.equal(files.length, 24, "runtime file count includes settings modal, popup panel, background, and image helpers");
   assert.ok(files.includes("_locales/en/messages.json"));
   assert.ok(files.includes("popup/i18n.js"));
+  assert.ok(files.includes("src/settings-modal.js"));
+  assert.ok(!files.includes("upload/upload.html"), "upload tab removed; upload is in-panel");
   for (const [label, zipPath] of [
     ["Firefox", firefoxZip],
     ["Edge", edgeZip],
   ]) {
     const entries = listZipEntries(zipPath);
-    assert.equal(entries.length, 25, `${label} zip file count`);
+    assert.equal(entries.length, 24, `${label} zip file count`);
     assert.ok(entries.includes("_locales/en/messages.json"), `${label} locale file`);
   }
 }

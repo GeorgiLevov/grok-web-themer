@@ -7,8 +7,12 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
+  <div class="wg-shell">
   <header class="wg-header">
-    <h1 data-i18n="extensionName"></h1>
+    <div class="wg-header-row">
+      <h1 data-i18n="extensionName"></h1>
+      <button type="button" id="wg-close" class="wg-close" data-i18n-aria-label="popupClose" hidden>×</button>
+    </div>
     <p class="wg-sub" data-i18n="popupSubtitle"></p>
   </header>
 
@@ -31,11 +35,15 @@
     <span class="wg-value" id="wg-darkness-val"></span>
   </label>
 
-  <details class="wg-expand" id="wg-bg">
-    <summary data-i18n="popupBackground"></summary>
+  <section class="wg-bg" id="wg-bg" aria-labelledby="wg-bg-heading">
+    <h2 class="wg-bg-heading" id="wg-bg-heading" data-i18n="popupBackground"></h2>
+    <p id="wg-image-name" class="wg-image-name" hidden></p>
     <button type="button" id="wg-upload" class="wg-upload" data-i18n="popupUpload"></button>
+    <input type="file" id="wg-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml,.png,.jpg,.jpeg,.webp,.avif,.gif,.svg" hidden />
+    <p id="wg-status" class="wg-status" aria-live="polite"></p>
     <div id="wg-bg-extra" class="wg-off">
-      <div class="wg-modes">
+      <fieldset class="wg-modes">
+        <legend class="wg-modes-legend" data-i18n="popupFitMode"></legend>
         <label>
           <input type="radio" name="wg-mode" id="wg-cover" value="cover" checked />
           <span data-i18n="popupCover"></span>
@@ -44,20 +52,23 @@
           <input type="radio" name="wg-mode" id="wg-repeat" value="repeat" />
           <span data-i18n="popupRepeat"></span>
         </label>
-      </div>
+      </fieldset>
       <label class="wg-tile wg-off" id="wg-tile-row" for="wg-tile">
         <span data-i18n="popupTile"></span>
         <input id="wg-tile" type="number" min="32" max="1024" step="1" value="32" />
       </label>
     </div>
     <p id="wg-error" class="wg-error" role="alert"></p>
-  </details>
+  </section>
 
   <button type="button" id="wg-reset" class="wg-reset" data-i18n="popupReset"></button>
   <button type="button" id="wg-remove-image" class="wg-reset" data-i18n="popupRemoveImage" hidden disabled></button>
+  </div>
 
   <script src="../src/ext.js"></script>
   <script src="../src/bg-idb.js"></script>
+  <script src="../src/bg-validate.js"></script>
+  <script src="../src/svg-sanitize.js"></script>
   <script src="../src/settings.js"></script>
   <script src="../src/storage-migrate.js"></script>
   <script src="i18n.js"></script>

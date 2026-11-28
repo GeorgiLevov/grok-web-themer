@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>nested menu synthetic</title>
+<style>
+  body { margin: 24px; background: #2c2c2b; color: #2c2c2b; font: 16px/1.4 sans-serif; }
+  [role="menu"] { background: #f4f1ea; color: #2c2c2b; padding: 8px; width: 220px; }
+  [role="menuitem"], [role="menuitemcheckbox"] { display: block; padding: 6px 8px; }
+</style>
+</head>
+<body>
+  <div data-radix-popper-content-wrapper="" id="parent-wrapper">
+    <div data-base-ui-portal="">
+      <div role="menu" aria-labelledby="parent-trigger">
+        <div role="menuitem" data-highlighted>Parent item</div>
+        <div role="menuitem" aria-haspopup="menu" aria-expanded="true" data-state="open">Open submenu</div>
+        <div role="menuitemcheckbox" aria-checked="true" data-checked>Checked item</div>
+        <div role="menuitemcheckbox" aria-checked="false">Unchecked item</div>
+      </div>
+    </div>
+  </div>
+  <div data-radix-popper-content-wrapper="" id="nested-wrapper">
+    <div data-base-ui-portal="">
+      <div role="menu" aria-labelledby="nested-trigger">
+        <div role="menuitem" data-highlighted>Nested A</div>
+        <div role="menuitem">Nested B</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

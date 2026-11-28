@@ -86,13 +86,23 @@ function runPopup(env) {
     "wg-darkness-val": makeValueEl("wg-darkness-val"),
   };
 
+  const shell = { getBoundingClientRect: () => ({ height: 400 }) };
   const context = {
     document: {
       getElementById(id) {
         return els[id] ?? null;
       },
+      querySelector(sel) {
+        return sel === ".wg-shell" ? shell : null;
+      },
+      documentElement: { classList: { add() {} }, scrollHeight: 400 },
+      body: shell,
     },
+    location: { search: "" },
+    URLSearchParams,
     console,
+    setTimeout,
+    clearTimeout,
     globalThis: {},
     wgPopupClock: env.clock,
     wgPopupTestHooks: {},
@@ -158,7 +168,7 @@ async function testThrottledWrites() {
     inputs.darkness.fire("input");
     clock.advance(36);
   }
-  clock.advance(600);
+  clock.advance(100);
   await drain();
 
   assert.ok(setCalls <= 3, `expected <= 3 set() calls, got ${setCalls}`);
@@ -306,7 +316,7 @@ async function testResetCancelsPendingDebounce() {
   assert.equal(clock.timers.length, 1);
   hooks.resetToDefaults();
   assert.equal(clock.timers.length, 0, "reset clears the slider timer");
-  clock.advance(600);
+  clock.advance(100);
   await drain();
   assert.equal(sets.length, 1, "the cancelled slider write must not land");
   assert.equal(sets[0].wgBlur, 0);

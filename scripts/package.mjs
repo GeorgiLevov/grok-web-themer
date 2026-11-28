@@ -195,10 +195,11 @@ function copyTree(repoRoot, relPaths, destRoot) {
 }
 
 function webExtBuild(stagingDir, artifactsDir, zipName) {
-  const webExtBin = path.join(root, "node_modules", ".bin", "web-ext");
+  const webExtJs = path.join(root, "node_modules", "web-ext", "bin", "web-ext.js");
   execFileSync(
-    webExtBin,
+    process.execPath,
     [
+      webExtJs,
       "build",
       "--source-dir",
       stagingDir,

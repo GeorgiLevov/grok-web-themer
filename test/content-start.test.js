@@ -128,7 +128,8 @@ function testNoCacheBootstraps() {
   assert.equal(props["--wg-rain-overlay"], "0.5");
   assert.equal(classList.contains("dark"), false);
   assert.equal(classList.contains("light"), false);
-  assert.match(props["--wg-texture"], /moz-extension/);
+  assert.equal(props["--wg-texture"], undefined, "shell holds until content decodes rain");
+  assert.equal(root.getAttribute("data-wg-hold"), "image");
 }
 
 testCachedFalseSkipsTheme();

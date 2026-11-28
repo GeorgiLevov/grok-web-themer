@@ -61,8 +61,8 @@ function runStart(data) {
 
 {
   const rain = runStart({ "grok-web-themer:enabled": "true" });
-  assert.match(rain.props["--wg-texture"], /rain-texture\.webp/, "no image keeps the rain first paint");
-  assert.equal(rain.attrs["data-wg-hold"], undefined);
+  assert.equal(rain.props["--wg-texture"], undefined, "rain waits for decode before first paint");
+  assert.equal(rain.attrs["data-wg-hold"], "image", "shell holds until content reveals rain");
 }
 
 {

@@ -205,7 +205,139 @@ if (!(states.close >= 3)) fails.push("close X vs card " + states.close);
 if (!rowRing.includes("solid") || !rowRing.includes("rgb(142, 182, 255)")) fails.push("row focus ring " + rowRing);
 if (newBadge !== "rgba(0, 0, 0, 0)") fails.push("New badge bg " + newBadge);
 
-console.log("bot-cards", JSON.stringify({ on, offGaze: off.gaze, offMark: off.mark, hoverRatio, backdrops: backdropRatios, close: states.close, rowRing, newBadge }));
+const selected = await (async () => {
+  const again = await openFixture(FIX, { scheme: "light" });
+  await injectExtension(again.page);
+  await setTheme(again.page, { enabled: true, blur: 0, dark: 0 });
+  const result = await again.page.evaluate(() => {
+    const parse = (text) => {
+      const m = String(text).match(/[\d.]+/g);
+      if (!m) return [0, 0, 0, 1];
+      const n = m.map(Number);
+      return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+    };
+    const over = (fg, bg) => {
+      const a = fg[3] == null ? 1 : fg[3];
+      return [
+        Math.round(fg[0] * a + bg[0] * (1 - a)),
+        Math.round(fg[1] * a + bg[1] * (1 - a)),
+        Math.round(fg[2] * a + bg[2] * (1 - a)),
+      ];
+    };
+    const lum = (rgb) => {
+      const f = rgb.map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+    };
+    const ratio = (a, b) => {
+      const A = lum(a);
+      const B = lum(b);
+      return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
+    };
+    const card = parse(getComputedStyle(document.querySelector('section[data-state="live"]')).backgroundColor);
+    const rest = over(
+      parse(getComputedStyle(document.querySelector('section[data-state="live"] [role="group"] > div')).backgroundColor),
+      card.slice(0, 3).concat([1])
+    );
+    const selectedRow = document.getElementById("wg-selected-row");
+    const selectedPx = over(parse(getComputedStyle(selectedRow).backgroundColor), card.slice(0, 3).concat([1]));
+    const badge = selectedRow.querySelector("span[aria-hidden='true']");
+    return {
+      selectedVsRest: ratio(selectedPx, rest),
+      badge: ratio(parse(getComputedStyle(badge).color).slice(0, 3), parse(getComputedStyle(badge).backgroundColor).slice(0, 3)),
+      ring: getComputedStyle(selectedRow).boxShadow,
+    };
+  });
+  await again.browser.close();
+  return result;
+})();
+if (!(selected.selectedVsRest >= 3)) fails.push("selected vs rest " + selected.selectedVsRest);
+if (!(selected.badge >= 4.5)) fails.push("selected badge contrast " + selected.badge);
+if (!String(selected.ring).includes("rgb(142, 182, 255)")) fails.push("selected rim " + selected.ring);
+
+const liveChoice = await (async () => {
+  const again = await openFixture(FIX, { scheme: "light" });
+  await injectExtension(again.page);
+  await setTheme(again.page, { enabled: true, blur: 0, dark: 0 });
+  const result = await again.page.evaluate(() => {
+    const parse = (text) => {
+      const m = String(text).match(/[\d.]+/g);
+      if (!m) return [0, 0, 0, 1];
+      const n = m.map(Number);
+      return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+    };
+    const over = (fg, bg) => {
+      const a = fg[3] == null ? 1 : fg[3];
+      return [
+        Math.round(fg[0] * a + bg[0] * (1 - a)),
+        Math.round(fg[1] * a + bg[1] * (1 - a)),
+        Math.round(fg[2] * a + bg[2] * (1 - a)),
+      ];
+    };
+    const lum = (rgb) => {
+      const f = rgb.map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+    };
+    const ratio = (a, b) => {
+      const A = lum(a);
+      const B = lum(b);
+      return +((Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)).toFixed(2);
+    };
+    const card = parse(getComputedStyle(document.querySelector('section[data-state="live"]')).backgroundColor);
+    const rest = over(
+      parse(getComputedStyle(document.querySelector('[data-slot="questionnaire-choice"][data-unchecked]')).backgroundColor),
+      card.slice(0, 3).concat([1])
+    );
+    const selectedChoice = document.getElementById("wg-selected-choice");
+    const selectedPx = over(parse(getComputedStyle(selectedChoice).backgroundColor), card.slice(0, 3).concat([1]));
+    const label = selectedChoice.querySelector('[data-slot="questionnaire-choice-label"]');
+    const shortcut = selectedChoice.querySelector('[data-slot="questionnaire-choice-shortcut"]');
+    return {
+      selectedVsRest: ratio(selectedPx, rest),
+      label: ratio(parse(getComputedStyle(label).color).slice(0, 3), selectedPx),
+      shortcutBg: getComputedStyle(shortcut).backgroundColor,
+      ring: getComputedStyle(selectedChoice).boxShadow,
+      assistantBg: getComputedStyle(document.createElement("div")).backgroundColor,
+    };
+  });
+  const assistant = await again.page.evaluate(() => {
+    const el = document.createElement("div");
+    el.setAttribute("data-testid", "assistant-message");
+    document.body.appendChild(el);
+    const bg = getComputedStyle(el).backgroundColor;
+    const shadow = getComputedStyle(el).boxShadow;
+    el.remove();
+    return { bg, shadow };
+  });
+  await again.browser.close();
+  return { ...result, assistant };
+})();
+if (!(liveChoice.selectedVsRest >= 3)) fails.push("live choice selected vs rest " + liveChoice.selectedVsRest);
+if (!(liveChoice.label >= 4.5)) fails.push("live choice label contrast " + liveChoice.label);
+if (!String(liveChoice.ring).includes("rgb(142, 182, 255)")) fails.push("live choice rim " + liveChoice.ring);
+if (!/rgba?\(\s*0,\s*0,\s*0,\s*0\)|transparent/.test(String(liveChoice.assistant.bg))) {
+  fails.push("assistant should be transparent " + liveChoice.assistant.bg);
+}
+
+console.log(
+  "bot-cards",
+  JSON.stringify({
+    on,
+    offGaze: off.gaze,
+    offMark: off.mark,
+    hoverRatio,
+    backdrops: backdropRatios,
+    close: states.close,
+    rowRing,
+    newBadge,
+    liveChoice,
+  })
+);
 if (fails.length) {
   for (const line of fails) console.log("bot-fail", line);
   assert.equal(fails.length, 0, fails.join("\n"));

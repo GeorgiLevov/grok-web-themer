@@ -47,7 +47,11 @@ const els = {
 };
 
 const popup = {
-  document: { getElementById: (id) => els[id] || null },
+  document: {
+    getElementById: (id) => els[id] || null,
+    documentElement: { classList: { add() {} } },
+  },
+  location: { search: "" },
   console,
   URL,
   Blob,
@@ -188,7 +192,8 @@ async function drain() {
 
 await drain();
 const layer = layers.find((el) => el.parentNode);
-assert.equal(layer.style.opacity, "1", "the image is showing before the control change");
+assert.ok(layer, "gecko layer is mounted");
+assert.equal(rootEl.getAttribute("data-wg-bg-shown"), "1", "the image is showing before the control change");
 assert.equal(localData.bgRev, 4);
 
 async function changeControl(id) {
@@ -206,7 +211,7 @@ const modeReset = await changeControl("wg-repeat");
 if (localData.bgRev !== 4) failures.push("a mode change bumps bgRev to " + localData.bgRev);
 if (localData.bgMode !== "repeat") failures.push("mode stayed " + localData.bgMode);
 if (modeReset.length !== 0) failures.push("a mode change resets the layer opacity to " + modeReset.join(","));
-if (layer.style.opacity !== "1") failures.push("layer opacity is " + layer.style.opacity);
+if (rootEl.getAttribute("data-wg-bg-shown") !== "1") failures.push("shown cleared after mode change");
 
 els["wg-tile"].value = "64";
 const tileRev = localData.bgRev;
@@ -214,6 +219,7 @@ const tileReset = await changeControl("wg-tile");
 if (localData.bgRev !== tileRev) failures.push("a tile change bumps bgRev to " + localData.bgRev);
 if (localData.bgTile !== 64) failures.push("tile stayed " + localData.bgTile);
 if (tileReset.length !== 0) failures.push("a tile change resets the layer opacity to " + tileReset.join(","));
+if (rootEl.getAttribute("data-wg-bg-shown") !== "1") failures.push("shown cleared after tile change");
 if (failures.length) assert.fail(failures.join("\n"));
 
 console.log("bg-rev.test.mjs: pass");

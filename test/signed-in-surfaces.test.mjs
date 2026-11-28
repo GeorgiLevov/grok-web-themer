@@ -161,8 +161,10 @@ async function testProfileMenu() {
   const { browser, page } = await withTheme(PROFILE);
   const wrap = await bgOf(page, "[data-radix-popper-content-wrapper]");
   const menu = await bgOf(page, "#account-menu");
-  assert.ok(alphaOf(wrap) >= 0.92, `popper alpha ${wrap}`);
+  assert.ok(alphaOf(wrap) < 0.2, `popper wrapper must stay transparent for nested portals, got ${wrap}`);
   assert.ok(alphaOf(menu) >= 0.92, `menu alpha ${menu}`);
+  const wrapBlur = await page.locator("[data-radix-popper-content-wrapper]").evaluate((el) => getComputedStyle(el).backdropFilter || getComputedStyle(el).webkitBackdropFilter);
+  assert.match(String(wrapBlur || "none"), /^(none)?$/i, `popper wrapper blur ${wrapBlur}`);
   const menuBlur = await page.locator("#account-menu").evaluate((el) => getComputedStyle(el).backdropFilter);
   assert.ok(blurPx(menuBlur) >= 24, `profile blur ${menuBlur}`);
   const profileChrome = await page.evaluate(() => {
