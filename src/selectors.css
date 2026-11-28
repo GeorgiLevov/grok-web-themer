@@ -121,31 +121,49 @@ html[data-wg-enabled="true"][data-wg-bg-shown="1"]::after {
   opacity: 1;
 }
 
-/* Firefox paints the upload on its own element. ::after keeps only the darkness gradient.
-   The gradient and the image layer use the same 400 ms fade and start together. */
+/* Firefox image mode does not use the html overlay. One group fades.
+   The image is blurred on ::before. The darkness gradient sits on ::after, unblurred. */
 html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"]::after {
-  background-image: linear-gradient(
-    rgba(0, 0, 0, var(--wg-rain-overlay, 0)),
-    rgba(0, 0, 0, var(--wg-rain-overlay, 0))
-  );
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  transform: none;
-  transition: opacity 400ms ease;
+  content: none;
+  background-image: none;
+  opacity: 0;
+  transition: none;
 }
 
 html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[data-wg-bg-layer] {
   position: fixed !important;
-  inset: calc(-2 * var(--wg-blur, 0px)) !important;
+  inset: 0 !important;
   z-index: 0 !important;
   pointer-events: none !important;
+  background-size: 0 0 !important;
+  transform: translateZ(0);
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+
+html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[data-wg-bg-layer]::before {
+  content: "";
+  position: fixed !important;
+  inset: calc(-2 * var(--wg-blur, 0px)) !important;
+  z-index: 0;
+  pointer-events: none !important;
   filter: blur(var(--wg-blur, 0px)) !important;
+  background-image: inherit;
   background-size: var(--wg-bg-size, cover);
   background-position: var(--wg-bg-position, center);
   background-repeat: var(--wg-bg-repeat, no-repeat);
-  opacity: 1;
-  transition: opacity 400ms ease;
+}
+
+html[data-wg-enabled="true"][data-wg-bg="upload"][data-wg-bg-host="gecko"] div[data-wg-bg-layer]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: linear-gradient(
+    rgba(0, 0, 0, var(--wg-rain-overlay, 0)),
+    rgba(0, 0, 0, var(--wg-rain-overlay, 0))
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -266,13 +266,11 @@
         const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
         raf(() => {
           if (el) el.style.opacity = "0";
-          commitHiddenOpacity();
-          ROOT.setAttribute("data-wg-bg-shown", "1");
+          if (typeof getComputedStyle === "function" && el) void getComputedStyle(el).opacity;
           if (el) el.style.opacity = "1";
         });
       } else if (isGecko()) {
         const el = findBgLayer();
-        ROOT.setAttribute("data-wg-bg-shown", "1");
         if (el) el.style.opacity = "1";
       } else {
         revealCustom();

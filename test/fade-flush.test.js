@@ -137,20 +137,12 @@ async function main() {
 
   const firefox = runPaint("moz-extension://x/");
   await drain();
-  assert.equal(firefox.attrs["data-wg-bg-shown"], "1");
-  assert.ok(firefox.order.indexOf("flush-after") >= 0, "Firefox flushes ::after");
+  assert.equal(firefox.attrs["data-wg-bg-shown"], undefined, "Firefox does not fade html::after");
+  assert.equal(firefox.order.includes("flush-after"), false, "Firefox flushes only the group");
   assert.ok(firefox.order.indexOf("flush-layer") >= 0, "Firefox flushes the layer");
   assert.ok(
-    firefox.order.indexOf("flush-after") < firefox.order.indexOf("shown"),
-    "Firefox flushes the hidden overlay before it fades in"
-  );
-  assert.ok(
-    firefox.order.indexOf("flush-layer") < firefox.order.indexOf("shown"),
-    "Firefox flushes the hidden layer before it fades in"
-  );
-  assert.ok(
-    firefox.order.indexOf("shown") < firefox.order.indexOf("image"),
-    "Firefox starts the overlay and the image in the same task"
+    firefox.order.indexOf("flush-layer") < firefox.order.indexOf("image"),
+    "Firefox flush runs before the group fades in"
   );
 
   console.log("fade-flush.test.js: pass");
