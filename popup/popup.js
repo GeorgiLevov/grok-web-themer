@@ -188,12 +188,16 @@
     if (!ext || !ext.storage || !ext.storage.local) return Promise.resolve();
     return Promise.resolve(ext.storage.local.get(["bgRev", "bgKind", "bgMode", "bgTile"])).then((items) => {
       const rev = Number(items && items.bgRev) || 0;
+      const next = { ...(patch || {}) };
+      const bump = Boolean(next.bumpRev);
+      delete next.bumpRev;
+      delete next.bgRev;
       return ext.storage.local.set({
         bgKind: "upload",
         bgMode: items && items.bgMode === "repeat" ? "repeat" : "cover",
         bgTile: Number(items && items.bgTile) || 0,
-        ...patch,
-        bgRev: patch.bgRev != null ? patch.bgRev : rev + 1,
+        ...next,
+        bgRev: bump ? rev + 1 : rev,
       });
     });
   }
@@ -263,7 +267,7 @@
           size: next.length,
           name: named,
           updatedAt: Date.now(),
-        })).then(() => writeImageMeta({ bgMode: mode, bgTile: tile, bgRev: null }));
+        })).then(() => writeImageMeta({ bgMode: mode, bgTile: tile, bumpRev: true }));
       })
       .then((wrote) => {
         if (wrote === null) return;
@@ -277,7 +281,7 @@
     const mode = els.repeat && els.repeat.checked ? "repeat" : "cover";
     const tile = mode === "repeat" ? clampTile(els.tile && els.tile.value) : 0;
     syncImageControls("upload", mode);
-    writeImageMeta({ bgMode: mode, bgTile: tile, bgRev: null }).catch(() => showError(message("popupErrorRead")));
+    writeImageMeta({ bgMode: mode, bgTile: tile }).catch(() => showError(message("popupErrorRead")));
   }
 
   function onControlInput() {

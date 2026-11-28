@@ -229,8 +229,10 @@
       previewUrl = bgObjectUrl;
     }
     whenDecoded(previewUrl, () => {
-      if (ROOT.getAttribute("data-wg-enabled") !== "true") return;
-      revokeBgObjectUrl();
+      if (ROOT.getAttribute("data-wg-enabled") !== "true") {
+        revokeBgObjectUrl();
+        return;
+      }
       layerMeta = { bgMode: meta.bgMode, bgTile: meta.bgTile };
       ROOT.setAttribute("data-wg-bg", "upload");
       ROOT.removeAttribute("data-wg-bg-shown");
@@ -243,14 +245,9 @@
         el.style.backgroundImage = paintedImage;
         el.setAttribute("data-wg-bg-rev", String(meta.bgRev));
       } else {
-        if (!bgObjectUrl) {
-          const bytes = bytesFromBase64(payload.base64);
-          const blob = new Blob([bytes], { type: mime });
-          bgObjectUrl = URL.createObjectURL(blob);
-        }
         ROOT.removeAttribute("data-wg-bg-host");
         clearBgLayer();
-        ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl}")`);
+        ROOT.style.setProperty("--wg-bg-image", `url("${bgObjectUrl || previewUrl}")`);
       }
       placeCustom(meta);
       paintedRev = meta.bgRev;

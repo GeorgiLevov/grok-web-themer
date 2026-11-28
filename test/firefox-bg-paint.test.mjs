@@ -138,8 +138,8 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 400));
   const background = extras.map((msg) => msg.target).find((target) => target && String(target.url).includes("_generated_background_page.html"));
   assert.ok(background, "background page");
-  const optionsUrl = new URL(background.url);
-  optionsUrl.pathname = "/popup/popup.html";
+  const popupUrl = new URL(background.url);
+  popupUrl.pathname = "/popup/popup.html";
 
   async function openUrl(url, needle) {
     const tabs = await client.request("listTabs");
@@ -191,8 +191,8 @@ try {
   }
 
   for (const size of SIZES) {
-    const optionsFrame = await openUrl(optionsUrl.href, "popup.html");
-    const stored = await storeSize(optionsFrame, size.chars);
+    const popupFrame = await openUrl(popupUrl.href, "popup.html");
+    const stored = await storeSize(popupFrame, size.chars);
     const frame = await openUrl(pageUrl, "127.0.0.1");
     let sample = null;
     const deadline = Date.now() + 20000;

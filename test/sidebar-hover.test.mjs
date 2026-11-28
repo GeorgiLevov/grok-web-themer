@@ -88,11 +88,27 @@ try {
     const pane = parse(rest.pane);
     const restFill = parse(rest.bg);
     const text = parse(rest.text).slice(0, 3);
+    const under = (rgb, darkness) => {
+      const keep = 1 - (0.5 + 0.25 * darkness);
+      return rgb.map((v) => Math.round(v * keep));
+    };
     const names = {
       "dark-pane": [18, 20, 26],
       white: [255, 255, 255],
       "mid-rain": [84, 93, 103],
       black: [0, 0, 0],
+      "white-upload-d0": [128, 128, 128],
+      "white-upload-d05": under([255, 255, 255], 0.5),
+      "white-upload-d1": under([255, 255, 255], 1),
+      "white-d0": under([255, 255, 255], 0),
+      "white-d05": under([255, 255, 255], 0.5),
+      "white-d1": under([255, 255, 255], 1),
+      "mid-rain-d0": under([84, 93, 103], 0),
+      "mid-rain-d05": under([84, 93, 103], 0.5),
+      "mid-rain-d1": under([84, 93, 103], 1),
+      "black-d0": under([0, 0, 0], 0),
+      "black-d05": under([0, 0, 0], 0.5),
+      "black-d1": under([0, 0, 0], 1),
     };
     const rows = {
       hover,
@@ -147,18 +163,44 @@ try {
     hover: report.colors.pillHover,
     hoverShadow: report.colors.pillHoverShadow,
   }));
+  const tableNames = [
+    "white-upload-d0", "white-d0", "mid-rain-d0", "black-d0",
+    "white-upload-d05", "white-d05", "mid-rain-d05", "black-d05",
+    "white-upload-d1", "white-d1", "mid-rain-d1", "black-d1",
+  ];
+  for (const name of tableNames) {
+    const row = report.backdrops[name];
+    console.log("sidebar-table", name, JSON.stringify({
+      hoverFill: row.hover.fillVsRest,
+      hoverRim: row.hover.rimVsRest,
+      activeFill: row.active.fillVsRest,
+      activeRim: row.active.rimVsRest,
+      activeText: row.active.text,
+    }));
+  }
+  const failures = [];
+  const check = (ok, message) => { if (!ok) failures.push(message); };
   for (const [name, row] of Object.entries(report.backdrops)) {
     for (const key of ["hover", "focus"]) {
       const sample = row[key];
-      assert.ok(sample.text >= 4.5, name + " text on " + key + " " + sample.text);
+      check(sample.text >= 4.5, name + " text on " + key + " " + sample.text);
       const seen = Math.max(sample.fillVsRest, sample.rimVsRest);
-      assert.ok(seen >= 3, name + " " + key + " max(fill " + sample.fillVsRest + ", rim " + sample.rimVsRest + ")");
+      check(seen >= 3, name + " " + key + " max(fill " + sample.fillVsRest + ", rim " + sample.rimVsRest + ")");
     }
   }
   for (const name of ["dark-pane", "mid-rain"]) {
-    assert.ok(report.backdrops[name].active.rimVsRest >= 3, name + " active rim " + report.backdrops[name].active.rimVsRest);
-    assert.ok(report.backdrops[name].dataActive.rimVsRest >= 3, name + " data-active rim " + report.backdrops[name].dataActive.rimVsRest);
+    check(report.backdrops[name].active.rimVsRest >= 3, name + " active rim " + report.backdrops[name].active.rimVsRest);
+    check(report.backdrops[name].dataActive.rimVsRest >= 3, name + " data-active rim " + report.backdrops[name].dataActive.rimVsRest);
   }
+  for (const name of ["white-upload-d0", "white-upload-d05", "white-upload-d1"]) {
+    for (const key of ["active", "dataActive"]) {
+      const sample = report.backdrops[name][key];
+      const seen = Math.max(sample.fillVsRest, sample.rimVsRest);
+      check(sample.text >= 4.5, name + " " + key + " text " + sample.text);
+      check(seen >= 3, name + " " + key + " max(fill " + sample.fillVsRest + ", rim " + sample.rimVsRest + ")");
+    }
+  }
+  if (failures.length) assert.fail(failures.join("\n"));
   assert.notEqual(report.colors.active, report.colors.hover, "active row matches hover");
   assert.equal(report.colors.activeHover, report.colors.hover, "hover on the active row");
   assert.equal(report.colors.pill, "rgba(255, 255, 255, 0.12)");

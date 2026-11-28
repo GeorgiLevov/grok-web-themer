@@ -160,11 +160,11 @@ try {
       state.scripts.findIndex((src) => src.endsWith("/src/background.js"))
   );
 
-  const optionsUrl = new URL(background.url);
-  optionsUrl.pathname = "/popup/popup.html";
+  const popupUrl = new URL(background.url);
+  popupUrl.pathname = "/popup/popup.html";
   const tabs = await client.request("listTabs");
   const tabTarget = await client.request({ to: tabs.tabs[0].actor, type: "getTarget" });
-  await client.request({ to: tabTarget.frame.actor, type: "navigateTo", url: optionsUrl.href });
+  await client.request({ to: tabTarget.frame.actor, type: "navigateTo", url: popupUrl.href });
   let page = null;
   for (let i = 0; i < 25 && !page; i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 200));
@@ -172,7 +172,7 @@ try {
     const next = await client.request({ to: again.tabs[0].actor, type: "getTarget" });
     if (String(next.frame.url).includes("popup.html")) page = next.frame;
   }
-  assert.ok(page, "options page opened");
+  assert.ok(page, "popup opened");
   await evalIn(
     page.consoleActor,
     `globalThis.__wg = "wait";

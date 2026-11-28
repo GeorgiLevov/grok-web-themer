@@ -70,9 +70,6 @@ function pathsFromManifest(manifestPath, repoRoot) {
       paths.add(p);
     }
   }
-  if (manifest.options_ui?.page) {
-    paths.add(manifest.options_ui.page);
-  }
   if (manifest.background?.service_worker) {
     paths.add(manifest.background.service_worker);
   }

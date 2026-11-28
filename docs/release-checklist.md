@@ -22,7 +22,7 @@ popup readout and a panel checker, never on the open background image.
 | Blur (slider, readout "<n>px") | `#wg-blur`, `#wg-blur-val` | 0-32 step 1, default 0 | `wgBlur` |
 | Darkness (slider, readout "0.00") | `#wg-darkness`, `#wg-darkness-val` | 0-1 step 0.01, default 0 | `wgDarkness` |
 | Reset to defaults (button) | `#wg-reset` | writes DEFAULTS in one set() | all three + `wgSchema` |
-No options page in 0.2.4. Writes: throttled on input, immediate on change.
+No options page and no Save button. Background controls are in the popup. Slider writes: throttled on input, immediate on change.
 
 ## Matrix
 | ID | Surface | Action / setting | Expected visible effect | Actual (screenshot path) | Measurement | Browser | Resolution | Pass/Fail |
@@ -196,15 +196,15 @@ Any FAIL blocks the release.
 
 | ID | Surface | Action / setting | Expected visible effect | Actual (screenshot path) | Measurement | Browser | Resolution | Pass/Fail |
 |---|---|---|---|---|---|---|---|---|
-| BG-01-C1080 | Options | Pick a PNG under 10 MB and Save | Image paints on the rain layer. | `shots/<sha8>/BG-01-chrome-1920x1080.png` | data-wg-bg=upload; ::after background-image uses the blob URL | Chrome (box) | 1920x1080 | ☐ |
-| BG-01-C1440 | Options | Pick a PNG under 10 MB and Save | Image paints on the rain layer. | `shots/<sha8>/BG-01-chrome-2560x1440.png` | data-wg-bg=upload; ::after background-image uses the blob URL | Chrome (box) | 2560x1440 | ☐ |
-| BG-01-Z | Options | Pick a PNG under 10 MB and Save | Image paints on the rain layer. | `shots/<sha8>/BG-01-zen-1080-1440.png` | data-wg-bg=upload; ::after background-image uses the blob URL | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
-| BG-02-C1080 | Options | Cover mode | Image covers the viewport and is not mirrored. | `shots/<sha8>/BG-02-chrome-1920x1080.png` | ::after transform none; background-size cover | Chrome (box) | 1920x1080 | ☐ |
-| BG-02-C1440 | Options | Cover mode | Image covers the viewport and is not mirrored. | `shots/<sha8>/BG-02-chrome-2560x1440.png` | ::after transform none; background-size cover | Chrome (box) | 2560x1440 | ☐ |
-| BG-02-Z | Options | Cover mode | Image covers the viewport and is not mirrored. | `shots/<sha8>/BG-02-zen-1080-1440.png` | ::after transform none; background-size cover | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
-| BG-03-C1080 | Options | Repeat, tile 64 | Image repeats at 64 px. | `shots/<sha8>/BG-03-chrome-1920x1080.png` | background-size 64px; background-repeat repeat | Chrome (box) | 1920x1080 | ☐ |
-| BG-03-C1440 | Options | Repeat, tile 64 | Image repeats at 64 px. | `shots/<sha8>/BG-03-chrome-2560x1440.png` | background-size 64px; background-repeat repeat | Chrome (box) | 2560x1440 | ☐ |
-| BG-03-Z | Options | Repeat, tile 64 | Image repeats at 64 px. | `shots/<sha8>/BG-03-zen-1080-1440.png` | background-size 64px; background-repeat repeat | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
+| BG-01-C1080 | Popup | Choose a PNG under 10 MB | Image paints on the rain layer. | `shots/<sha8>/BG-01-chrome-1920x1080.png` | data-wg-bg=upload; ::after background-image uses the blob URL | Chrome (box) | 1920x1080 | ☐ |
+| BG-01-C1440 | Popup | Choose a PNG under 10 MB | Image paints on the rain layer. | `shots/<sha8>/BG-01-chrome-2560x1440.png` | data-wg-bg=upload; ::after background-image uses the blob URL | Chrome (box) | 2560x1440 | ☐ |
+| BG-01-Z | Popup | Choose a PNG under 10 MB | Image paints on the rain layer. | `shots/<sha8>/BG-01-zen-1080-1440.png` | data-wg-bg=upload; ::after background-image uses the blob URL | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
+| BG-02-C1080 | Popup | Cover mode | Image covers the viewport and is not mirrored. | `shots/<sha8>/BG-02-chrome-1920x1080.png` | ::after transform none; background-size cover | Chrome (box) | 1920x1080 | ☐ |
+| BG-02-C1440 | Popup | Cover mode | Image covers the viewport and is not mirrored. | `shots/<sha8>/BG-02-chrome-2560x1440.png` | ::after transform none; background-size cover | Chrome (box) | 2560x1440 | ☐ |
+| BG-02-Z | Popup | Cover mode | Image covers the viewport and is not mirrored. | `shots/<sha8>/BG-02-zen-1080-1440.png` | ::after transform none; background-size cover | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
+| BG-03-C1080 | Popup | Repeat, tile 64 | Image repeats at 64 px. | `shots/<sha8>/BG-03-chrome-1920x1080.png` | background-size 64px; background-repeat repeat | Chrome (box) | 1920x1080 | ☐ |
+| BG-03-C1440 | Popup | Repeat, tile 64 | Image repeats at 64 px. | `shots/<sha8>/BG-03-chrome-2560x1440.png` | background-size 64px; background-repeat repeat | Chrome (box) | 2560x1440 | ☐ |
+| BG-03-Z | Popup | Repeat, tile 64 | Image repeats at 64 px. | `shots/<sha8>/BG-03-zen-1080-1440.png` | background-size 64px; background-repeat repeat | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
 | BG-04-C1080 | Open background | Blur 0 vs 32 with an upload | Only the image blurs. Panels stay fixed. | `shots/<sha8>/BG-04-chrome-1920x1080.png` | ::after filter blur(32px); panel bg/opacity/backdrop byte-equal | Chrome (box) | 1920x1080 | ☐ |
 | BG-04-C1440 | Open background | Blur 0 vs 32 with an upload | Only the image blurs. Panels stay fixed. | `shots/<sha8>/BG-04-chrome-2560x1440.png` | ::after filter blur(32px); panel bg/opacity/backdrop byte-equal | Chrome (box) | 2560x1440 | ☐ |
 | BG-04-Z | Open background | Blur 0 vs 32 with an upload | Only the image blurs. Panels stay fixed. | `shots/<sha8>/BG-04-zen-1080-1440.png` | ::after filter blur(32px); panel bg/opacity/backdrop byte-equal | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
@@ -217,15 +217,15 @@ Any FAIL blocks the release.
 | BG-07-C1080 | Popup | Remove image | Rain returns. Sliders stay. | `shots/<sha8>/BG-07-chrome-1920x1080.png` | IndexedDB empty; bgKind rain; wgBlur unchanged | Chrome (box) | 1920x1080 | ☐ |
 | BG-07-C1440 | Popup | Remove image | Rain returns. Sliders stay. | `shots/<sha8>/BG-07-chrome-2560x1440.png` | IndexedDB empty; bgKind rain; wgBlur unchanged | Chrome (box) | 2560x1440 | ☐ |
 | BG-07-Z | Popup | Remove image | Rain returns. Sliders stay. | `shots/<sha8>/BG-07-zen-1080-1440.png` | IndexedDB empty; bgKind rain; wgBlur unchanged | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
-| BG-08-C1080 | Options | File over 10 MB | Save does nothing. Error text is the size sentence. | `shots/<sha8>/BG-08-chrome-1920x1080.png` | message equals "File is larger than 10 MB."; IndexedDB unchanged | Chrome (box) | 1920x1080 | ☐ |
-| BG-08-C1440 | Options | File over 10 MB | Save does nothing. Error text is the size sentence. | `shots/<sha8>/BG-08-chrome-2560x1440.png` | message equals "File is larger than 10 MB."; IndexedDB unchanged | Chrome (box) | 2560x1440 | ☐ |
-| BG-08-Z | Options | File over 10 MB | Save does nothing. Error text is the size sentence. | `shots/<sha8>/BG-08-zen-1080-1440.png` | message equals "File is larger than 10 MB."; IndexedDB unchanged | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
-| BG-09-C1080 | Options | Unsupported file | Save does nothing. Error text is the type sentence. | `shots/<sha8>/BG-09-chrome-1920x1080.png` | message equals "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF." | Chrome (box) | 1920x1080 | ☐ |
-| BG-09-C1440 | Options | Unsupported file | Save does nothing. Error text is the type sentence. | `shots/<sha8>/BG-09-chrome-2560x1440.png` | message equals "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF." | Chrome (box) | 2560x1440 | ☐ |
-| BG-09-Z | Options | Unsupported file | Save does nothing. Error text is the type sentence. | `shots/<sha8>/BG-09-zen-1080-1440.png` | message equals "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF." | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
-| BG-10-C1080 | Options | SVG with a script | Stored SVG has no script and no remote URL. | `shots/<sha8>/BG-10-chrome-1920x1080.png` | sanitized SVG has no script, no onload, no http URL | Chrome (box) | 1920x1080 | ☐ |
-| BG-10-C1440 | Options | SVG with a script | Stored SVG has no script and no remote URL. | `shots/<sha8>/BG-10-chrome-2560x1440.png` | sanitized SVG has no script, no onload, no http URL | Chrome (box) | 2560x1440 | ☐ |
-| BG-10-Z | Options | SVG with a script | Stored SVG has no script and no remote URL. | `shots/<sha8>/BG-10-zen-1080-1440.png` | sanitized SVG has no script, no onload, no http URL | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
+| BG-08-C1080 | Popup | File over 10 MB | The image stays. Error text is the size sentence. | `shots/<sha8>/BG-08-chrome-1920x1080.png` | message equals "File is larger than 10 MB."; IndexedDB unchanged | Chrome (box) | 1920x1080 | ☐ |
+| BG-08-C1440 | Popup | File over 10 MB | The image stays. Error text is the size sentence. | `shots/<sha8>/BG-08-chrome-2560x1440.png` | message equals "File is larger than 10 MB."; IndexedDB unchanged | Chrome (box) | 2560x1440 | ☐ |
+| BG-08-Z | Popup | File over 10 MB | The image stays. Error text is the size sentence. | `shots/<sha8>/BG-08-zen-1080-1440.png` | message equals "File is larger than 10 MB."; IndexedDB unchanged | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
+| BG-09-C1080 | Popup | Unsupported file | The image stays. Error text is the type sentence. | `shots/<sha8>/BG-09-chrome-1920x1080.png` | message equals "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF." | Chrome (box) | 1920x1080 | ☐ |
+| BG-09-C1440 | Popup | Unsupported file | The image stays. Error text is the type sentence. | `shots/<sha8>/BG-09-chrome-2560x1440.png` | message equals "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF." | Chrome (box) | 2560x1440 | ☐ |
+| BG-09-Z | Popup | Unsupported file | The image stays. Error text is the type sentence. | `shots/<sha8>/BG-09-zen-1080-1440.png` | message equals "Unsupported file type. Use PNG, JPEG, AVIF, WebP, SVG or GIF." | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
+| BG-10-C1080 | Popup | SVG with a script | Stored SVG has no script and no remote URL. | `shots/<sha8>/BG-10-chrome-1920x1080.png` | sanitized SVG has no script, no onload, no http URL | Chrome (box) | 1920x1080 | ☐ |
+| BG-10-C1440 | Popup | SVG with a script | Stored SVG has no script and no remote URL. | `shots/<sha8>/BG-10-chrome-2560x1440.png` | sanitized SVG has no script, no onload, no http URL | Chrome (box) | 2560x1440 | ☐ |
+| BG-10-Z | Popup | SVG with a script | Stored SVG has no script and no remote URL. | `shots/<sha8>/BG-10-zen-1080-1440.png` | sanitized SVG has no script, no onload, no http URL | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |
 | BG-11-C1080 | Popup | Remove image control | Visible only when an image is set. Focus ring #8eb6ff. Name is "Remove image". | `shots/<sha8>/BG-11-chrome-1920x1080.png` | button enabled and focusable when bgKind is upload; disabled when it is rain | Chrome (box) | 1920x1080 | ☐ |
 | BG-11-C1440 | Popup | Remove image control | Visible only when an image is set. Focus ring #8eb6ff. Name is "Remove image". | `shots/<sha8>/BG-11-chrome-2560x1440.png` | button enabled and focusable when bgKind is upload; disabled when it is rain | Chrome (box) | 2560x1440 | ☐ |
 | BG-11-Z | Popup | Remove image control | Visible only when an image is set. Focus ring #8eb6ff. Name is "Remove image". | `shots/<sha8>/BG-11-zen-1080-1440.png` | button enabled and focusable when bgKind is upload; disabled when it is rain | Firefox/Zen — Georgi single Zen check | 1920x1080 + 2560x1440 | ☐ |

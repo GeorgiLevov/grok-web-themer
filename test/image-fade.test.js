@@ -130,7 +130,14 @@ function runContent({ reduced, decodeGate }) {
       setItem(k, v) { this._data[k] = String(v); },
     },
     console,
-    URL: { createObjectURL: () => "blob:fade", revokeObjectURL() {} },
+    URL: {
+      createObjectURL() {
+        const url = "blob:fade-" + ctx.urls.length;
+        ctx.urls.push(url);
+        return url;
+      },
+      revokeObjectURL(url) { ctx.revoked.push(url); },
+    },
     atob: (b64) => Buffer.from(b64, "base64").toString("binary"),
     Blob: class Blob {},
     Uint8Array,
@@ -139,6 +146,8 @@ function runContent({ reduced, decodeGate }) {
     requestAnimationFrame(fn) { fn(); },
     MutationObserver: function MutationObserver() { this.observe = () => {}; this.disconnect = () => {}; },
     queueMicrotask,
+    urls: [],
+    revoked: [],
     wgContentTestHooks: {},
     wgExt: {
       runtime: {
@@ -156,7 +165,7 @@ function runContent({ reduced, decodeGate }) {
   vm.createContext(ctx);
   vm.runInContext(settingsSource, ctx);
   vm.runInContext(contentSource, ctx);
-  return { props, attrs, images, storage: ctx.localStorage };
+  return { props, attrs, images, storage: ctx.localStorage, urls: ctx.urls, revoked: ctx.revoked };
 }
 
 async function drain() {
@@ -178,7 +187,9 @@ async function main() {
   assert.equal(painted.props["--wg-texture"], undefined, "storage image suppresses rain");
   release();
   await drain();
-  assert.match(painted.props["--wg-bg-image"], /^url\("blob:/);
+  assert.equal(painted.urls.length, 1, "the decoded object URL is reused");
+  assert.equal(painted.revoked.includes(painted.urls[0]), false, "the decoded object URL stays live");
+  assert.equal(painted.props["--wg-bg-image"], `url("${painted.urls[0]}")`);
   assert.equal(painted.attrs["data-wg-bg-shown"], "1");
   const cached = JSON.parse(painted.storage.getItem("grok-web-themer:vars"));
   assert.equal(cached.hasCustom, true);
