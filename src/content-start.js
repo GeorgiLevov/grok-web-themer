@@ -2,8 +2,8 @@
  * Runs at document_start to avoid a flash of the native grok.com theme.
  * Reads the on/off cache and the last Blur and Darkness.
  * A missing or bad cache uses the defaults. Theme off still wins.
- * The page cache does not choose a custom image. Rain paints here.
- * A stored image is confirmed later from extension storage.
+ * A stored custom image paints the shell colour here, not the rain.
+ * Storage confirms the image later. A stale flag is cleared on that check.
  */
 (function () {
   const {
@@ -24,7 +24,9 @@
   }
 
   const vars = readVarsCache();
-  if (ext && ext.runtime && ext.runtime.getURL) {
+  if (vars.hasCustom === true) {
+    ROOT.setAttribute("data-wg-hold", "image");
+  } else if (ext && ext.runtime && ext.runtime.getURL) {
     ROOT.style.setProperty(
       "--wg-texture",
       `url("${ext.runtime.getURL("assets/rain-texture.webp")}")`

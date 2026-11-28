@@ -1,7 +1,6 @@
 "use strict";
 
-// Remove image with no grok tab open leaves hasCustom true.
-// The next load must paint rain on the first frame and must not take the shell path.
+// hasCustom paints the shell first. Storage then keeps the image or clears the flag.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -9,44 +8,32 @@ const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+const PNG_B64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
-const stale = {
-  "grok-web-themer:enabled": "true",
-  "grok-web-themer:vars": JSON.stringify({
-    wgBlur: 8,
-    wgDarkness: 0,
-    wgSchema: 3,
-    hasCustom: true,
-  }),
-};
+function memory(data) {
+  return {
+    _data: { ...data },
+    getItem(k) { return this._data[k] ?? null; },
+    setItem(k, v) { this._data[k] = String(v); },
+  };
+}
 
-function page(localStorage) {
+function runStart(localStorage) {
   const props = {};
   const attrs = {};
-  const holds = [];
-  const rootEl = {
+  const documentElement = {
     style: {
       setProperty(name, value) { props[name] = value; },
       removeProperty(name) { delete props[name]; },
       getPropertyValue(name) { return props[name] ?? ""; },
     },
-    setAttribute(name, value) {
-      if (name === "data-wg-hold") holds.push(value);
-      attrs[name] = value;
-    },
+    setAttribute(name, value) { attrs[name] = value; },
     getAttribute(name) { return attrs[name] ?? null; },
     removeAttribute(name) { delete attrs[name]; },
-    appendChild() {},
-    querySelector() { return null; },
-    querySelectorAll() { return []; },
   };
-  return { props, attrs, holds, rootEl, localStorage };
-}
-
-function runStart(localStorage) {
-  const view = page(localStorage);
   const ctx = {
-    document: { documentElement: view.rootEl },
+    document: { documentElement },
     localStorage,
     wgExt: { runtime: { getURL: (p) => "chrome-extension://x/" + p } },
     console,
@@ -55,44 +42,76 @@ function runStart(localStorage) {
   vm.createContext(ctx);
   vm.runInContext(read("src/settings.js"), ctx);
   vm.runInContext(read("src/content-start.js"), ctx);
-  return view;
+  return { props, attrs };
 }
 
-function runContent(localStorage, meta) {
-  const view = page(localStorage);
-  const asked = [];
+function runContent(localStorage, meta, payload) {
+  const props = {};
+  const attrs = {};
+  const rainFrames = [];
+  const marks = [];
+  const t0 = process.hrtime.bigint();
+  function stamp() {
+    return Number(process.hrtime.bigint() - t0) / 1e6;
+  }
+  const rootEl = {
+    style: {
+      setProperty(name, value) {
+        props[name] = value;
+        if (name === "--wg-texture" && String(value).includes("rain-texture")) {
+          rainFrames.push(stamp());
+        }
+      },
+      removeProperty(name) { delete props[name]; },
+      getPropertyValue(name) { return props[name] ?? ""; },
+    },
+    setAttribute(name, value) {
+      attrs[name] = value;
+      if (name === "data-wg-hold" && value === "image") marks.push({ shell: stamp() });
+    },
+    getAttribute(name) { return attrs[name] ?? null; },
+    removeAttribute(name) { delete attrs[name]; },
+    appendChild() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+  };
   const ctx = {
     document: {
-      documentElement: view.rootEl,
+      documentElement: rootEl,
       body: { style: { setProperty() {}, removeProperty() {} }, className: "" },
-      createElement() { return { style: {}, setAttribute() {}, getAttribute() { return null; }, remove() {} }; },
+      createElement() {
+        return { style: {}, setAttribute() {}, getAttribute() { return null; }, remove() {} };
+      },
       querySelector() { return null; },
       querySelectorAll() { return []; },
     },
     localStorage,
     console,
-    URL: { createObjectURL() { return "blob:x"; }, revokeObjectURL() {} },
+    URL: { createObjectURL() { return "blob:stored"; }, revokeObjectURL() {} },
     atob: (b64) => Buffer.from(b64, "base64").toString("binary"),
     Blob: class Blob {},
     Uint8Array,
-    Image: class Image {},
+    Image: class FakeImage {
+      set src(value) {
+        this._src = value;
+        queueMicrotask(() => { if (this.onload) this.onload(); });
+      }
+      get src() { return this._src; }
+      decode() { return Promise.resolve(); }
+    },
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame(fn) { fn(); },
     MutationObserver: function MutationObserver() { this.observe = () => {}; this.disconnect = () => {}; },
     queueMicrotask,
+    getComputedStyle: () => ({ opacity: "0" }),
     wgExt: {
       runtime: {
         getURL: (p) => "chrome-extension://x/" + p,
-        sendMessage: () => Promise.resolve({ ok: false }),
+        sendMessage: () => Promise.resolve(payload),
       },
       storage: {
         sync: { get: () => Promise.resolve({ wgSchema: 3, wgEnabled: true, wgBlur: 8, wgDarkness: 0 }) },
-        local: {
-          get: (keys) => {
-            asked.push(keys);
-            return Promise.resolve(meta);
-          },
-        },
+        local: { get: () => Promise.resolve(meta) },
         onChanged: { addListener() {} },
       },
     },
@@ -101,7 +120,7 @@ function runContent(localStorage, meta) {
   vm.createContext(ctx);
   vm.runInContext(read("src/settings.js"), ctx);
   vm.runInContext(read("src/content.js"), ctx);
-  return { ...view, asked };
+  return { props, attrs, rainFrames, marks };
 }
 
 async function drain() {
@@ -111,30 +130,61 @@ async function drain() {
   }
 }
 
+function varsOf(store) {
+  return JSON.parse(store.getItem("grok-web-themer:vars"));
+}
+
 async function main() {
-  const store = {
-    _data: { ...stale },
-    getItem(k) { return this._data[k] ?? null; },
-    setItem(k, v) { this._data[k] = String(v); },
-  };
-  const removed = { bgKind: "rain", bgMode: "cover", bgTile: 0, bgRev: 5 };
+  {
+    const store = memory({
+      "grok-web-themer:enabled": "true",
+      "grok-web-themer:vars": JSON.stringify({ wgBlur: 8, wgDarkness: 0, wgSchema: 3, hasCustom: true }),
+    });
+    const first = runStart(store);
+    assert.equal(first.props["--wg-texture"], undefined, "stored flag: frame 1 is the shell");
+    assert.equal(first.attrs["data-wg-hold"], "image");
+    const loaded = runContent(
+      store,
+      { bgKind: "upload", bgMode: "cover", bgTile: 0, bgRev: 2 },
+      { ok: true, mime: "image/png", base64: PNG_B64 }
+    );
+    await drain();
+    assert.equal(loaded.rainFrames.length, 0, "stored image: 0 rain frames before the fade");
+    assert.equal(loaded.attrs["data-wg-hold"], "image");
+    assert.equal(loaded.attrs["data-wg-bg-shown"], "1");
+    assert.equal(varsOf(store).hasCustom, true);
+  }
 
-  const first = runStart(store);
-  assert.match(first.props["--wg-texture"], /rain-texture\.webp/, "reload paints rain on the first frame");
-  assert.equal(first.attrs["data-wg-hold"], undefined, "the first frame does not take the shell path");
-  assert.equal(first.holds.length, 0);
-  assert.equal(JSON.parse(store.getItem("grok-web-themer:vars")).hasCustom, true, "document_start does not need a tab to leave the stale flag");
+  let staleMs = 0;
+  {
+    const store = memory({
+      "grok-web-themer:enabled": "true",
+      "grok-web-themer:vars": JSON.stringify({ wgBlur: 8, wgDarkness: 0, wgSchema: 3, hasCustom: true }),
+    });
+    const first = runStart(store);
+    assert.equal(first.attrs["data-wg-hold"], "image", "stale flag: frame 1 is the shell");
+    assert.equal(first.props["--wg-texture"], undefined);
+    const loaded = runContent(store, { bgKind: "rain", bgMode: "cover", bgTile: 0, bgRev: 5 }, { ok: false });
+    await drain();
+    assert.equal(loaded.rainFrames.length, 1, "stale flag paints rain after the shell");
+    assert.ok(loaded.marks.length > 0, "the shell is set before rain");
+    staleMs = loaded.rainFrames[0] - loaded.marks[0].shell;
+    assert.ok(staleMs >= 0, "shell-to-rain time is measured");
+    assert.equal(loaded.attrs["data-wg-hold"], undefined);
+    assert.equal(varsOf(store).hasCustom, false, "stale flag is cleared");
+    const next = runStart(store);
+    assert.match(next.props["--wg-texture"], /rain-texture\.webp/, "next load is rain on frame 1");
+    assert.equal(next.attrs["data-wg-hold"], undefined);
+  }
 
-  const loaded = runContent(store, removed);
-  await drain();
-  assert.equal([].map.call(loaded.asked[0], String).join(","), "bgKind,bgMode,bgTile,bgRev");
-  assert.match(loaded.props["--wg-texture"], /rain-texture\.webp/);
-  assert.equal(loaded.attrs["data-wg-hold"], undefined, "storage with no image does not take the shell path");
-  assert.equal(loaded.holds.length, 0);
-  assert.equal(loaded.attrs["data-wg-bg"], undefined);
-  const cached = JSON.parse(store.getItem("grok-web-themer:vars"));
-  assert.equal(cached.hasCustom, false, "a reload with no stored image clears the stale flag");
+  {
+    const store = memory({ "grok-web-themer:enabled": "true" });
+    const first = runStart(store);
+    assert.match(first.props["--wg-texture"], /rain-texture\.webp/, "no flag: rain on frame 1");
+    assert.equal(first.attrs["data-wg-hold"], undefined);
+  }
 
+  console.log("stale-shell-to-rain-ms " + staleMs.toFixed(3));
   console.log("stale-has-custom.test.js: pass");
 }
 

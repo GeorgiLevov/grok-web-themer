@@ -11,6 +11,7 @@
     cacheEnabledOnPage,
     cacheVarsOnPage,
     cacheHasCustom,
+    readVarsCache,
     alphaScale,
     glassFill,
     rainOverlayAlpha,
@@ -361,7 +362,7 @@
     if (!ROOT.style.getPropertyValue("--wg-enabled")) {
       return false;
     }
-    const custom = ROOT.getAttribute("data-wg-hold") === "image" || ROOT.getAttribute("data-wg-bg") === "upload";
+    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-hold") === "image" || ROOT.getAttribute("data-wg-bg") === "upload";
     const texture = ROOT.style.getPropertyValue("--wg-texture");
     if (custom) {
       if (texture) return false;
@@ -387,7 +388,7 @@
   }
 
   function paintRootState(vars) {
-    const custom = ROOT.getAttribute("data-wg-bg") === "upload";
+    const custom = readVarsCache().hasCustom === true || ROOT.getAttribute("data-wg-bg") === "upload";
     if (custom) {
       ROOT.setAttribute("data-wg-hold", "image");
       ROOT.style.removeProperty("--wg-texture");
