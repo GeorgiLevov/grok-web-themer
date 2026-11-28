@@ -1,8 +1,9 @@
 // The image fades in under a darkness overlay that is already at its final alpha.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -125,17 +126,21 @@ function shellRgb(row) {
 }
 
 async function sampleRain(browser) {
-  const htmlPath = "/tmp/wg-rain-luma.html";
-  fs.writeFileSync(htmlPath, `<!DOCTYPE html><html data-wg-enabled="true" style="--wg-rain-overlay:0.5;--wg-blur:0px;--wg-texture:url('file:///agent/repos/grok-web-themer/assets/rain-texture.webp')"><head><style>${css}</style></head><body></body></html>`);
+  const textureUrl = new URL("../assets/rain-texture.webp", import.meta.url);
+  const texturePath = fileURLToPath(textureUrl);
+  assert.equal(fs.existsSync(texturePath), true, "rain texture resolves from this test file");
+  const textureHref = textureUrl.href;
+  const htmlPath = path.join(os.tmpdir(), "wg-rain-luma.html");
+  fs.writeFileSync(htmlPath, `<!DOCTYPE html><html data-wg-enabled="true" style="--wg-rain-overlay:0.5;--wg-blur:0px;--wg-texture:url('${textureHref}')"><head><style>${css}</style></head><body></body></html>`);
   const rainPage = await browser.newPage();
-  await rainPage.goto("file://" + htmlPath);
-  return rainPage.evaluate(async () => {
+  await rainPage.goto(pathToFileURL(htmlPath).href);
+  return rainPage.evaluate(async (src) => {
     const html = document.documentElement;
     const after = getComputedStyle(html, "::after");
     const bg = after.backgroundImage;
     const alphaMatch = bg.match(/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([0-9.]+)\s*\)/) || bg.match(/rgb\(\s*0\s+0\s+0\s*\/\s*([0-9.]+)\s*\)/);
     const img = new Image();
-    img.src = "file:///agent/repos/grok-web-themer/assets/rain-texture.webp";
+    img.src = src;
     await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("rain")); });
     const canvas = document.createElement("canvas");
     canvas.width = img.naturalWidth;
@@ -159,7 +164,7 @@ async function sampleRain(browser) {
       texture: bg.includes("rain-texture.webp"),
       meanLuma: sum / n,
     };
-  });
+  }, textureHref);
 }
 
 async function sampleChromium(page) {
