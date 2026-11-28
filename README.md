@@ -1,8 +1,8 @@
 # Grok Web Themer
 
-Version **0.2.7**. Unofficial Firefox and Chromium theme for [grok.com](https://grok.com).
+Version **0.2.7**.
 
-Rain is the default background. You can upload your own image. Blur and darkness adjust while you drag.
+Firefox and Chromium theme for [grok.com](https://grok.com). You can upload your own background image.
 
 [Install on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/grok-web-themer/)
 
@@ -13,6 +13,15 @@ Rain is the default background. You can upload your own image. Blur and darkness
 ![Default rain theme](media/theme-default.png)
 
 ![Settings panel](media/settings-popup.png)
+
+## Features
+
+- Enables theming on grok.com, only background image for now — accents coming soon
+- Upload your own background (PNG, JPEG, WebP, AVIF, SVG, GIF up to 10 MB)
+- Extension toolbar settings: **Toggle ON**, **Blur**, **Darkness**, **Cover/Repeat**, **Remove image**, and **Reset**
+- Backgrounds decode fully; there is support for reduced motion as well
+
+Settings persist in browser sync storage. Uploaded images stay in extension IndexedDB on your device. Changes apply to open grok.com tabs without a full page reload.
 
 ## Install
 
@@ -31,22 +40,13 @@ This branch is the **download face** of the project (README + packaged zips). It
 
 See [`downloads/README.md`](downloads/README.md) for zip sizes and checksums.
 
-## Features
-
-- Full rain photo on grok.com (cover, centered, mirrored)
-- Upload your own background (PNG, JPEG, WebP, AVIF, SVG, GIF up to 10 MB)
-- Toolbar opens an in-page settings panel on grok.com: Theme on, Blur, Darkness, Cover/Repeat, Reset image, Reset settings
-- Backgrounds decode, then fade in (instant when reduced motion is preferred)
-
-Settings use browser sync storage. Uploaded images stay in IndexedDB on your device.
-
 ## Privacy
 
 This extension does not collect data, does not send data to a server, and does not make network calls. Theme settings live in `browser.storage.sync`. Uploaded backgrounds stay in IndexedDB inside the extension on your device.
 
 ## Disclaimer
 
-Unofficial. Not affiliated with or endorsed by xAI.
+This extension is unofficial. Not affiliated with or endorsed by xAI.
 
 ## License
 
