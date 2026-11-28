@@ -1,0 +1,3 @@
+# Keep Cursor skill pins and the knowledge-base submodule hash-stable on Windows.
+.cursor/skills/** text eol=lf
+vendor/development-best-practices/** text eol=lf
