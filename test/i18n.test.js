@@ -56,6 +56,7 @@ function testNoHardcodedUiStrings() {
   const files = [];
   walk(path.join(root, "src"), files);
   walk(path.join(root, "popup"), files);
+  walk(path.join(root, "upload"), files);
   const problems = [];
   for (const file of files) {
     const rel = path.relative(root, file);
@@ -100,6 +101,7 @@ function usedKeys() {
   const files = [path.join(root, "manifest.json")];
   walk(path.join(root, "src"), files);
   walk(path.join(root, "popup"), files);
+  walk(path.join(root, "upload"), files);
   const used = new Set();
   const patterns = [
     /__MSG_([A-Za-z0-9_]+)__/g,

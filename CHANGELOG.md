@@ -30,7 +30,9 @@ Darkness 0 is the old darkest rain. The slider only goes darker from there. Save
 
 If an image is stored, the first frame is the plain dark page colour, not the rain. The image fades in when it is ready. Turning the theme off paints nothing. Removing the image brings the rain back.
 
-A sidebar row under the pointer keeps a stronger light rim, so it still stands out on a white image at darkness 0. The active row is darker, so its label stays readable there too.
+A sidebar row under the pointer keeps a stronger light rim, so it still stands out on a white image at darkness 0. The open chat row keeps a dark pill, so its label stays readable there too.
+
+Upload image opens a small tab. A good file is stored and the tab closes. A bad file stays open and shows the error.
 
 Cover, Repeat, and tile size no longer blink the image back to the page colour.
 

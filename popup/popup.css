@@ -105,7 +105,7 @@ input[type="checkbox"] {
   font-weight: 500;
 }
 
-.wg-file,
+.wg-upload,
 .wg-tile,
 .wg-modes {
   display: flex;
@@ -120,9 +120,25 @@ input[type="checkbox"] {
   gap: 14px;
 }
 
+.wg-file {
+  display: block;
+  margin-top: 8px;
+}
+
 .wg-file input[type="file"] {
-  max-width: 148px;
+  max-width: 100%;
   font-size: 12px;
+}
+
+.wg-upload {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .wg-tile input {

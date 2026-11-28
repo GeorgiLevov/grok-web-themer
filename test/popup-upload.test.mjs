@@ -9,10 +9,6 @@ import { chromium } from "playwright-core";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-  "base64"
-);
 
 assert.equal(fs.existsSync(path.join(ROOT, "options")), false, "options page is gone");
 assert.equal(JSON.parse(read("manifest.json")).options_ui, undefined);
@@ -29,6 +25,7 @@ try {
     const body = document.body;
     const extra = document.getElementById("wg-bg-extra");
     const tile = document.getElementById("wg-tile-row");
+    const upload = document.getElementById("wg-upload");
     const file = document.getElementById("wg-file");
     const reset = document.getElementById("wg-reset");
     const resetBox = reset.getBoundingClientRect();
@@ -36,7 +33,8 @@ try {
     return {
       extra: getComputedStyle(extra).display,
       tile: getComputedStyle(tile).display,
-      file: getComputedStyle(file).display,
+      upload: getComputedStyle(upload).display,
+      file: file,
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
       resetRight: resetBox.right,
@@ -46,7 +44,8 @@ try {
   });
   assert.equal(box.extra, "none", "fit, repeat, and remove stay hidden with no image");
   assert.equal(box.tile, "none", "tile size stays hidden until repeat");
-  assert.notEqual(box.file, "none", "upload stays available");
+  assert.notEqual(box.upload, "none", "upload stays available");
+  assert.equal(box.file, null, "the popup has no file input");
   assert.ok(box.scrollWidth <= box.clientWidth + 1, "popup does not scroll sideways");
   assert.ok(box.resetRight <= box.bodyRight + 1, "reset is inside the popup");
   assert.notEqual(box.overflow, "hidden", "controls are not clipped by overflow");
@@ -75,7 +74,7 @@ function runPopup(local) {
     "wg-darkness": input("wg-darkness", { value: "0" }),
     "wg-reset": input("wg-reset"),
     "wg-remove-image": input("wg-remove-image"),
-    "wg-file": input("wg-file"),
+    "wg-upload": input("wg-upload"),
     "wg-cover": input("wg-cover", { checked: true }),
     "wg-repeat": input("wg-repeat"),
     "wg-tile": input("wg-tile", { value: "32" }),
@@ -85,16 +84,7 @@ function runPopup(local) {
     "wg-blur-val": { textContent: "" },
     "wg-darkness-val": { textContent: "" },
   };
-  const order = [];
-  els["wg-file"].files = [{
-    name: "dot.png",
-    size: PNG.length,
-    arrayBuffer() {
-      order.push("read");
-      return Promise.resolve(PNG.buffer.slice(PNG.byteOffset, PNG.byteOffset + PNG.byteLength));
-    },
-  }];
-  const puts = [];
+  const opened = [];
   const ctx = {
     document: { getElementById: (id) => els[id] || null },
     console,
@@ -105,15 +95,11 @@ function runPopup(local) {
     TextEncoder,
     wgPopupTestHooks: {},
     wgBgValidate: null,
-    wgBgIdb: {
-      putCustom(record) {
-        order.push("idb");
-        puts.push(record);
-        return Promise.resolve();
-      },
-    },
+    wgBgIdb: { putCustom: () => Promise.resolve() },
     wgExt: {
       i18n: { getMessage: () => "" },
+      runtime: { getURL: (p) => "chrome-extension://x/" + p },
+      tabs: { create: (opts) => opened.push(opts.url) },
       storage: {
         sync: {
           get: () => Promise.resolve({ wgSchema: 3, wgEnabled: true, wgBlur: 0, wgDarkness: 0 }),
@@ -131,7 +117,7 @@ function runPopup(local) {
   vm.runInContext(read("src/settings.js"), ctx);
   vm.runInContext(read("src/storage-migrate.js"), ctx);
   vm.runInContext(read("popup/popup.js"), ctx);
-  return { els, handlers, order, puts, local };
+  return { els, handlers, opened, local };
 }
 
 const stored = { bgKind: "rain", bgMode: "cover", bgTile: 0, bgRev: 1 };
@@ -143,20 +129,21 @@ const local = {
   },
 };
 const popup = runPopup(local);
-popup.handlers["wg-file:change"]();
-assert.equal(popup.order[0], "read", "the file is read in the change handler before anything else");
-assert.equal(popup.order.includes("idb"), false, "IndexedDB write waits on the bytes");
+popup.handlers["wg-upload:click"]();
+assert.equal(popup.opened[0], "chrome-extension://x/upload/upload.html");
+assert.equal(read("popup/popup.html").includes('type="file"'), false);
+assert.equal(read("popup/popup.js").includes("arrayBuffer"), false);
+
+stored.bgKind = "upload";
+const shown = runPopup(local);
 await new Promise((r) => setImmediate(r));
+assert.equal(shown.els["wg-bg-extra"].className.includes("wg-off"), false, "fit and repeat show once an image is stored");
+assert.equal(shown.els["wg-tile-row"].className.includes("wg-off"), true, "tile size stays hidden on cover");
+shown.els["wg-repeat"].checked = true;
+shown.handlers["wg-repeat:change"]();
 await new Promise((r) => setImmediate(r));
-assert.equal(popup.order[1], "idb");
-assert.equal(stored.bgKind, "upload");
-assert.equal(popup.puts[0].type, "image/png");
-assert.equal(popup.els["wg-bg-extra"].className.includes("wg-off"), false, "fit and repeat show once an image is stored");
-assert.equal(popup.els["wg-tile-row"].className.includes("wg-off"), true, "tile size stays hidden on cover");
-popup.els["wg-repeat"].checked = true;
-popup.handlers["wg-repeat:change"]();
-await new Promise((r) => setImmediate(r));
-assert.equal(popup.els["wg-tile-row"].className.includes("wg-off"), false, "tile size shows when repeat is on");
+assert.equal(shown.els["wg-tile-row"].className.includes("wg-off"), false, "tile size shows when repeat is on");
 assert.equal(stored.bgMode, "repeat");
+assert.equal(stored.bgRev, 1, "opening the upload tab does not bump bgRev");
 
 console.log("popup-upload.test.mjs: pass");

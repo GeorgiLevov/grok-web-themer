@@ -35,7 +35,7 @@ const els = {
   "wg-darkness": input("wg-darkness", { value: "0" }),
   "wg-reset": input("wg-reset"),
   "wg-remove-image": input("wg-remove-image"),
-  "wg-file": input("wg-file"),
+  "wg-upload": input("wg-upload"),
   "wg-cover": input("wg-cover", { checked: true }),
   "wg-repeat": input("wg-repeat"),
   "wg-tile": input("wg-tile", { value: "32" }),
@@ -217,14 +217,5 @@ if (localData.bgRev !== tileRev) failures.push("a tile change bumps bgRev to " +
 if (localData.bgTile !== 64) failures.push("tile stayed " + localData.bgTile);
 if (tileReset.length !== 0) failures.push("a tile change resets the layer opacity to " + tileReset.join(","));
 if (failures.length) assert.fail(failures.join("\n"));
-
-els["wg-file"].files = [{
-  name: "dot.png",
-  size: PNG.length,
-  arrayBuffer: () => Promise.resolve(PNG.buffer.slice(PNG.byteOffset, PNG.byteOffset + PNG.byteLength)),
-}];
-handlers["wg-file:change"]();
-await drain();
-assert.equal(localData.bgRev, 5, "a new upload bumps bgRev");
 
 console.log("bg-rev.test.mjs: pass");

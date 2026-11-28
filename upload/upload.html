@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="popupUpload"></title>
+  <link rel="stylesheet" href="../popup/popup.css" />
+</head>
+<body>
+  <h1 data-i18n="popupUpload"></h1>
+  <label class="wg-file" for="wg-file">
+    <input id="wg-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml,.svg" />
+  </label>
+  <p id="wg-error" class="wg-error" role="alert"></p>
+
+  <script src="../src/ext.js"></script>
+  <script src="../src/bg-idb.js"></script>
+  <script src="../src/bg-validate.js"></script>
+  <script src="../src/svg-sanitize.js"></script>
+  <script src="../popup/i18n.js"></script>
+  <script src="upload.js"></script>
+</body>
+</html>

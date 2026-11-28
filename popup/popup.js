@@ -22,7 +22,7 @@
     darkness: document.getElementById("wg-darkness"),
     reset: document.getElementById("wg-reset"),
     removeImage: document.getElementById("wg-remove-image"),
-    file: document.getElementById("wg-file"),
+    upload: document.getElementById("wg-upload"),
     cover: document.getElementById("wg-cover"),
     repeat: document.getElementById("wg-repeat"),
     tile: document.getElementById("wg-tile"),
@@ -189,15 +189,13 @@
     return Promise.resolve(ext.storage.local.get(["bgRev", "bgKind", "bgMode", "bgTile"])).then((items) => {
       const rev = Number(items && items.bgRev) || 0;
       const next = { ...(patch || {}) };
-      const bump = Boolean(next.bumpRev);
-      delete next.bumpRev;
       delete next.bgRev;
       return ext.storage.local.set({
         bgKind: "upload",
         bgMode: items && items.bgMode === "repeat" ? "repeat" : "cover",
         bgTile: Number(items && items.bgTile) || 0,
         ...next,
-        bgRev: bump ? rev + 1 : rev,
+        bgRev: rev,
       });
     });
   }
@@ -221,59 +219,14 @@
         });
       })
       .then(() => {
-        if (els.file) els.file.value = "";
         syncImageControls("rain", "cover");
       })
       .catch(() => syncImageControls("upload", "cover"));
   }
 
-  function onFile() {
-    const validate = globalThis.wgBgValidate;
-    const sanitize = globalThis.wgSvgSanitize;
-    const idb = globalThis.wgBgIdb;
-    const file = els.file && els.file.files && els.file.files[0];
-    showError("");
-    if (!file || !validate || !idb) return;
-    if (file.size > validate.MAX_BYTES) {
-      showError(message("popupErrorSize"));
-      return;
-    }
-    const named = file.name || "";
-    // Read before any other await. A Firefox toolbar popup can close on the picker.
-    const pendingRead = file.arrayBuffer();
-    Promise.resolve(pendingRead)
-      .then((buf) => {
-        const bytes = new Uint8Array(buf);
-        const verdict = validate.validateBytes(bytes);
-        if (!verdict.ok) {
-          showError(verdict.code === "size" ? message("popupErrorSize") : message("popupErrorType"));
-          return null;
-        }
-        let next = bytes;
-        if (verdict.mime === "image/svg+xml") {
-          const clean = sanitize(new TextDecoder().decode(bytes));
-          if (!clean) {
-            showError(message("popupErrorRead"));
-            return null;
-          }
-          next = new TextEncoder().encode(clean);
-        }
-        const mode = els.repeat && els.repeat.checked ? "repeat" : "cover";
-        const tile = mode === "repeat" ? clampTile(els.tile && els.tile.value) : 0;
-        if (els.tile && mode === "repeat") els.tile.value = String(tile || 32);
-        return Promise.resolve(idb.putCustom({
-          blob: new Blob([next], { type: verdict.mime }),
-          type: verdict.mime,
-          size: next.length,
-          name: named,
-          updatedAt: Date.now(),
-        })).then(() => writeImageMeta({ bgMode: mode, bgTile: tile, bumpRev: true }));
-      })
-      .then((wrote) => {
-        if (wrote === null) return;
-        syncImageControls("upload", els.repeat && els.repeat.checked ? "repeat" : "cover");
-      })
-      .catch(() => showError(message("popupErrorRead")));
+  function openUploadTab() {
+    if (!ext || !ext.runtime || !ext.tabs || typeof ext.tabs.create !== "function") return;
+    ext.tabs.create({ url: ext.runtime.getURL("upload/upload.html") });
   }
 
   function onMode() {
@@ -302,7 +255,7 @@
   }
   els.reset.addEventListener("click", resetToDefaults);
   if (els.removeImage) els.removeImage.addEventListener("click", removeImage);
-  if (els.file) els.file.addEventListener("change", onFile);
+  if (els.upload) els.upload.addEventListener("click", openUploadTab);
   if (els.cover) els.cover.addEventListener("change", onMode);
   if (els.repeat) els.repeat.addEventListener("change", onMode);
   if (els.tile) els.tile.addEventListener("change", onMode);
