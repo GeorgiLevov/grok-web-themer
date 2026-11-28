@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.vscode/
+
+# Local-only Cursor / agent materials (never publish)
+.cursor/
+AGENTS.md
+vendor/development-best-practices/
